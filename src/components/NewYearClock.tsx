@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import clockBg from "@/assets/clock-bg.png";
 import frostGlass from "@/assets/frost-glass-2.jpg";
+import kuranty from "@/assets/kuranty.mp3";
 import { Fireworks } from "@/components/Fireworks";
 import { VLADIVOSTOK_OFFSET_MS } from "@/hooks/use-countdown";
 import { cn } from "@/lib/utils";
 
-/** За сколько до полуночи появляются часы. */
-const REVEAL_MS = 60_000;
+/** За сколько до полуночи часы начинают проявляться: к началу последней минуты они уже на экране. */
+const REVEAL_MS = 70_000;
+/** За сколько до полуночи начинается бой курантов (ровно с начала последней минуты). */
+const CHIME_LEAD_MS = 60_000;
 /** Сколько часы остаются на экране после полуночи. */
 const LINGER_MS = 18_000;
 
@@ -61,6 +64,7 @@ export const NewYearClock = ({ targetEpoch, msLeft, onActiveChange }: NewYearClo
   const [angles, setAngles] = useState({ hour: 0, minute: 0, second: 0 });
   const anglesRef = useRef({ hour: 0, minute: 0, second: 0 });
   const startRef = useRef<{ targetEpoch: number; remaining: number; at: number } | null>(null);
+  const chimeRef = useRef<HTMLAudioElement | null>(null);
 
   // Всплываем ровно за минуту до Нового года
   useEffect(() => {
@@ -106,13 +110,24 @@ export const NewYearClock = ({ targetEpoch, msLeft, onActiveChange }: NewYearClo
     let raf = 0;
     let lastSecond = -1;
     let fired = false;
+    let chimeStarted = false;
 
     const step = () => {
       const toMidnight = start.remaining - (performance.now() - start.at);
 
       if (toMidnight <= -LINGER_MS) {
+        chimeRef.current?.pause();
         setVisible(false);
         return;
+      }
+
+      // Начало последней минуты: включаем куранты, которые как раз с неё и начинаются
+      if (!chimeStarted && toMidnight <= CHIME_LEAD_MS) {
+        chimeStarted = true;
+
+        const audio = chimeRef.current ?? (chimeRef.current = new Audio(kuranty));
+        audio.currentTime = 0;
+        void audio.play().catch(() => undefined);
       }
 
       if (!fired && toMidnight <= 0) {
