@@ -1,12 +1,12 @@
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { Power, Volume1, Volume2, VolumeX } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const plate =
-  "relative h-[5.5rem] w-8 shrink-0 rounded-[0.85rem] bg-[linear-gradient(160deg,rgba(255,228,182,0.14),rgba(20,12,8,0.78)_58%)] p-1 shadow-[inset_0_1px_0_rgba(255,232,196,0.3),inset_0_-3px_8px_rgba(0,0,0,0.55),0_10px_18px_-10px_rgba(0,0,0,0.85)] backdrop-blur-sm transition-colors duration-300 [-webkit-tap-highlight-color:transparent] focus:outline-none sm:h-[6.25rem] sm:w-9";
+  "relative h-[5.5rem] w-8 shrink-0 rounded-[0.6rem] bg-[linear-gradient(160deg,rgba(255,228,182,0.14),rgba(20,12,8,0.78)_58%)] p-1 shadow-[inset_0_1px_0_rgba(255,232,196,0.3),inset_0_-3px_8px_rgba(0,0,0,0.55),0_10px_18px_-10px_rgba(0,0,0,0.85)] backdrop-blur-sm transition-colors duration-300 [-webkit-tap-highlight-color:transparent] focus:outline-none sm:h-[6.25rem] sm:w-9";
 
 const glassHighlight =
-  "pointer-events-none absolute inset-0 rounded-[0.55rem] bg-[linear-gradient(150deg,rgba(255,255,255,0.3),rgba(255,255,255,0)_46%)]";
+  "pointer-events-none absolute inset-0 rounded-[0.4rem] bg-[linear-gradient(128deg,rgba(255,255,255,0.5)_0%,rgba(255,255,255,0.16)_22%,rgba(255,255,255,0)_42%)]";
 
 type RadioPowerButtonProps = {
   enabled: boolean;
@@ -24,7 +24,7 @@ export const RadioPowerButton = ({ enabled, onToggle }: RadioPowerButtonProps) =
   >
     <span
       className={cn(
-        "lamp-face lamp-face--power absolute inset-1 flex items-center justify-center rounded-[0.55rem]",
+        "lamp-face lamp-face--power absolute inset-1 flex items-center justify-center rounded-[0.4rem]",
         enabled && "lamp-face--on",
       )}
     >
@@ -54,8 +54,22 @@ type RadioVolumeButtonProps = {
 /** Кнопка громкости: янтарная лампа во всю лицевую сторону и вертикальный ползунок во всю ширину пластины. */
 export const RadioVolumeButton = ({ volume, enabled, onVolumeChange }: RadioVolumeButtonProps) => {
   const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const handleOutside = (event: globalThis.PointerEvent) => {
+      if (rootRef.current && !rootRef.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", handleOutside);
+    return () => document.removeEventListener("pointerdown", handleOutside);
+  }, [open]);
 
   const level = Math.min(1, Math.max(0, volume));
   const fill = Math.round(level * 100);
@@ -70,19 +84,19 @@ export const RadioVolumeButton = ({ volume, enabled, onVolumeChange }: RadioVolu
     commit(1 - (clientY - rect.top) / rect.height);
   };
 
-  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
+  const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
     dragging.current = true;
     setFromPointer(event.clientY);
   };
 
-  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (!dragging.current) return;
     setFromPointer(event.clientY);
   };
 
-  const endDrag = (event: PointerEvent<HTMLDivElement>) => {
+  const endDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
     dragging.current = false;
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
@@ -117,7 +131,7 @@ export const RadioVolumeButton = ({ volume, enabled, onVolumeChange }: RadioVolu
   };
 
   return (
-    <div className="relative shrink-0">
+    <div ref={rootRef} className="relative shrink-0">
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
@@ -127,7 +141,7 @@ export const RadioVolumeButton = ({ volume, enabled, onVolumeChange }: RadioVolu
       >
         <span
           className={cn(
-            "lamp-face lamp-face--amber absolute inset-1 flex items-center justify-center rounded-[0.55rem]",
+            "lamp-face lamp-face--amber absolute inset-1 flex items-center justify-center rounded-[0.4rem]",
             enabled && "lamp-face--on",
           )}
         >
@@ -148,7 +162,7 @@ export const RadioVolumeButton = ({ volume, enabled, onVolumeChange }: RadioVolu
       </button>
 
       {open && (
-        <div className="absolute inset-x-0 bottom-full z-20 mb-2 rounded-[0.85rem] bg-ink/50 p-1.5 shadow-[0_8px_22px_rgba(8,5,3,0.55)] backdrop-blur-md">
+        <div className="absolute inset-x-0 bottom-full z-20 mb-2 rounded-[0.85rem] bg-white/[0.09] p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),inset_0_0_0_1px_rgba(255,255,255,0.07),0_12px_28px_-10px_rgba(6,4,2,0.55)] backdrop-blur-xl">
           <div
             ref={trackRef}
             role="slider"
