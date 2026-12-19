@@ -3,10 +3,14 @@ import { Power, Volume1, Volume2, VolumeX } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const plate =
-  "relative h-[4.75rem] w-7 shrink-0 rounded-[0.45rem] bg-paper/[0.07] p-1 transition-colors duration-300 [-webkit-tap-highlight-color:transparent] focus:outline-none sm:h-[7rem] sm:w-8";
+  "relative h-[3.5rem] w-6 shrink-0 rounded-[0.4rem] bg-paper/[0.07] p-1 transition-colors duration-300 [-webkit-tap-highlight-color:transparent] focus:outline-none sm:h-[6.5rem] sm:w-7";
+
+/* Верх кнопок ровно по верхней границе цифр: высота заголовка + отступ до счётчика */
+const topOffset =
+  "mt-[calc(clamp(1.38rem,4.255vw,2.3575rem)+0.75rem)] sm:mt-[calc(clamp(1.38rem,4.255vw,2.3575rem)+1.25rem)]";
 
 const glassHighlight =
-  "pointer-events-none absolute inset-0 rounded-[0.35rem] bg-[linear-gradient(128deg,rgba(255,255,255,0.45)_0%,rgba(255,255,255,0.12)_24%,rgba(255,255,255,0)_44%)]";
+  "pointer-events-none absolute inset-0 rounded-[0.3rem] bg-[linear-gradient(128deg,rgba(255,255,255,0.45)_0%,rgba(255,255,255,0.12)_24%,rgba(255,255,255,0)_44%)]";
 
 type RadioPowerButtonProps = {
   enabled: boolean;
@@ -20,11 +24,11 @@ export const RadioPowerButton = ({ enabled, onToggle }: RadioPowerButtonProps) =
     onClick={onToggle}
     aria-pressed={enabled}
     aria-label={enabled ? "Выключить радио" : "Включить радио"}
-    className={plate}
+    className={cn(plate, topOffset)}
   >
     <span
       className={cn(
-        "lamp-face lamp-face--power absolute inset-1 flex items-center justify-center rounded-[0.35rem]",
+        "lamp-face lamp-face--power absolute inset-1 flex items-center justify-center rounded-[0.3rem]",
         enabled && "lamp-face--on",
       )}
     >
@@ -34,7 +38,7 @@ export const RadioPowerButton = ({ enabled, onToggle }: RadioPowerButtonProps) =
 
       <Power
         className={cn(
-          "relative h-3.5 w-3.5 transition-colors duration-300 sm:h-4 sm:w-4",
+          "relative h-3 w-3 transition-colors duration-300 sm:h-3.5 sm:w-3.5",
           enabled
             ? "text-[rgb(255_236_214)] drop-shadow-[0_1px_2px_rgb(92_12_4/0.75)]"
             : "text-paper/45",
@@ -131,7 +135,7 @@ export const RadioVolumeButton = ({ volume, enabled, onVolumeChange }: RadioVolu
   };
 
   return (
-    <div ref={rootRef} className="relative shrink-0">
+    <div ref={rootRef} className={cn("relative shrink-0", topOffset)}>
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
@@ -141,7 +145,7 @@ export const RadioVolumeButton = ({ volume, enabled, onVolumeChange }: RadioVolu
       >
         <span
           className={cn(
-            "lamp-face lamp-face--amber absolute inset-1 flex items-center justify-center rounded-[0.35rem]",
+            "lamp-face lamp-face--amber absolute inset-1 flex items-center justify-center rounded-[0.3rem]",
             enabled && "lamp-face--on",
           )}
         >
@@ -151,7 +155,7 @@ export const RadioVolumeButton = ({ volume, enabled, onVolumeChange }: RadioVolu
 
           <VolumeIcon
             className={cn(
-              "relative h-3.5 w-3.5 transition-colors duration-300 sm:h-4 sm:w-4",
+              "relative h-3 w-3 transition-colors duration-300 sm:h-3.5 sm:w-3.5",
               enabled
                 ? "text-[rgb(94_44_10)] drop-shadow-[0_1px_0_rgb(255_230_176/0.45)]"
                 : "text-paper/45",
@@ -164,7 +168,7 @@ export const RadioVolumeButton = ({ volume, enabled, onVolumeChange }: RadioVolu
       <div
         aria-hidden={!open}
         className={cn(
-          "absolute inset-x-0 bottom-full z-20 mb-2 origin-bottom rounded-[0.85rem] bg-ink/80 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_10px_24px_-8px_rgba(4,2,1,0.6)] backdrop-blur-md transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none",
+          "absolute inset-x-0 bottom-full z-20 mb-2 origin-bottom rounded-[0.8rem] bg-ink/80 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_10px_24px_-8px_rgba(4,2,1,0.6)] backdrop-blur-md transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none",
           open
             ? "pointer-events-auto translate-y-0 scale-100 opacity-100"
             : "pointer-events-none translate-y-1.5 scale-95 opacity-0",
