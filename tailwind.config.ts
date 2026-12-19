@@ -21,7 +21,7 @@ export default {
       fontFamily: {
         sans: ["Brusher", "Georgia", "serif"],
         display: ["Brusher", "Georgia", "serif"],
-        counter: ["Playfair Display", "Georgia", "serif"],
+        counter: ["Oswald", "Arial Narrow", "sans-serif"],
       },
       colors: {
         paper: "hsl(var(--paper) / <alpha-value>)",
