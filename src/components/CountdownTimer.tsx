@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { RadioDial } from "@/components/RadioTuner";
 import type { Countdown } from "@/hooks/use-countdown";
+import { cn } from "@/lib/utils";
 
 const plural = (n: number, forms: readonly [string, string, string]) => {
   const mod100 = n % 100;
@@ -30,6 +31,9 @@ const STATION_POSITIONS = Array.from(
 
 /** Сколько стрелка остаётся видна после последнего касания. */
 const NEEDLE_VISIBLE_MS = 5000;
+
+/** Сколько экран прогревается янтарным свечением перед тем, как стрелка тронется. */
+const WARM_MS = 1350;
 
 /** Сколько «искр» может гореть одновременно. */
 const MAX_EMBERS = 90;
@@ -63,14 +67,17 @@ const Digits = ({ value }: { value: number }) => (
 
 type CountdownTimerProps = {
   countdown: Countdown;
+  /** Включено ли радио: экран с цифрами загорается янтарным. */
+  enabled: boolean;
   /** Запуск звука переключения станции (если радио включено). */
   onSwitch: (travelMs: number) => void;
 };
 
-export const CountdownTimer = ({ countdown, onSwitch }: CountdownTimerProps) => {
+export const CountdownTimer = ({ countdown, enabled, onSwitch }: CountdownTimerProps) => {
   const [station, setStation] = useState(STATION_POSITIONS.length - 1);
   const [travelMs, setTravelMs] = useState(1100);
   const [tuned, setTuned] = useState(false);
+  const [warming, setWarming] = useState(false);
   const hideTimer = useRef<number | undefined>(undefined);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const needleRef = useRef<HTMLSpanElement | null>(null);
@@ -226,6 +233,26 @@ export const CountdownTimer = ({ countdown, onSwitch }: CountdownTimerProps) => 
     startSparkles(nextTravelMs);
   };
 
+  // Включение радио: экран разгорается янтарным (с рывками), а когда прогреется —
+  // стрелка трогается с места, звучит настройка и начинается эфир
+  useEffect(() => {
+    if (!enabled) {
+      setWarming(false);
+      setTuned(false);
+      window.clearTimeout(hideTimer.current);
+      return;
+    }
+
+    setWarming(true);
+    const timer = window.setTimeout(() => {
+      setWarming(false);
+      handleTune();
+    }, WARM_MS);
+
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enabled]);
+
   return (
     <section className="flex min-w-0 w-full max-w-3xl flex-1 flex-col items-center gap-3 font-counter opacity-90 sm:gap-5">
       <div className="rise flex justify-center" style={{ animationDelay: "80ms" }}>
@@ -248,6 +275,18 @@ export const CountdownTimer = ({ countdown, onSwitch }: CountdownTimerProps) => 
           travelMs={travelMs}
           needleRef={needleRef}
         />
+
+        {/* Экран приёмника: янтарное свечение области с цифрами */}
+        <span
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute -inset-x-3 -inset-y-2 z-0 rounded-[1.75rem] transition-opacity duration-700 ease-out motion-reduce:transition-none",
+            enabled ? "opacity-100" : "opacity-0",
+            warming && "screen-warm",
+          )}
+        >
+          <span className="screen-panel absolute inset-0 rounded-[1.75rem]" />
+        </span>
 
         <span className="relative z-10 block w-full">
           <span className="relative grid w-full grid-cols-4">
