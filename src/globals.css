@@ -197,102 +197,111 @@
   }
 }
 
-/* Лампа «прогревается» при запуске: вначале частит частыми вспышками, потом
-   постепенно замедляется и гаснет — радио ведь ещё выключено */
+/* Лампа «прогревается» при запуске: вспышки идут неровно — вначале частит,
+   потом промежутки рваные и всё длиннее, в конце гаснет (радио ещё выключено) */
 @keyframes dyad-lamp-warm {
   0% {
     opacity: 0;
   }
-  1.5% {
-    opacity: 1;
-  }
-  3% {
-    opacity: 0.15;
+  2% {
+    opacity: 0.95;
   }
   4.5% {
-    opacity: 0.95;
+    opacity: 0.1;
   }
-  6.2% {
-    opacity: 0.12;
-  }
-  8% {
-    opacity: 1;
-  }
-  10% {
-    opacity: 0.2;
-  }
-  12.5% {
-    opacity: 0.98;
-  }
-  15% {
-    opacity: 0.18;
-  }
-  18% {
-    opacity: 1;
-  }
-  22% {
-    opacity: 0.3;
-  }
-  27% {
-    opacity: 1;
-  }
-  33% {
-    opacity: 0.38;
-  }
-  41% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.45;
-  }
-  60% {
-    opacity: 0.95;
-  }
-  70% {
-    opacity: 0.5;
-  }
-  80% {
+  6% {
     opacity: 0.85;
   }
-  90% {
-    opacity: 0.3;
+  9.5% {
+    opacity: 0.06;
+  }
+  11% {
+    opacity: 1;
+  }
+  14.5% {
+    opacity: 0.22;
+  }
+  17% {
+    opacity: 0.72;
+  }
+  21% {
+    opacity: 0.08;
+  }
+  23.5% {
+    opacity: 1;
+  }
+  27% {
+    opacity: 0.35;
+  }
+  32% {
+    opacity: 0.15;
+  }
+  35% {
+    opacity: 0.95;
+  }
+  40% {
+    opacity: 0.28;
+  }
+  47% {
+    opacity: 0.9;
+  }
+  53% {
+    opacity: 0.42;
+  }
+  61% {
+    opacity: 1;
+  }
+  69% {
+    opacity: 0.55;
+  }
+  78% {
+    opacity: 0.9;
+  }
+  87% {
+    opacity: 0.35;
+  }
+  94% {
+    opacity: 0.12;
   }
   100% {
     opacity: 0;
   }
 }
 
-/* Свечение вокруг лампы во время прогрева — тем же ритмом, что и вспышки */
+/* Свечение вокруг лампы во время прогрева — тем же рваным ритмом */
 @keyframes dyad-lamp-warm-halo {
   0% {
     box-shadow: 0 0 0 0 hsl(8 94% 54% / 0);
   }
-  1.5% {
-    box-shadow: 0 0 9px 2px hsl(8 94% 54% / 0.45);
+  2% {
+    box-shadow: 0 0 9px 2px hsl(8 94% 54% / 0.42);
   }
-  3% {
-    box-shadow: 0 0 5px 1px hsl(8 94% 54% / 0.2);
-  }
-  8% {
-    box-shadow: 0 0 10px 2px hsl(8 94% 54% / 0.5);
-  }
-  12.5% {
+  6% {
     box-shadow: 0 0 8px 2px hsl(8 94% 54% / 0.4);
   }
-  18% {
+  11% {
+    box-shadow: 0 0 11px 2px hsl(8 94% 54% / 0.5);
+  }
+  17% {
+    box-shadow: 0 0 8px 2px hsl(8 94% 54% / 0.35);
+  }
+  23.5% {
     box-shadow: 0 0 12px 3px hsl(8 94% 54% / 0.55);
   }
-  27% {
-    box-shadow: 0 0 13px 3px hsl(8 94% 54% / 0.6);
+  35% {
+    box-shadow: 0 0 13px 3px hsl(8 94% 54% / 0.55);
   }
-  41% {
+  47% {
+    box-shadow: 0 0 12px 2px hsl(8 94% 54% / 0.5);
+  }
+  61% {
     box-shadow: 0 0 15px 3px hsl(8 94% 54% / 0.6);
   }
-  60% {
-    box-shadow: 0 0 12px 2px hsl(8 94% 54% / 0.45);
+  78% {
+    box-shadow: 0 0 11px 2px hsl(8 94% 54% / 0.42);
   }
-  80% {
-    box-shadow: 0 0 8px 2px hsl(8 94% 54% / 0.3);
+  94% {
+    box-shadow: 0 0 5px 1px hsl(8 94% 54% / 0.18);
   }
   100% {
     box-shadow: 0 0 0 0 hsl(8 94% 54% / 0);
@@ -305,26 +314,26 @@
   100% {
     color: hsl(39 63% 91% / 0.45);
   }
-  1.5%,
-  4.5%,
-  8%,
-  12.5%,
-  18%,
-  27%,
-  41%,
-  60%,
-  80% {
+  2%,
+  6%,
+  11%,
+  17%,
+  23.5%,
+  35%,
+  47%,
+  61%,
+  78% {
     color: hsl(32 100% 90%);
   }
-  3%,
-  6.2%,
-  10%,
-  15%,
-  22%,
-  33%,
-  50%,
-  70%,
-  90% {
+  4.5%,
+  9.5%,
+  14.5%,
+  21%,
+  32%,
+  40%,
+  53%,
+  69%,
+  87% {
     color: hsl(39 63% 91% / 0.5);
   }
 }
@@ -409,7 +418,7 @@
   }
 
   .lamp-in {
-    animation: dyad-lamp-fade 0.4s ease-out 950ms both;
+    animation: dyad-lamp-fade 0.4s ease-out 700ms both;
   }
 
   .snowflake {
@@ -581,17 +590,17 @@
   /* Лампа прогревается при запуске приложения: вспыхивает красным во всю лицевую
      сторону, как экран приёмника, и в конце гаснет */
   .lamp-face--warm {
-    animation: dyad-lamp-warm-halo 1.15s linear 1000ms both;
+    animation: dyad-lamp-warm-halo 1s linear 750ms both;
   }
 
   .lamp-face--warm .lamp-glow,
   .lamp-face--warm .lamp-core,
   .lamp-face--warm .lamp-glass {
-    animation: dyad-lamp-warm 1.15s linear 1000ms both;
+    animation: dyad-lamp-warm 1s linear 750ms both;
   }
 
   .lamp-face--warm .lamp-icon {
-    animation: dyad-lamp-warm-icon 1.15s linear 1000ms both;
+    animation: dyad-lamp-warm-icon 1s linear 750ms both;
   }
 
   /* Деления радиошкалы: высокие через 64px, короткие через 16px */
