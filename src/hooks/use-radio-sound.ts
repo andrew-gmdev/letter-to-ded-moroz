@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import switchSound from "@/assets/radio-switch.aac";
 import { RADIO_MEDIA } from "@/lib/radio-media";
 
@@ -18,13 +18,20 @@ type VoiceOptions = {
 };
 
 /**
- * Звук радио: при переключении станции играет шум настройки (отдельный файл),
- * а затем — случайная песня из медиатеки со случайного места. Эфир не прерывается:
- * песня играет, пока не доиграет (тогда включается следующая случайная)
- * или пока не будет новое переключение.
+ * Звук радио: шум настройки при переключении (отдельный файл) и эфир —
+ * случайная песня из медиатеки со случайного места, которая играет,
+ * пока не доиграет или пока не переключат станцию.
+ * Есть питание (вкл/выкл) и общая громкость.
  */
 export const useRadioSound = () => {
+  const [enabled, setEnabled] = useState(true);
+  const [volume, setVolume] = useState(0.8);
+
+  const enabledRef = useRef(true);
+  const volumeRef = useRef(0.8);
+
   const ctxRef = useRef<AudioContext | null>(null);
+  const masterRef = useRef<GainNode | null>(null);
   const voicesRef = useRef<Voice[]>([]);
   const generationRef = useRef(0);
 
@@ -57,6 +64,7 @@ export const useRadioSound = () => {
     () => () => {
       void ctxRef.current?.close();
       ctxRef.current = null;
+      masterRef.current = null;
     },
     [],
   );
@@ -69,11 +77,19 @@ export const useRadioSound = () => {
       (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Ctor) return null;
 
-    ctxRef.current = new Ctor();
-    return ctxRef.current;
+    const ctx = new Ctor();
+
+    // Общая громкость: все голоса идут через этот узел
+    const master = ctx.createGain();
+    master.gain.value = volumeRef.current;
+    master.connect(ctx.destination);
+
+    ctxRef.current = ctx;
+    masterRef.current = master;
+    return ctx;
   };
 
-  /** Быстро гасит всё звучащее (при новом переключении или размонтировании). */
+  /** Быстро гасит всё звучащее (при новом переключении или выключении радио). */
   const silenceVoices = () => {
     generationRef.current += 1;
 
@@ -99,7 +115,7 @@ export const useRadioSound = () => {
     const startAt = Math.max(now, options.at ?? now);
     const duration = Math.max(0.05, options.duration);
     const endAt = startAt + duration;
-    const volume = options.volume ?? 1;
+    const level = options.volume ?? 1;
     const attack = Math.min(options.fadeIn ?? 0.01, duration * 0.5);
     const release = Math.min(options.fadeOut ?? 0.2, duration * 0.5);
 
@@ -108,11 +124,11 @@ export const useRadioSound = () => {
     if (options.rate && options.rate !== 1) source.playbackRate.value = options.rate;
 
     const gain = ctx.createGain();
-    source.connect(gain).connect(ctx.destination);
+    source.connect(gain).connect(masterRef.current ?? ctx.destination);
 
     gain.gain.setValueAtTime(0, startAt);
-    gain.gain.linearRampToValueAtTime(volume, startAt + attack);
-    gain.gain.setValueAtTime(volume, Math.max(startAt + attack, endAt - release));
+    gain.gain.linearRampToValueAtTime(level, startAt + attack);
+    gain.gain.setValueAtTime(level, Math.max(startAt + attack, endAt - release));
     gain.gain.linearRampToValueAtTime(0, endAt);
 
     source.start(startAt, Math.max(0, options.offset ?? 0));
@@ -218,7 +234,7 @@ export const useRadioSound = () => {
     voice.source.addEventListener(
       "ended",
       () => {
-        if (generation !== generationRef.current) return;
+        if (generation !== generationRef.current || !enabledRef.current) return;
         void startSong(ctx, ctx.currentTime + 0.05, generation);
       },
       { once: true },
@@ -230,6 +246,8 @@ export const useRadioSound = () => {
    * а с её остановкой начинается эфир — случайная песня со случайного места.
    */
   const playSwitch = (travelMs: number) => {
+    if (!enabledRef.current) return;
+
     void (async () => {
       const ctx = ensureContext();
       if (!ctx) return;
@@ -277,5 +295,32 @@ export const useRadioSound = () => {
     })();
   };
 
-  return { playSwitch };
+  /** Включение/выключение радио: при выключении всё гаснет, при включении — настройка и эфир. */
+  const toggleRadio = () => {
+    const next = !enabledRef.current;
+    enabledRef.current = next;
+    setEnabled(next);
+
+    if (!next) {
+      silenceVoices();
+      return;
+    }
+
+    playSwitch(1200);
+  };
+
+  /** Общая громкость: действует и на уже звучащие голоса. */
+  const changeVolume = (value: number) => {
+    const next = Math.min(1, Math.max(0, value));
+    volumeRef.current = next;
+    setVolume(next);
+
+    const ctx = ctxRef.current;
+    const master = masterRef.current;
+    if (ctx && master) {
+      master.gain.setTargetAtTime(next, ctx.currentTime, 0.03);
+    }
+  };
+
+  return { playSwitch, enabled, toggleRadio, volume, changeVolume };
 };

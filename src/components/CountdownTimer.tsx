@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { RadioDial } from "@/components/RadioTuner";
-import { useRadioSound } from "@/hooks/use-radio-sound";
 import type { Countdown } from "@/hooks/use-countdown";
 
 const plural = (n: number, forms: readonly [string, string, string]) => {
@@ -62,7 +61,13 @@ const Digits = ({ value }: { value: number }) => (
   </span>
 );
 
-export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
+type CountdownTimerProps = {
+  countdown: Countdown;
+  /** Запуск звука переключения станции (если радио включено). */
+  onSwitch: (travelMs: number) => void;
+};
+
+export const CountdownTimer = ({ countdown, onSwitch }: CountdownTimerProps) => {
   const [station, setStation] = useState(STATION_POSITIONS.length - 1);
   const [travelMs, setTravelMs] = useState(1100);
   const [tuned, setTuned] = useState(false);
@@ -72,7 +77,6 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
   const layerRef = useRef<HTMLSpanElement | null>(null);
   const sparkRaf = useRef<number | undefined>(undefined);
   const insideRef = useRef(new Map<HTMLElement, boolean>());
-  const { playSwitch } = useRadioSound();
 
   useEffect(
     () => () => {
@@ -214,7 +218,7 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
     setTravelMs(nextTravelMs);
     setTuned(true);
     // Шум настройки — под время хода стрелки, затем эфир: песня со случайного места
-    playSwitch(nextTravelMs);
+    onSwitch(nextTravelMs);
     // Событие для будущих звуковых слоёв
     window.dispatchEvent(new CustomEvent("radio:tune", { detail: { station: nextStation } }));
     window.clearTimeout(hideTimer.current);

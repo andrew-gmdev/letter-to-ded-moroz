@@ -1,10 +1,13 @@
 import { CountdownTimer } from "@/components/CountdownTimer";
 import { IllustrationSlideshow } from "@/components/IllustrationSlideshow";
+import { RadioControls } from "@/components/RadioControls";
 import { Snowfall } from "@/components/Snowfall";
 import { useCountdown } from "@/hooks/use-countdown";
+import { useRadioSound } from "@/hooks/use-radio-sound";
 
 const Index = () => {
   const countdown = useCountdown();
+  const radio = useRadioSound();
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-ink font-display antialiased">
@@ -34,8 +37,15 @@ const Index = () => {
           </p>
         </div>
 
-        <CountdownTimer countdown={countdown} />
+        <CountdownTimer countdown={countdown} onSwitch={radio.playSwitch} />
       </main>
+
+      <RadioControls
+        enabled={radio.enabled}
+        onToggle={radio.toggleRadio}
+        volume={radio.volume}
+        onVolumeChange={radio.changeVolume}
+      />
     </div>
   );
 };
