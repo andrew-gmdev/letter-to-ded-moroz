@@ -14,7 +14,7 @@ import illustrationEight from "@/assets/new-year-8.png";
 
 const SLIDES = [
   { src: illustrationOne, alt: "Новогодняя иллюстрация в стиле советской открытки" },
-  { src: illustrationTwo, alt: "Зимняя иллюстрация в стиле советской открытки" },
+  { src: illustrationTwo, alt: "Лиса тянется к кормушке со снегирями, рядом горит фонарь" },
   { src: illustrationThree, alt: "Зайцы лепят снеговика в заснеженном лесу" },
   { src: illustrationFour, alt: "Сова и белка с гроздьями рябины на зимней ветке" },
   { src: illustrationFive, alt: "Медвежонок, зайчик, лиса и ёжик водят хоровод у новогодней ёлки" },
