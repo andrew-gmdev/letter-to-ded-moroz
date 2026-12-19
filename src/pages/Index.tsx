@@ -37,7 +37,7 @@ const Index = () => {
           </p>
         </div>
 
-        <div className="flex w-full items-start justify-center gap-2 sm:gap-4">
+        <div className="flex w-full items-start justify-center gap-3 sm:gap-5">
           <CountdownTimer countdown={countdown} enabled={radio.enabled} onSwitch={radio.playSwitch} />
           <RadioPowerButton enabled={radio.enabled} onToggle={radio.toggleRadio} />
         </div>

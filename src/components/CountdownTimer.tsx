@@ -278,12 +278,12 @@ export const CountdownTimer = ({ countdown, enabled, onSwitch }: CountdownTimerP
           aria-hidden="true"
           style={{ animationDuration: `${travelMs}ms` }}
           className={cn(
-            "pointer-events-none absolute -inset-x-3 -inset-y-2 z-0 rounded-[1.75rem] transition-opacity duration-700 ease-out motion-reduce:transition-none",
+            "pointer-events-none absolute -bottom-3 -left-4 -right-1 -top-4 z-0 rounded-[1.2rem] transition-opacity duration-700 ease-out motion-reduce:transition-none",
             enabled ? "opacity-100" : "opacity-0",
             warming && "screen-warm",
           )}
         >
-          <span className="screen-panel absolute inset-0 rounded-[1.75rem]" />
+          <span className="screen-panel absolute inset-0 rounded-[1.2rem]" />
         </span>
 
         <span className="relative z-10 block w-full">
