@@ -227,7 +227,7 @@ export const CountdownTimer = ({ countdown, onSwitch }: CountdownTimerProps) => 
   };
 
   return (
-    <section className="flex w-full max-w-2xl flex-col items-center gap-3 font-counter opacity-90 sm:gap-5">
+    <section className="flex min-w-0 w-full max-w-2xl flex-col items-center gap-3 font-counter opacity-90 sm:gap-5">
       <div className="rise flex justify-center" style={{ animationDelay: "80ms" }}>
         <h2 className="text-glow origin-center scale-x-[0.82] text-[clamp(1.2rem,3.7vw,2.05rem)] font-normal uppercase leading-[1.15] tracking-[0.2em] text-gold-soft">
           Обратный отсчёт
@@ -267,7 +267,7 @@ export const CountdownTimer = ({ countdown, onSwitch }: CountdownTimerProps) => 
                   <span
                     data-spark
                     data-spark-kind="digit"
-                    className="dial-digit block origin-center scale-x-[0.82] text-[clamp(2.2rem,9.2vw,4.3rem)] font-light leading-[1.02] tabular-nums"
+                    className="dial-digit block origin-center scale-x-[0.82] text-[clamp(2rem,8.6vw,4.3rem)] font-light leading-[1.02] tabular-nums"
                   >
                     <Digits value={value} />
                   </span>
@@ -296,7 +296,7 @@ export const CountdownTimer = ({ countdown, onSwitch }: CountdownTimerProps) => 
               >
                 <span
                   aria-hidden="true"
-                  className="text-glow block origin-center scale-x-[0.82] text-center text-[0.9rem] font-normal leading-none tracking-[0.12em] text-gold-soft sm:text-[1.1rem]"
+                  className="text-glow block origin-center scale-x-[0.82] text-center text-[0.72rem] font-normal leading-none tracking-[0.06em] text-gold-soft sm:text-[1.1rem] sm:tracking-[0.12em]"
                 >
                   {plural(countdown[unit.key], unit.forms)}
                 </span>
