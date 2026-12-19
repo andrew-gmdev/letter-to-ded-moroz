@@ -37,10 +37,24 @@ const Index = () => {
 
       <main className="relative z-30 flex h-full flex-col items-center justify-between px-6 pb-[calc(2.5rem+env(safe-area-inset-bottom,0px))] pt-[calc(2.5rem+env(safe-area-inset-top,0px))] text-center sm:px-10 sm:pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] sm:pt-[calc(3.5rem+env(safe-area-inset-top,0px))]">
         <div className="rise mt-10 flex flex-col items-center gap-1 sm:mt-16 sm:gap-2">
-          <h1 className="text-glow origin-bottom scale-y-[1.18] text-balance text-[clamp(3.1rem,10.4vw,6.4rem)] leading-[1.08] text-paper">
+          <h1
+            className={cn(
+              "origin-bottom scale-y-[1.18] text-balance text-[clamp(3.1rem,10.4vw,6.4rem)] leading-[1.08] transition-colors duration-700",
+              clockActive
+                ? "text-crimson [text-shadow:0_2px_18px_hsl(39_63%_93%_/_0.9)]"
+                : "text-glow text-paper",
+            )}
+          >
             С Новым Годом!
           </h1>
-          <p className="text-glow text-[clamp(2.15rem,6.2vw,3.8rem)] leading-none text-gold-soft">
+          <p
+            className={cn(
+              "text-[clamp(2.15rem,6.2vw,3.8rem)] leading-none transition-colors duration-700",
+              clockActive
+                ? "text-ink [text-shadow:0_2px_14px_hsl(39_63%_93%_/_0.85)]"
+                : "text-glow text-gold-soft",
+            )}
+          >
             {countdown.targetYear}
           </p>
         </div>
