@@ -123,19 +123,19 @@
 /* Медленный «наезд» камеры для слайдов */
 @keyframes dyad-kb-in {
   from {
-    transform: scale(1.01);
+    transform: scale(1);
   }
   to {
-    transform: scale(1.17);
+    transform: scale(1.2);
   }
 }
 
 @keyframes dyad-kb-out {
   from {
-    transform: scale(1.15);
+    transform: scale(1.18);
   }
   to {
-    transform: scale(1.01);
+    transform: scale(1);
   }
 }
 
@@ -152,11 +152,11 @@
 
 @layer utilities {
   .kb-in {
-    animation: dyad-kb-in var(--kb-dur, 15s) linear both;
+    animation: dyad-kb-in var(--kb-dur, 42s) linear both;
   }
 
   .kb-out {
-    animation: dyad-kb-out var(--kb-dur, 15s) linear both;
+    animation: dyad-kb-out var(--kb-dur, 42s) linear both;
   }
 
   .rise {
