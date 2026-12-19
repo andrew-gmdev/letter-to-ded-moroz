@@ -354,27 +354,26 @@
       inset 0 1px 1px rgb(0 0 0 / 0.6);
   }
 
-  /* Латунный бегунок ползунка */
+  /* Латунный круглый бегунок ползунка */
   .fader-knob {
     position: absolute;
     left: 50%;
-    width: calc(100% - 0.3rem);
-    min-width: 0.85rem;
+    width: 0.9rem;
     height: 0.9rem;
     translate: -50% 50%;
-    border-radius: 0.3rem;
+    border-radius: 9999px;
     border: 1px solid hsl(22 44% 16% / 0.75);
-    background: linear-gradient(
-      180deg,
-      hsl(40 58% 86%),
-      hsl(32 48% 64%) 46%,
-      hsl(24 42% 38%)
+    background: radial-gradient(
+      circle at 50% 26%,
+      hsl(44 68% 92%),
+      hsl(34 54% 70%) 46%,
+      hsl(24 44% 40%) 100%
     );
     box-shadow:
-      inset 0 1px 0 hsl(44 92% 95% / 0.8),
-      inset 0 -2px 3px hsl(22 50% 14% / 0.55),
+      inset 0 1px 0 hsl(44 92% 95% / 0.85),
+      inset 0 -2px 3px hsl(22 50% 14% / 0.5),
       0 2px 4px rgb(8 5 3 / 0.6),
-      0 0 7px hsl(36 100% 70% / 0.32);
+      0 0 8px hsl(36 100% 70% / 0.34);
     pointer-events: none;
   }
 
@@ -382,8 +381,8 @@
   .fader-knob::after {
     content: "";
     position: absolute;
-    left: 20%;
-    right: 20%;
+    left: 30%;
+    right: 30%;
     top: 50%;
     height: 1px;
     translate: 0 -50%;
