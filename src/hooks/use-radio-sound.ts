@@ -11,6 +11,7 @@ export const useRadioSound = () => {
   const bufferRef = useRef<AudioBuffer | null>(null);
   const rawRef = useRef<ArrayBuffer | null>(null);
   const loadingRef = useRef<Promise<void> | null>(null);
+  const lastOffsetRef = useRef(0);
 
   // Файл локальный, но подгружаем заранее, чтобы первый тап не ждал загрузки
   useEffect(() => {
@@ -94,9 +95,18 @@ export const useRadioSound = () => {
         let offset = 0;
 
         if (clip > travel + 0.05) {
-          // Звук длиннее хода — играем его хвост, чтобы финальный щелчок
-          // пришёлся ровно на остановку стрелки
-          offset = clip - travel;
+          // Длинный файл: каждый раз берём новый случайный кусок,
+          // чтобы переключения звучали по-разному
+          const span = clip - travel;
+          let next = Math.random() * span;
+
+          // Стараемся не попасть туда же, где играли в прошлый раз
+          if (span > 1 && Math.abs(next - lastOffsetRef.current) < span * 0.15) {
+            next = Math.random() * span;
+          }
+
+          lastOffsetRef.current = next;
+          offset = next;
         } else if (clip < travel - 0.05) {
           // Звук короче — слегка замедляем, чтобы он заполнил весь ход
           source.playbackRate.value = Math.max(0.5, clip / travel);
