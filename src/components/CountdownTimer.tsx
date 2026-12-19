@@ -90,34 +90,29 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
     }px`;
     layer.appendChild(ember);
 
-    const dx = (Math.random() - 0.5) * 80;
-    const dy = -(20 + Math.random() * 70);
+    // Искра не летит, а вспыхивает на месте (как чиркнуть кремнием) и медленно тает
+    const dx = (Math.random() - 0.5) * 22;
+    const dy = (Math.random() - 0.5) * 20 - 4;
 
     const animation = ember.animate(
       [
         {
-          transform: "translate(0px, 0px) scale(1)",
+          transform: "translate(0px, 0px) scale(0.6)",
           opacity: 0,
-          easing: "cubic-bezier(0.2, 0.7, 0.4, 1)",
-        },
-        {
-          transform: `translate(${dx * 0.16}px, ${dy * 0.16}px) scale(1)`,
-          opacity: 1,
-          offset: 0.12,
-          easing: "cubic-bezier(0.12, 0.8, 0.25, 1)",
-        },
-        {
-          transform: `translate(${dx}px, ${dy}px) scale(0.8)`,
-          opacity: 1,
-          offset: 0.58,
           easing: "ease-out",
         },
         {
-          transform: `translate(${dx * 1.06}px, ${dy * 1.06}px) scale(0.45)`,
+          transform: `translate(${dx * 0.3}px, ${dy * 0.3}px) scale(1.1)`,
+          opacity: 1,
+          offset: 0.1,
+          easing: "cubic-bezier(0.2, 0.65, 0.3, 1)",
+        },
+        {
+          transform: `translate(${dx}px, ${dy}px) scale(0.45)`,
           opacity: 0,
         },
       ],
-      { duration: 1900 + Math.random() * 900, fill: "forwards" },
+      { duration: 2300 + Math.random() * 1100, fill: "forwards" },
     );
 
     animation.onfinish = () => ember.remove();
