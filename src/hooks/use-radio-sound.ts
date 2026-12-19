@@ -25,7 +25,7 @@ const writeStoryProgress = (seconds: number) => {
 };
 
 /** Общий средний уровень эфира: все записи звучат одинаково при одной громкости телефона. */
-const TARGET_RMS = 0.18;
+const TARGET_RMS = 0.13;
 
 /** Как часто подстраиваем громкость играющей песни. */
 const LEVEL_TICK_MS = 250;
@@ -61,7 +61,7 @@ const measureGain = (buffer: AudioBuffer) => {
   if (rms === 0 || peak === 0) return 1;
 
   // Не даём пикам уйти в перегруз (с запасом на всплески между отсчётами)
-  const headroom = 0.85 / peak;
+  const headroom = 0.7 / peak;
 
   return Math.min(Math.max(Math.min(TARGET_RMS / rms, headroom), 0.25), 4);
 };
@@ -440,8 +440,8 @@ export const useRadioSound = () => {
 
       if (fadingTailRef.current) return;
 
-      // Ниже общего уровня не опускаем, выше шестикратного не задираем
-      const target = Math.min(Math.max(Math.min(TARGET_RMS / rms, 0.92 / peak), 0.25), 6);
+      // Ниже общего уровня не опускаем, выше четырёхкратного не задираем
+      const target = Math.min(Math.max(Math.min(TARGET_RMS / rms, 0.75 / peak), 0.25), 4);
       lastSongGainRef.current = target;
       gain.gain.setTargetAtTime(target, now, 0.35);
     }, LEVEL_TICK_MS);
