@@ -19,10 +19,10 @@ const Index = () => {
 
       <main className="relative z-10 flex h-full flex-col items-center justify-between px-6 py-10 text-center sm:px-10 sm:py-14">
         <div className="rise flex flex-col items-center gap-1 sm:gap-2" style={{ animationDelay: "60ms" }}>
-          <h1 className="text-balance text-[clamp(2.1rem,7.4vw,4.4rem)] leading-[1.1] text-paper [text-shadow:0_2px_24px_rgba(15,8,5,0.7)]">
-            С Новым годом!
+          <h1 className="text-balance text-[clamp(2.6rem,8.6vw,5.2rem)] leading-[1.08] text-paper [text-shadow:0_2px_26px_rgba(15,8,5,0.7)]">
+            С Новым Годом!
           </h1>
-          <p className="text-[clamp(1.5rem,4.6vw,2.7rem)] leading-none text-gold-soft [text-shadow:0_2px_18px_rgba(15,8,5,0.75)]">
+          <p className="text-[clamp(1.7rem,5vw,3rem)] leading-none text-gold-soft [text-shadow:0_2px_18px_rgba(15,8,5,0.75)]">
             {countdown.targetYear}
           </p>
         </div>

@@ -34,7 +34,7 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
   return (
     <section className="flex w-full max-w-2xl flex-col items-center gap-3 sm:gap-5">
       <h2
-        className="rise text-[clamp(1.15rem,3.6vw,1.9rem)] leading-[1.1] text-gold-soft [text-shadow:0_2px_14px_rgba(15,8,5,0.75)]"
+        className="rise text-[clamp(1.5rem,4.8vw,2.7rem)] leading-[1.1] text-gold-soft [text-shadow:0_2px_14px_rgba(15,8,5,0.75)]"
         style={{ animationDelay: "80ms" }}
       >
         Обратный отсчёт
@@ -59,7 +59,7 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
               </span>
               <span
                 aria-hidden="true"
-                className="text-[0.82rem] leading-none text-gold-soft [text-shadow:0_2px_12px_rgba(15,8,5,0.75)] sm:text-[0.95rem]"
+                className="text-[1rem] leading-none text-gold-soft [text-shadow:0_2px_12px_rgba(15,8,5,0.75)] sm:text-[1.3rem]"
               >
                 {label}
               </span>
