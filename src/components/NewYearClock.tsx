@@ -8,7 +8,21 @@ import { cn } from "@/lib/utils";
 /** За сколько до полуночи появляются часы. */
 const REVEAL_MS = 60_000;
 /** Сколько часы остаются на экране после полуночи. */
-const LINGER_MS = 15_000;
+const LINGER_MS = 18_000;
+
+/** Свечение у свечей и бенгальских огней на открытке (координаты картинки 1088×1920). */
+const CANDLE_GLOWS = [
+  { x: 382, y: 452, r: 150, duration: 3.4, delay: 0 },
+  { x: 866, y: 588, r: 150, duration: 4.1, delay: 0.7 },
+  { x: 166, y: 1064, r: 140, duration: 3.8, delay: 1.3 },
+  { x: 858, y: 1140, r: 145, duration: 4.6, delay: 0.4 },
+];
+
+const SPARKLER_GLOWS = [
+  { x: 686, y: 428, r: 140, duration: 2.1, delay: 0.2 },
+  { x: 172, y: 952, r: 130, duration: 2.6, delay: 0.9 },
+  { x: 846, y: 1010, r: 135, duration: 1.9, delay: 1.2 },
+];
 
 /** Положение стрелок на циферблате (0–360°) для момента времени. */
 const anglesAt = (epochMs: number) => {
@@ -27,6 +41,8 @@ const turnForward = (current: number, target: number) =>
   current + ((((target - current) % 360) + 360) % 360);
 
 type NewYearClockProps = {
+  /** Момент полуночи по часам приложения (с учётом тестового сдвига). */
+  targetEpoch: number;
   /** Сколько миллисекунд осталось до полуночи по Владивостоку. */
   msLeft: number;
   /** Часы вышли на экран или ушли с него. */
@@ -38,25 +54,24 @@ type NewYearClockProps = {
  * кадр слайдшоу, через морозное стекло. После полуночи стрелки продолжают идти,
  * за надписью мигает тёплый отсвет, а на фоне гремят салюты.
  */
-export const NewYearClock = ({ msLeft, onActiveChange }: NewYearClockProps) => {
+export const NewYearClock = ({ targetEpoch, msLeft, onActiveChange }: NewYearClockProps) => {
   const [visible, setVisible] = useState(false);
   const [struck, setStruck] = useState(false);
   const [armed, setArmed] = useState(false);
   const [angles, setAngles] = useState({ hour: 0, minute: 0, second: 0 });
   const anglesRef = useRef({ hour: 0, minute: 0, second: 0 });
-  const startRef = useRef<{ targetEpoch: number } | null>(null);
+  const startRef = useRef<{ targetEpoch: number; remaining: number; at: number } | null>(null);
 
   // Всплываем ровно за минуту до Нового года
   useEffect(() => {
     if (startRef.current || msLeft <= 0 || msLeft > REVEAL_MS) return;
 
-    const targetEpoch = Date.now() + msLeft;
-    const initial = anglesAt(Date.now());
-    startRef.current = { targetEpoch };
+    startRef.current = { targetEpoch, remaining: msLeft, at: performance.now() };
+    const initial = anglesAt(targetEpoch - msLeft);
     anglesRef.current = initial;
     setAngles(initial);
     setVisible(true);
-  }, [msLeft]);
+  }, [msLeft, targetEpoch]);
 
   useEffect(() => {
     onActiveChange?.(visible);
@@ -93,7 +108,7 @@ export const NewYearClock = ({ msLeft, onActiveChange }: NewYearClockProps) => {
     let fired = false;
 
     const step = () => {
-      const toMidnight = start.targetEpoch - Date.now();
+      const toMidnight = start.remaining - (performance.now() - start.at);
 
       if (toMidnight <= -LINGER_MS) {
         setVisible(false);
@@ -106,11 +121,12 @@ export const NewYearClock = ({ msLeft, onActiveChange }: NewYearClockProps) => {
         window.dispatchEvent(new CustomEvent("midnight"));
       }
 
-      const second = Math.floor((start.targetEpoch - toMidnight) / 1000);
+      const epochNow = start.targetEpoch - toMidnight;
+      const second = Math.floor(epochNow / 1000);
 
       if (second !== lastSecond) {
         lastSecond = second;
-        const target = anglesAt(start.targetEpoch - toMidnight);
+        const target = anglesAt(epochNow);
         const current = anglesRef.current;
         const next = {
           hour: turnForward(current.hour, target.hour),
@@ -162,7 +178,43 @@ export const NewYearClock = ({ msLeft, onActiveChange }: NewYearClockProps) => {
             <filter id="ny-hand-shadow" x="-50%" y="-50%" width="200%" height="200%">
               <feDropShadow dx="3" dy="4" stdDeviation="2.5" floodColor="#3b2a14" floodOpacity=".35" />
             </filter>
+            <radialGradient id="ny-candle-glow">
+              <stop offset="0%" stopColor="hsl(38 100% 80%)" stopOpacity="0.72" />
+              <stop offset="42%" stopColor="hsl(32 100% 66%)" stopOpacity="0.32" />
+              <stop offset="100%" stopColor="hsl(28 100% 58%)" stopOpacity="0" />
+            </radialGradient>
+            <radialGradient id="ny-sparkler-glow">
+              <stop offset="0%" stopColor="hsl(48 100% 92%)" stopOpacity="0.88" />
+              <stop offset="34%" stopColor="hsl(42 100% 76%)" stopOpacity="0.44" />
+              <stop offset="100%" stopColor="hsl(38 100% 66%)" stopOpacity="0" />
+            </radialGradient>
           </defs>
+
+          {/* Тёплое свечение у свечей */}
+          {CANDLE_GLOWS.map((glow, index) => (
+            <circle
+              key={`candle-${index}`}
+              cx={glow.x}
+              cy={glow.y}
+              r={glow.r}
+              fill="url(#ny-candle-glow)"
+              className="candle-glow"
+              style={{ animationDuration: `${glow.duration}s`, animationDelay: `${glow.delay}s` }}
+            />
+          ))}
+
+          {/* Искристое свечение бенгальских огней */}
+          {SPARKLER_GLOWS.map((glow, index) => (
+            <circle
+              key={`sparkler-${index}`}
+              cx={glow.x}
+              cy={glow.y}
+              r={glow.r}
+              fill="url(#ny-sparkler-glow)"
+              className="sparkler-glow"
+              style={{ animationDuration: `${glow.duration}s`, animationDelay: `${glow.delay}s` }}
+            />
+          ))}
 
           <g filter="url(#ny-hand-shadow)">
             {/* часовая */}

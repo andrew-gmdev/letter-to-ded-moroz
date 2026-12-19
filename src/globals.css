@@ -442,6 +442,63 @@
   }
 }
 
+/* Свечение свечей и бенгальских огней на открытке: живое, неровное */
+@keyframes dyad-candle-glow {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  12% {
+    opacity: 0.8;
+  }
+  24% {
+    opacity: 0.46;
+  }
+  38% {
+    opacity: 0.84;
+  }
+  51% {
+    opacity: 0.58;
+  }
+  65% {
+    opacity: 0.78;
+  }
+  79% {
+    opacity: 0.5;
+  }
+  91% {
+    opacity: 0.74;
+  }
+}
+
+@keyframes dyad-sparkler-glow {
+  0%,
+  100% {
+    opacity: 0.62;
+    transform: scale(0.95);
+  }
+  17% {
+    opacity: 0.94;
+    transform: scale(1.05);
+  }
+  32% {
+    opacity: 0.55;
+    transform: scale(0.97);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.07);
+  }
+  67% {
+    opacity: 0.5;
+    transform: scale(0.94);
+  }
+  84% {
+    opacity: 0.92;
+    transform: scale(1.04);
+  }
+}
+
 /* Отсвет за надписью «С Новым Годом» после полуночи */
 @keyframes dyad-title-flicker {
   0%,
@@ -770,6 +827,19 @@
     animation: dyad-title-flicker 4.5s ease-in-out infinite;
   }
 
+  /* Свечи и бенгальские огни на открытке */
+  .candle-glow {
+    mix-blend-mode: screen;
+    animation: dyad-candle-glow 3.8s ease-in-out infinite;
+  }
+
+  .sparkler-glow {
+    transform-box: fill-box;
+    transform-origin: center;
+    mix-blend-mode: screen;
+    animation: dyad-sparkler-glow 2.2s ease-in-out infinite;
+  }
+
   .clock-chime {
     animation: dyad-chime-glow 6s ease-out both;
   }
@@ -816,6 +886,12 @@
 
   .clock-title-flicker {
     animation: none;
+  }
+
+  .candle-glow,
+  .sparkler-glow {
+    animation: none;
+    opacity: 0.7;
   }
 
   .clock-veil {

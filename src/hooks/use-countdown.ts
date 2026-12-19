@@ -10,6 +10,8 @@ export type Countdown = {
   minutes: number;
   seconds: number;
   targetYear: number;
+  /** Момент полуночи по часам приложения (с учётом тестового сдвига). */
+  targetEpoch: number;
   /** Сколько миллисекунд осталось до полуночи. */
   msLeft: number;
 };
@@ -28,7 +30,9 @@ export const getCountdown = (now: number, target = getNewYearTarget(now)): Count
     hours: Math.floor((totalSeconds % 86_400) / 3600),
     minutes: Math.floor((totalSeconds % 3600) / 60),
     seconds: totalSeconds % 60,
+
     targetYear: new Date(target + VLADIVOSTOK_OFFSET_MS).getUTCFullYear(),
+    targetEpoch: target,
     msLeft: Math.max(0, target - now),
   };
 };

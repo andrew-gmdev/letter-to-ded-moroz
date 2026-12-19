@@ -1,8 +1,8 @@
 import { memo, useEffect, useRef } from "react";
 
 const HUES = [36, 44, 52, 14, 348, 196, 282];
-const ROCKET_GRAVITY = 0.18;
-const SPARK_GRAVITY = 0.045;
+const ROCKET_GRAVITY = 0.1;
+const SPARK_GRAVITY = 0.026;
 
 type Rocket = {
   x: number;
@@ -71,7 +71,7 @@ export const Fireworks = memo(({ active }: { active: boolean }) => {
       // «Ива» — редкий тяжёлый залп с долгими ниспадающими искрами
       const willow = Math.random() < 0.22;
       const count = willow ? 84 : 110 + Math.floor(Math.random() * 40);
-      const speed = willow ? rand(1.7, 2.5) : rand(2.7, 4.1);
+      const speed = willow ? rand(1, 1.5) : rand(1.7, 2.6);
 
       flashes.push({ x, y, life: 0, hue });
 
@@ -89,7 +89,7 @@ export const Fireworks = memo(({ active }: { active: boolean }) => {
           vx: Math.cos(angle) * velocity,
           vy: Math.sin(angle) * velocity,
           life: 0,
-          ttl: willow ? rand(95, 155) : rand(55, 105),
+          ttl: willow ? rand(140, 220) : rand(95, 165),
           hue: i % 4 === 0 ? hue + rand(24, 64) : hue + rand(-8, 8),
           size: rand(1.1, 2.7),
           twinkle: rand(0, Math.PI * 2),
@@ -136,7 +136,7 @@ export const Fireworks = memo(({ active }: { active: boolean }) => {
 
       if (frame >= nextLaunch) {
         launch();
-        nextLaunch = frame + rand(26, 58);
+        nextLaunch = frame + rand(46, 92);
       }
 
       // Вспышки разрыва
@@ -213,14 +213,14 @@ export const Fireworks = memo(({ active }: { active: boolean }) => {
 
         spark.px = spark.x;
         spark.py = spark.y;
-        spark.vx *= Math.pow(0.985, dt);
-        spark.vy = spark.vy * Math.pow(0.985, dt) + SPARK_GRAVITY * dt;
+        spark.vx *= Math.pow(0.99, dt);
+        spark.vy = spark.vy * Math.pow(0.99, dt) + SPARK_GRAVITY * dt;
         spark.x += spark.vx * dt;
         spark.y += spark.vy * dt;
 
         const k = spark.life / spark.ttl;
-        const fade = k < 0.65 ? 1 : 1 - (k - 0.65) / 0.35;
-        const twinkle = 0.68 + 0.32 * Math.sin(spark.life * 0.9 + spark.twinkle);
+        const fade = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
+        const twinkle = 0.68 + 0.32 * Math.sin(spark.life * 0.5 + spark.twinkle);
         const alpha = Math.max(0, fade * twinkle);
         const light = 72 - 30 * k;
 
