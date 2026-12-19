@@ -22,8 +22,11 @@ const Index = () => {
       <div aria-hidden="true" className="paper-grain pointer-events-none absolute inset-0 z-20" />
 
       <main className="relative z-10 flex h-full flex-col items-center justify-between px-6 py-10 text-center sm:px-10 sm:py-14">
-        <div className="rise flex flex-col items-center gap-1 sm:gap-2" style={{ animationDelay: "60ms" }}>
-          <h1 className="text-balance text-[clamp(2.6rem,8.6vw,5.2rem)] leading-[1.08] text-paper [text-shadow:0_2px_26px_rgba(15,8,5,0.7)]">
+        <div
+          className="rise mt-4 flex flex-col items-center gap-1 sm:mt-7 sm:gap-2"
+          style={{ animationDelay: "60ms" }}
+        >
+          <h1 className="text-balance text-[clamp(2.85rem,9.4vw,5.7rem)] leading-[1.08] text-paper [text-shadow:0_2px_26px_rgba(15,8,5,0.7)]">
             С Новым Годом!
           </h1>
           <p className="text-[clamp(1.7rem,5vw,3rem)] leading-none text-gold-soft [text-shadow:0_2px_18px_rgba(15,8,5,0.75)]">
