@@ -21,7 +21,7 @@ const Index = () => {
 
       <div aria-hidden="true" className="paper-grain pointer-events-none absolute inset-0 z-20" />
 
-      <main className="relative z-10 flex h-full flex-col items-center justify-between px-6 py-10 text-center sm:px-10 sm:py-14">
+      <main className="relative z-10 flex h-full flex-col items-center justify-between px-6 pb-[calc(2.5rem+env(safe-area-inset-bottom,0px))] pt-[calc(2.5rem+env(safe-area-inset-top,0px))] text-center sm:px-10 sm:pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] sm:pt-[calc(3.5rem+env(safe-area-inset-top,0px))]">
         <div
           className="rise mt-10 flex flex-col items-center gap-1 sm:mt-16 sm:gap-2"
           style={{ animationDelay: "60ms" }}
