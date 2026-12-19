@@ -1,5 +1,6 @@
 import { CountdownTimer } from "@/components/CountdownTimer";
 import { IllustrationSlideshow } from "@/components/IllustrationSlideshow";
+import { Snowfall } from "@/components/Snowfall";
 import { useCountdown } from "@/hooks/use-countdown";
 
 const Index = () => {
@@ -15,6 +16,9 @@ const Index = () => {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgba(18,10,8,0.66)_0%,rgba(18,10,8,0.14)_26%,rgba(18,10,8,0)_46%,rgba(18,10,8,0.22)_64%,rgba(18,10,8,0.6)_84%,rgba(18,10,8,0.86)_100%)]"
       />
+      {/* Медленный полупрозрачный снег */}
+      <Snowfall />
+
       <div aria-hidden="true" className="paper-grain pointer-events-none absolute inset-0 z-20" />
 
       <main className="relative z-10 flex h-full flex-col items-center justify-between px-6 py-10 text-center sm:px-10 sm:py-14">

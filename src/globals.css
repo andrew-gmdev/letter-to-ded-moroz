@@ -139,6 +139,23 @@
   }
 }
 
+@keyframes dyad-snowfall {
+  0% {
+    transform: translate3d(0, -10vh, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: var(--o, 0.35);
+  }
+  88% {
+    opacity: var(--o, 0.35);
+  }
+  100% {
+    transform: translate3d(var(--drift, 40px), 110vh, 0);
+    opacity: 0;
+  }
+}
+
 @keyframes dyad-rise {
   from {
     opacity: 0;
@@ -163,6 +180,13 @@
     animation: dyad-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
+  .snowflake {
+    opacity: 0;
+    will-change: transform;
+    animation: dyad-snowfall var(--dur, 36s) linear infinite;
+    animation-delay: var(--delay, 0s);
+  }
+
   /* Фактура бумаги */
   .paper-grain {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='0.6'/%3E%3C/svg%3E");
@@ -176,5 +200,10 @@
   .kb-out,
   .rise {
     animation: none;
+  }
+
+  .snowflake {
+    animation: none;
+    display: none;
   }
 }
