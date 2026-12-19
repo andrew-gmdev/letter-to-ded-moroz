@@ -25,21 +25,21 @@ const SLIDES = [
 
 /** Сколько слайд стоит на экране без движения вуали. */
 const HOLD_MS = 22000;
-/** Длительность одного «выцветания» вуали (в белый и обратно). */
+/** Длительность ухода кадра под морозное стекло (и плавной смены без анимаций). */
 const FADE_MS = 2800;
-/** Пауза на закрытом морозном стекле: чтобы узор успели разглядеть до новой открытки. */
-const FROST_HOLD_MS = 1300;
+/** Проявление новой открытки — медленнее: морозный узор тает не сразу. */
+const REVEAL_MS = 4600;
 /** «Наезд камеры» длиннее цикла слайда, чтобы движение не обрывалось. */
 const ZOOM_MS = 42000;
 /** Разгон к стеклу: кадр долго остаётся видимым, а к подложке выходит в последний момент. */
 const VEIL_IN = "cubic-bezier(0.55, 0, 0.9, 0.65)";
-/** Возврат из стекла: сразу открывает новый кадр и мягко дотягивает оставшееся. */
-const VEIL_OUT = "cubic-bezier(0.2, 0.6, 0.4, 1)";
+/** Возврат из стекла: новая открытка проступает плавно, без рывка, а узор тает следом. */
+const VEIL_OUT = "cubic-bezier(0.32, 0.1, 0.42, 1)";
 
 /** Подложки-«стёкла»: каждый переход показывает другое. */
 const FROST_BACKINGS = [frostGlassFirst, frostGlassSecond, frostGlassThird];
 
-type Phase = "hold" | "cover" | "frost";
+type Phase = "hold" | "cover";
 
 /** Как показано морозное стекло: каждый переход — чуть другой ракурс. */
 type FrostView = {
@@ -107,16 +107,13 @@ export const IllustrationSlideshow = memo(({ className }: IllustrationSlideshowP
           });
           setFrostView(randomFrostView());
           setPhase("cover");
-        } else if (phase === "cover") {
-          // Стекло закрыло кадр — придерживаем его, чтобы узор успели заметить.
-          setPhase("frost");
         } else {
-          // Под морозным стеклом подменяем слайд и сразу открываем новый кадр.
+          // Под морозным стеклом подменяем слайд и медленно проявляем новый кадр.
           setIndex((current) => (current + 1) % SLIDES.length);
           setPhase("hold");
         }
       },
-      phase === "hold" ? HOLD_MS : phase === "cover" ? FADE_MS : FROST_HOLD_MS,
+      phase === "hold" ? HOLD_MS : FADE_MS,
     );
 
     return () => window.clearTimeout(id);
@@ -159,10 +156,12 @@ export const IllustrationSlideshow = memo(({ className }: IllustrationSlideshowP
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden bg-paper will-change-[opacity]"
         style={{
-          opacity: !reduceMotion && phase !== "hold" ? 1 : 0,
+          opacity: !reduceMotion && phase === "cover" ? 1 : 0,
           transition: reduceMotion
             ? undefined
-            : `opacity ${FADE_MS}ms ${phase === "hold" ? VEIL_OUT : VEIL_IN}`,
+            : `opacity ${phase === "cover" ? FADE_MS : REVEAL_MS}ms ${
+                phase === "cover" ? VEIL_IN : VEIL_OUT
+              }`,
         }}
       >
         {/* Фотографии мороза на стекле: едва заметная текстура на бумаге */}
