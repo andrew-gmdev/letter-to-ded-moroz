@@ -37,10 +37,12 @@ const Index = () => {
           </p>
         </div>
 
-        <div className="flex w-full items-start justify-center gap-3 sm:gap-5">
-          {/* Пустое место слева — ровно под ширину кнопки питания, чтобы счётчик стоял по центру */}
-          <span aria-hidden="true" className="w-5 shrink-0 sm:w-6" />
-          <CountdownTimer countdown={countdown} enabled={radio.enabled} onSwitch={radio.playSwitch} />
+        <div className="relative flex w-full items-start justify-center">
+          {/* Счётчик стоит по центру экрана: поля по бокам одинаковые, лампа питания
+              вынесена из потока и примыкает к правому краю экрана */}
+          <div className="flex w-full justify-center px-3 sm:px-5">
+            <CountdownTimer countdown={countdown} enabled={radio.enabled} onSwitch={radio.playSwitch} />
+          </div>
           <RadioPowerButton enabled={radio.enabled} onToggle={radio.toggleRadio} />
         </div>
       </main>
