@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import clockBg from "@/assets/clock-bg.png";
 import frostGlass from "@/assets/frost-glass-2.jpg";
-import kuranty from "@/assets/kuranty.mp3";
+import kuranty from "@/assets/kuranty.ogg";
 import { Fireworks } from "@/components/Fireworks";
 import { VLADIVOSTOK_OFFSET_MS } from "@/hooks/use-countdown";
 import { cn } from "@/lib/utils";
 
 /** За сколько до полуночи часы начинают проявляться: к началу последней минуты они уже на экране. */
 const REVEAL_MS = 70_000;
-/** За сколько до полуночи начинается бой курантов (ровно с начала последней минуты). */
-const CHIME_LEAD_MS = 60_000;
+/** За сколько до полуночи начинается бой курантов (на секунду раньше последней минуты). */
+const CHIME_LEAD_MS = 61_000;
 /** Сколько часы остаются на экране после полуночи. */
 const LINGER_MS = 18_000;
 
