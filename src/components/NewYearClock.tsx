@@ -17,6 +17,9 @@ const LINGER_MS = 18_000;
 const FIREWORKS_DELAY_MS = 1300;
 /** Сколько секунд запись салюта плавно затихает перед уходом часов. */
 const FIREWORKS_FADE_MS = 1800;
+/** Общая приглушённая громкость записей. */
+const CHIME_VOLUME = 0.6;
+const FIREWORKS_VOLUME = 0.55;
 
 /** Свечение у свечей и бенгальских огней на открытке (координаты картинки 1088×1920). */
 const CANDLE_GLOWS = [
@@ -128,7 +131,7 @@ export const NewYearClock = ({ targetEpoch, msLeft, onActiveChange }: NewYearClo
         const fireworksAudio = fireworksRef.current;
         if (fireworksAudio) {
           fireworksAudio.pause();
-          fireworksAudio.volume = 1;
+          fireworksAudio.volume = FIREWORKS_VOLUME;
         }
 
         window.clearTimeout(fireworksTimer);
@@ -140,7 +143,8 @@ export const NewYearClock = ({ targetEpoch, msLeft, onActiveChange }: NewYearClo
       const fireworksAudio = fireworksRef.current;
       if (fireworksAudio && !fireworksAudio.paused) {
         const msUntilHide = toMidnight + LINGER_MS;
-        fireworksAudio.volume = Math.min(1, Math.max(0, msUntilHide / FIREWORKS_FADE_MS));
+        fireworksAudio.volume =
+          FIREWORKS_VOLUME * Math.min(1, Math.max(0, msUntilHide / FIREWORKS_FADE_MS));
       }
 
       // Начало последней минуты: включаем куранты, которые как раз с неё и начинаются
@@ -148,6 +152,7 @@ export const NewYearClock = ({ targetEpoch, msLeft, onActiveChange }: NewYearClo
         chimeStarted = true;
 
         const audio = chimeRef.current ?? (chimeRef.current = new Audio(kuranty));
+        audio.volume = CHIME_VOLUME;
         audio.currentTime = 0;
         void audio.play().catch(() => undefined);
       }
@@ -161,7 +166,7 @@ export const NewYearClock = ({ targetEpoch, msLeft, onActiveChange }: NewYearClo
         fireworksTimer = window.setTimeout(() => {
           const audio = fireworksRef.current ?? (fireworksRef.current = new Audio(fireworksSound));
           audio.loop = true;
-          audio.volume = 1;
+          audio.volume = FIREWORKS_VOLUME;
           audio.currentTime = 0;
           void audio.play().catch(() => undefined);
         }, FIREWORKS_DELAY_MS);

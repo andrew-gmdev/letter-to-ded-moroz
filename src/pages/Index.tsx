@@ -28,7 +28,7 @@ const Index = () => {
     }
 
     setTitleVisible(false);
-    const id = window.setTimeout(() => setTitleVisible(true), 3000);
+    const id = window.setTimeout(() => setTitleVisible(true), 4500);
 
     return () => window.clearTimeout(id);
   }, [clockActive]);
@@ -59,7 +59,7 @@ const Index = () => {
         <div
           className={cn(
             "mt-10 transition-opacity sm:mt-16",
-            titleVisible ? "opacity-100 duration-[2800ms] ease-out" : "opacity-0 duration-300",
+            titleVisible ? "opacity-100 duration-[4200ms] ease-out" : "opacity-0 duration-300",
           )}
         >
         <div className="rise flex flex-col items-center gap-1 sm:gap-2">

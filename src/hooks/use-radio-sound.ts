@@ -25,7 +25,7 @@ const writeStoryProgress = (seconds: number) => {
 };
 
 /** Общий средний уровень эфира: все записи звучат одинаково при одной громкости телефона. */
-const TARGET_RMS = 0.13;
+const TARGET_RMS = 0.085;
 
 /** Как часто подстраиваем громкость играющей песни. */
 const LEVEL_TICK_MS = 250;
@@ -697,13 +697,13 @@ export const useRadioSound = () => {
         fadeIn: offset > 0 ? 0.05 : 0.004,
         fadeOut: Math.min(0.25, travel * 0.35),
         rate,
-        volume: switchClip.gain,
+        volume: switchClip.gain * 0.7,
       });
     })();
   };
 
   /** Плавное выключение: эфир и шум настройки тают, затем всё замолкает. */
-  const fadeOut = (fadeMs = 2600) => {
+  const fadeOut = (fadeMs = 4500) => {
     if (!enabledRef.current) return;
 
     enabledRef.current = false;
@@ -725,15 +725,17 @@ export const useRadioSound = () => {
       const now = ctx.currentTime;
 
       if (gain) {
+        // Экспоненциальное затухание: сначала громкость падает быстро, потом еле заметно
         holdParam(gain.gain, now);
-        gain.gain.linearRampToValueAtTime(0, now + seconds);
+        gain.gain.setTargetAtTime(0, now, seconds / 2.6);
+        gain.gain.setValueAtTime(0, now + seconds);
       }
 
       // Если в этот момент ещё звучал шум настройки — он тоже тает
       voicesRef.current.forEach(({ source, gain: voiceGain }) => {
         holdParam(voiceGain.gain, now);
-        voiceGain.gain.linearRampToValueAtTime(0, now + 0.6);
-        source.stop(now + 0.65);
+        voiceGain.gain.linearRampToValueAtTime(0, now + 1.2);
+        source.stop(now + 1.25);
       });
     }
 
