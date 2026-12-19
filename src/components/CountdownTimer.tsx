@@ -72,22 +72,17 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
     [],
   );
 
-  /** Искра-«бенгальский огонь»: вылетает, замедляется, замирает и растворяется. */
-  const spawnEmber = (cell: HTMLElement, needleX: number) => {
+  /** Искра от цифры или кругляша: вспыхивает в нём, замирает и медленно тает. */
+  const spawnEmber = (rect: DOMRect, layerRect: DOMRect) => {
     const layer = layerRef.current;
     if (!layer || layer.childElementCount >= MAX_EMBERS) return;
-
-    const layerRect = layer.getBoundingClientRect();
-    const cellRect = cell.getBoundingClientRect();
 
     const ember = document.createElement("span");
     ember.className = "spark-ember";
     ember.style.width = `${2.5 + Math.random() * 2.5}px`;
     ember.style.height = `${2.5 + Math.random() * 2.5}px`;
-    ember.style.left = `${needleX - layerRect.left + (Math.random() - 0.5) * 16}px`;
-    ember.style.top = `${
-      cellRect.top - layerRect.top + cellRect.height * (0.2 + Math.random() * 0.6)
-    }px`;
+    ember.style.left = `${rect.left - layerRect.left + (0.15 + Math.random() * 0.7) * rect.width}px`;
+    ember.style.top = `${rect.top - layerRect.top + (0.15 + Math.random() * 0.7) * rect.height}px`;
     layer.appendChild(ember);
 
     // Искра не летит, а вспыхивает на месте (как чиркнуть кремнием) и медленно тает
@@ -134,24 +129,29 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
         buttonRef.current?.querySelectorAll<HTMLElement>("[data-spark]") ?? [],
       );
 
-      if (needle && cells.length > 0) {
+      const layer = layerRef.current;
+
+      if (needle && layer && cells.length > 0) {
         const needleRect = needle.getBoundingClientRect();
         const needleX = needleRect.left + needleRect.width / 2;
+        const layerRect = layer.getBoundingClientRect();
 
         cells.forEach((cell) => {
           const rect = cell.getBoundingClientRect();
           const centerX = rect.left + rect.width / 2;
-          const radius = Math.max(rect.width, 120) * 0.55;
+          const radius = Math.max(rect.width * 0.6, 46);
           const distance = Math.abs(needleX - centerX);
           const spark = Math.max(0, 1 - distance / radius);
 
           cell.style.setProperty("--spark", spark.toFixed(3));
 
-          if (spark > 0.45) {
+          // Искры идут только от того элемента, который стрелка пересекает сейчас
+          const crossed = needleX > rect.left - 4 && needleX < rect.right + 4;
+          if (crossed) {
             const last = lastEmit.current.get(cell) ?? 0;
-            if (now - last > 70 + Math.random() * 70) {
+            if (now - last > 65 + Math.random() * 65) {
               lastEmit.current.set(cell, now);
-              spawnEmber(cell, needleX);
+              spawnEmber(rect, layerRect);
             }
           }
         });
@@ -214,14 +214,16 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
               return (
                 <span
                   key={unit.key}
-                  data-spark
                   className="rise flex justify-center"
                   style={{ animationDelay: `${180 + index * 90}ms` }}
                 >
                   <span className="sr-only">
                     {value} {label}
                   </span>
-                  <span className="dial-digit block origin-center scale-x-[0.82] text-[clamp(2.2rem,9.2vw,4.3rem)] font-light leading-[1.02] tabular-nums text-paper">
+                  <span
+                    data-spark
+                    className="dial-digit block origin-center scale-x-[0.82] text-[clamp(2.2rem,9.2vw,4.3rem)] font-light leading-[1.02] tabular-nums text-paper"
+                  >
                     <Digits value={value} />
                   </span>
                 </span>
