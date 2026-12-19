@@ -3,31 +3,40 @@ import { Power, Volume1, Volume2, VolumeX } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const plate =
-  "relative flex shrink-0 flex-col items-center justify-center rounded-full border border-gold-soft/45 bg-[radial-gradient(circle_at_32%_26%,rgba(255,228,182,0.22),rgba(22,13,9,0.78)_62%)] shadow-[inset_0_1px_0_rgba(255,232,196,0.35),inset_0_-3px_8px_rgba(0,0,0,0.55),0_8px_16px_-8px_rgba(0,0,0,0.8)] backdrop-blur-sm transition-colors duration-300 focus:outline-none [-webkit-tap-highlight-color:transparent]";
+  "relative flex h-[4.75rem] w-11 shrink-0 flex-col items-center gap-1 rounded-[0.85rem] border border-gold-soft/50 bg-[linear-gradient(160deg,rgba(255,228,182,0.16),rgba(20,12,8,0.82)_58%)] p-1.5 shadow-[inset_0_1px_0_rgba(255,232,196,0.35),inset_0_-3px_8px_rgba(0,0,0,0.55),0_10px_18px_-10px_rgba(0,0,0,0.85)] backdrop-blur-sm transition-colors duration-300 focus:outline-none [-webkit-tap-highlight-color:transparent] sm:h-[5.25rem] sm:w-12";
+
+const glassHighlight =
+  "pointer-events-none absolute inset-0 rounded-[0.55rem] bg-[linear-gradient(150deg,rgba(255,255,255,0.32),rgba(255,255,255,0)_46%)]";
 
 type RadioPowerButtonProps = {
   enabled: boolean;
   onToggle: () => void;
 };
 
-/** Кнопка питания радио с лампочкой-индикатором. */
+/** Кнопка питания радио: узкая вытянутая пластина с лампой во всю лицевую сторону. */
 export const RadioPowerButton = ({ enabled, onToggle }: RadioPowerButtonProps) => (
   <button
     type="button"
     onClick={onToggle}
     aria-pressed={enabled}
     aria-label={enabled ? "Выключить радио" : "Включить радио"}
-    className={cn(plate, "h-12 w-12 gap-1 sm:h-14 sm:w-14 sm:gap-1.5")}
+    className={plate}
   >
     <span
-      className={cn("radio-lamp h-1.5 w-1.5 rounded-full", enabled && "radio-lamp--hot")}
-    />
+      className={cn(
+        "lamp-face relative flex w-full flex-1 items-center justify-center rounded-[0.55rem]",
+        enabled && "lamp-face--on",
+      )}
+    >
+      <span aria-hidden="true" className={glassHighlight} />
+    </span>
+
     <Power
       className={cn(
-        "h-4 w-4 transition-colors duration-300 sm:h-[1.15rem] sm:w-[1.15rem]",
-        enabled ? "text-[rgb(255_172_140)]" : "text-paper/45",
+        "h-3.5 w-3.5 shrink-0 transition-colors duration-300",
+        enabled ? "text-[rgb(255_188_128)]" : "text-paper/45",
       )}
-      strokeWidth={1.8}
+      strokeWidth={1.9}
     />
   </button>
 );
@@ -37,12 +46,12 @@ type RadioVolumeButtonProps = {
   onVolumeChange: (value: number) => void;
 };
 
-/** Кнопка громкости: три лампочки-уровня и ползунок по тапу. */
+/** Кнопка громкости: лампа-уровень во всю лицевую сторону и вертикальный полупрозрачный ползунок. */
 export const RadioVolumeButton = ({ volume, onVolumeChange }: RadioVolumeButtonProps) => {
   const [open, setOpen] = useState(false);
 
   const VolumeIcon = volume <= 0.01 ? VolumeX : volume < 0.55 ? Volume1 : Volume2;
-  const lit = volume <= 0.01 ? 0 : volume < 0.4 ? 1 : volume < 0.75 ? 2 : 3;
+  const fill = Math.round(Math.min(1, Math.max(0, volume)) * 100);
 
   return (
     <div className="relative shrink-0">
@@ -51,27 +60,25 @@ export const RadioVolumeButton = ({ volume, onVolumeChange }: RadioVolumeButtonP
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-label="Громкость"
-        className={cn(plate, "h-12 w-12 gap-1 sm:h-14 sm:w-14 sm:gap-1.5")}
+        className={plate}
       >
-        <span className="flex items-center gap-[3px]">
-          {[0, 1, 2].map((index) => (
-            <span
-              key={index}
-              className={cn(
-                "radio-lamp h-[0.3rem] w-[0.3rem] rounded-full sm:h-[0.35rem] sm:w-[0.35rem]",
-                index < lit && "radio-lamp--on",
-              )}
-            />
-          ))}
+        <span className="lamp-face relative block w-full flex-1 overflow-hidden rounded-[0.55rem]">
+          <span
+            aria-hidden="true"
+            className="lamp-fill absolute inset-x-0 bottom-0 block rounded-b-[0.55rem]"
+            style={{ height: `${fill}%` }}
+          />
+          <span aria-hidden="true" className={glassHighlight} />
         </span>
+
         <VolumeIcon
-          className="h-4 w-4 text-gold-soft sm:h-[1.15rem] sm:w-[1.15rem]"
-          strokeWidth={1.8}
+          className="h-3.5 w-3.5 shrink-0 text-[rgb(255_196_136)] transition-colors duration-300"
+          strokeWidth={1.9}
         />
       </button>
 
       {open && (
-        <div className="absolute bottom-full right-0 mb-2 rounded-2xl border border-gold-soft/35 bg-ink/70 px-3.5 py-2.5 shadow-[0_8px_22px_rgba(8,5,3,0.55)] backdrop-blur-sm">
+        <div className="absolute bottom-full left-1/2 z-10 mb-2 flex w-11 -translate-x-1/2 justify-center rounded-[0.85rem] border border-gold-soft/35 bg-ink/50 py-3 shadow-[0_8px_22px_rgba(8,5,3,0.5)] backdrop-blur-md sm:w-12">
           <input
             type="range"
             min={0}
@@ -80,7 +87,7 @@ export const RadioVolumeButton = ({ volume, onVolumeChange }: RadioVolumeButtonP
             value={volume}
             onChange={(event) => onVolumeChange(Number(event.target.value))}
             aria-label="Громкость"
-            className="block h-1 w-28 cursor-pointer accent-[hsl(var(--gold-soft))]"
+            className="dial-fader"
           />
         </div>
       )}
