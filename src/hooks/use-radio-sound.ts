@@ -4,6 +4,45 @@ import { RADIO_MEDIA } from "@/lib/radio-media";
 
 type Voice = { source: AudioBufferSourceNode; gain: GainNode };
 
+/**
+ * Общая громкость эфира: все записи (песни и шум настройки) приводятся
+ * к одному среднему уровню, поэтому звучат одинаково при одной громкости телефона.
+ */
+const TARGET_RMS = 0.18;
+
+/** Во сколько раз нужно подкрутить запись, чтобы её средний уровень стал TARGET_RMS. */
+const measureGain = (buffer: AudioBuffer) => {
+  const channels = Math.min(buffer.numberOfChannels, 2);
+  let sum = 0;
+  let peak = 0;
+  let count = 0;
+
+  // Каждый 8-й отсчёт: для оценки громкости этого достаточно
+  const stride = 8;
+
+  for (let channel = 0; channel < channels; channel++) {
+    const data = buffer.getChannelData(channel);
+    for (let i = 0; i < data.length; i += stride) {
+      const value = data[i];
+      sum += value * value;
+      const abs = Math.abs(value);
+      if (abs > peak) peak = abs;
+      count++;
+    }
+  }
+
+  const rms = count > 0 ? Math.sqrt(sum / count) : 0;
+  if (rms === 0 || peak === 0) return 1;
+
+  // Не даём пикам уйти в перегруз (с запасом на всплески между отсчётами)
+  const headroom = 0.85 / peak;
+
+  return Math.min(Math.max(Math.min(TARGET_RMS / rms, headroom), 0.25), 4);
+};
+
+/** Запись с выровненной громкостью. */
+type Clip = { buffer: AudioBuffer; gain: number };
+
 type VoiceOptions = {
   /** Абсолютное время старта в секундах аудио-контекста. */
   at?: number;
@@ -21,25 +60,22 @@ type VoiceOptions = {
  * Звук радио: шум настройки при переключении (отдельный файл) и эфир —
  * случайная песня из медиатеки со случайного места, которая играет,
  * пока не доиграет или пока не переключат станцию.
- * Есть питание (вкл/выкл) и общая громкость.
+ * Громкость общая для всех записей, а общий уровень — на телефоне.
  */
 export const useRadioSound = () => {
   const [enabled, setEnabled] = useState(false);
-  const [volume, setVolume] = useState(0.8);
 
   const enabledRef = useRef(false);
-  const volumeRef = useRef(0.8);
 
   const ctxRef = useRef<AudioContext | null>(null);
-  const masterRef = useRef<GainNode | null>(null);
   const voicesRef = useRef<Voice[]>([]);
   const generationRef = useRef(0);
 
-  const switchBufferRef = useRef<AudioBuffer | null>(null);
-  const switchDecodingRef = useRef<Promise<AudioBuffer | null> | null>(null);
+  const switchBufferRef = useRef<Clip | null>(null);
+  const switchDecodingRef = useRef<Promise<Clip | null> | null>(null);
   const lastSwitchOffsetRef = useRef(0);
 
-  const songBufferRef = useRef<{ url: string; buffer: AudioBuffer } | null>(null);
+  const songBufferRef = useRef<({ url: string } & Clip) | null>(null);
   const lastSongRef = useRef<string | null>(null);
 
   // Прогрев на старте: контекст создаётся «спящим» (без жеста он всё равно не запустится),
@@ -64,7 +100,6 @@ export const useRadioSound = () => {
     () => () => {
       void ctxRef.current?.close();
       ctxRef.current = null;
-      masterRef.current = null;
     },
     [],
   );
@@ -79,13 +114,7 @@ export const useRadioSound = () => {
 
     const ctx = new Ctor();
 
-    // Общая громкость: все голоса идут через этот узел
-    const master = ctx.createGain();
-    master.gain.value = volumeRef.current;
-    master.connect(ctx.destination);
-
     ctxRef.current = ctx;
-    masterRef.current = master;
     return ctx;
   };
 
@@ -124,7 +153,7 @@ export const useRadioSound = () => {
     if (options.rate && options.rate !== 1) source.playbackRate.value = options.rate;
 
     const gain = ctx.createGain();
-    source.connect(gain).connect(masterRef.current ?? ctx.destination);
+    source.connect(gain).connect(ctx.destination);
 
     gain.gain.setValueAtTime(0, startAt);
     gain.gain.linearRampToValueAtTime(level, startAt + attack);
@@ -157,8 +186,9 @@ export const useRadioSound = () => {
         try {
           const response = await fetch(switchSound);
           const data = await response.arrayBuffer();
+          const buffer = await ctx.decodeAudioData(data);
 
-          switchBufferRef.current = await ctx.decodeAudioData(data);
+          switchBufferRef.current = { buffer, gain: measureGain(buffer) };
         } catch {
           switchBufferRef.current = null;
         }
@@ -171,7 +201,8 @@ export const useRadioSound = () => {
   };
 
   const loadSongBuffer = async (url: string) => {
-    if (songBufferRef.current?.url === url) return songBufferRef.current.buffer;
+    const cached = songBufferRef.current;
+    if (cached?.url === url) return cached;
 
     const ctx = ensureContext();
     if (!ctx) return null;
@@ -182,8 +213,9 @@ export const useRadioSound = () => {
       const buffer = await ctx.decodeAudioData(data);
 
       // В памяти держим только одну песню: записи могут быть длинными
-      songBufferRef.current = { url, buffer };
-      return buffer;
+      const clip = { url, buffer, gain: measureGain(buffer) };
+      songBufferRef.current = clip;
+      return clip;
     } catch {
       return null;
     }
@@ -215,21 +247,21 @@ export const useRadioSound = () => {
 
     // Файл может не декодироваться (битый или экзотический формат) — тогда
     // молча пробуем следующий, чтобы эфир не пропадал
-    let url: string | null = null;
-    let buffer: AudioBuffer | null = null;
+    let clip: Clip | null = null;
 
     for (let attempt = 0; attempt < RADIO_MEDIA.length; attempt++) {
       const candidate = pickSong();
       const loaded = await loadSongBuffer(candidate);
       if (generation !== generationRef.current) return;
       if (loaded) {
-        url = candidate;
-        buffer = loaded;
+        clip = loaded;
         break;
       }
     }
 
-    if (!url || !buffer) return;
+    if (!clip) return;
+
+    const { buffer, gain } = clip;
 
     // Случайное место начала; остаток записи играет до конца
     const maxOffset = Math.max(0, buffer.duration - 2);
@@ -242,7 +274,7 @@ export const useRadioSound = () => {
       duration: remaining,
       fadeIn: 0.3,
       fadeOut: Math.min(1, remaining * 0.15),
-      volume: 0.9,
+      volume: gain,
     });
 
     voice.source.addEventListener(
@@ -273,8 +305,9 @@ export const useRadioSound = () => {
       const travel = Math.max(0.3, travelMs / 1000);
 
       // 1. Шум настройки — отдельный файл переключения, со случайного места
-      const switchBuffer = await loadSwitchBuffer();
-      if (switchBuffer) {
+      const switchClip = await loadSwitchBuffer();
+      if (switchClip) {
+        const switchBuffer = switchClip.buffer;
         let offset = 0;
         let rate = 1;
 
@@ -301,6 +334,7 @@ export const useRadioSound = () => {
           fadeIn: offset > 0 ? 0.05 : 0.004,
           fadeOut: Math.min(0.25, travel * 0.35),
           rate,
+          volume: switchClip.gain,
         });
       }
 
@@ -326,18 +360,5 @@ export const useRadioSound = () => {
     if (ctx && ctx.state === "suspended") void ctx.resume();
   };
 
-  /** Общая громкость: действует и на уже звучащие голоса. */
-  const changeVolume = (value: number) => {
-    const next = Math.min(1, Math.max(0, value));
-    volumeRef.current = next;
-    setVolume(next);
-
-    const ctx = ctxRef.current;
-    const master = masterRef.current;
-    if (ctx && master) {
-      master.gain.setTargetAtTime(next, ctx.currentTime, 0.03);
-    }
-  };
-
-  return { playSwitch, enabled, toggleRadio, volume, changeVolume };
+  return { playSwitch, enabled, toggleRadio };
 };

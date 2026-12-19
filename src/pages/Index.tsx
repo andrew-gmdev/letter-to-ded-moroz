@@ -1,6 +1,6 @@
 import { CountdownTimer } from "@/components/CountdownTimer";
 import { IllustrationSlideshow } from "@/components/IllustrationSlideshow";
-import { RadioPowerButton, RadioVolumeButton } from "@/components/RadioControls";
+import { RadioPowerButton } from "@/components/RadioControls";
 import { Snowfall } from "@/components/Snowfall";
 import { useCountdown } from "@/hooks/use-countdown";
 import { useRadioSound } from "@/hooks/use-radio-sound";
@@ -38,13 +38,8 @@ const Index = () => {
         </div>
 
         <div className="flex w-full items-start justify-center gap-2 sm:gap-4">
-          <RadioPowerButton enabled={radio.enabled} onToggle={radio.toggleRadio} />
           <CountdownTimer countdown={countdown} enabled={radio.enabled} onSwitch={radio.playSwitch} />
-          <RadioVolumeButton
-            volume={radio.volume}
-            enabled={radio.enabled}
-            onVolumeChange={radio.changeVolume}
-          />
+          <RadioPowerButton enabled={radio.enabled} onToggle={radio.toggleRadio} />
         </div>
       </main>
     </div>
