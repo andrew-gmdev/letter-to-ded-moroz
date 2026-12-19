@@ -91,12 +91,13 @@ export const IllustrationSlideshow = ({ className }: IllustrationSlideshowProps)
     const id = window.setTimeout(
       () => {
         if (phase === "hold") {
-          // Кадр уходит в белый...
+          // Заранее выбираем новый ракурс стекла: пока вуаль ещё прозрачна,
+          // подмена не видна и не даёт рывка в момент появления текстуры.
+          setFrostView(randomFrostView());
           setPhase("cover");
         } else {
-          // ...под морозным стеклом подменяем слайд и выбираем новый ракурс подложки.
+          // Под морозным стеклом подменяем слайд и сразу открываем новый кадр.
           setIndex((current) => (current + 1) % SLIDES.length);
-          setFrostView(randomFrostView());
           setPhase("hold");
         }
       },
@@ -129,6 +130,7 @@ export const IllustrationSlideshow = ({ className }: IllustrationSlideshowProps)
               className={cn(
                 "h-full w-full object-cover",
                 !reduceMotion && isActive && (i % 2 === 0 ? "kb-in" : "kb-out"),
+                !reduceMotion && isActive && "will-change-transform",
               )}
               style={{ "--kb-dur": `${ZOOM_MS}ms` } as CSSProperties}
             />
@@ -138,7 +140,7 @@ export const IllustrationSlideshow = ({ className }: IllustrationSlideshowProps)
 
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden bg-paper"
+        className="pointer-events-none absolute inset-0 overflow-hidden bg-paper will-change-[opacity]"
         style={{
           opacity: !reduceMotion && phase === "cover" ? 1 : 0,
           transition: reduceMotion
@@ -152,7 +154,7 @@ export const IllustrationSlideshow = ({ className }: IllustrationSlideshowProps)
           alt=""
           draggable={false}
           decoding="async"
-          className="absolute inset-0 h-full w-full object-cover opacity-20 mix-blend-multiply [filter:saturate(0.4)]"
+          className="absolute inset-0 h-full w-full object-cover opacity-20"
           style={{
             transform: `translate(${frostView.x}%, ${frostView.y}%) rotate(${
               frostView.rotate * (frostView.flip ? -1 : 1)
