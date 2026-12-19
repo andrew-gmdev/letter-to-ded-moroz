@@ -30,11 +30,23 @@ const NEEDLE_VISIBLE_MS = 5000;
 /** Сколько «искр» может гореть одновременно. */
 const MAX_EMBERS = 90;
 
-/** Сколько миллисекунд помним частые тапы — окно «перегрева» искр. */
-const HEAT_WINDOW_MS = 1600;
+/** Сколько миллисекунд помним частые тапы — окно «накала» искр. */
+const HEAT_WINDOW_MS = 2200;
 
-/** Чем чаще тапаем, тем «горячее» искры: 0 — обычные, 1 — голубые, 2 — розовые, 3 — красные. */
-const heatFromTaps = (taps: number) => (taps >= 8 ? 3 : taps >= 5 ? 2 : taps >= 3 ? 1 : 0);
+/**
+ * Накал растёт как у раскалённого металла:
+ * 0 — обычные искры, 1 — медовые, 2 — оранжевые, 3 — алые, 4 — бело-голубое каление.
+ */
+const HEAT_CLASSES = [
+  "",
+  "spark-ember--amber",
+  "spark-ember--orange",
+  "spark-ember--red",
+  "spark-ember--white-hot",
+] as const;
+
+const heatFromTaps = (taps: number) =>
+  taps >= 11 ? 4 : taps >= 8 ? 3 : taps >= 5 ? 2 : taps >= 3 ? 1 : 0;
 
 /** Случайная станция: не текущая и не соседняя, чтобы ход стрелки не угадывался. */
 const pickStation = (current: number) => {
@@ -86,19 +98,11 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
 
     const now = performance.now();
     const taps = tapTimes.current.filter((time) => now - time < HEAT_WINDOW_MS).length;
-    const heat = heatFromTaps(taps);
-    const heatClass =
-      heat === 1
-        ? "spark-ember--blue"
-        : heat === 2
-          ? "spark-ember--pink"
-          : heat === 3
-            ? "spark-ember--red"
-            : "";
+    const heatClass = HEAT_CLASSES[heatFromTaps(taps)];
 
     const ember = document.createElement("span");
     // От белых цифр — белые искры, от золотых кругляшей — золотые;
-    // при частых тапах цвет перебивается «перегревом»: голубой → розовый → красный
+    // при частых тапах цвет перебивается накалом: медь → оранжевый → алый → белое каление
     ember.className = ["spark-ember", kind === "dot" ? "spark-ember--gold" : "", heatClass]
       .filter(Boolean)
       .join(" ");
