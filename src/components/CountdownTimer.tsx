@@ -30,6 +30,12 @@ const NEEDLE_VISIBLE_MS = 5000;
 /** Сколько «искр» может гореть одновременно. */
 const MAX_EMBERS = 90;
 
+/** Сколько миллисекунд помним частые тапы — окно «перегрева» искр. */
+const HEAT_WINDOW_MS = 1600;
+
+/** Чем чаще тапаем, тем «горячее» искры: 0 — обычные, 1 — голубые, 2 — розовые, 3 — красные. */
+const heatFromTaps = (taps: number) => (taps >= 8 ? 3 : taps >= 5 ? 2 : taps >= 3 ? 1 : 0);
+
 /** Случайная станция: не текущая и не соседняя, чтобы ход стрелки не угадывался. */
 const pickStation = (current: number) => {
   const all = STATION_POSITIONS.map((_, index) => index);
@@ -63,6 +69,7 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
   const layerRef = useRef<HTMLSpanElement | null>(null);
   const sparkRaf = useRef<number | undefined>(undefined);
   const lastEmit = useRef(new Map<HTMLElement, number>());
+  const tapTimes = useRef<number[]>([]);
 
   useEffect(
     () => () => {
@@ -77,9 +84,24 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
     const layer = layerRef.current;
     if (!layer || layer.childElementCount >= MAX_EMBERS) return;
 
+    const now = performance.now();
+    const taps = tapTimes.current.filter((time) => now - time < HEAT_WINDOW_MS).length;
+    const heat = heatFromTaps(taps);
+    const heatClass =
+      heat === 1
+        ? "spark-ember--blue"
+        : heat === 2
+          ? "spark-ember--pink"
+          : heat === 3
+            ? "spark-ember--red"
+            : "";
+
     const ember = document.createElement("span");
-    // От белых цифр — белые искры, от золотых кругляшей — золотые
-    ember.className = kind === "dot" ? "spark-ember spark-ember--gold" : "spark-ember";
+    // От белых цифр — белые искры, от золотых кругляшей — золотые;
+    // при частых тапах цвет перебивается «перегревом»: голубой → розовый → красный
+    ember.className = ["spark-ember", kind === "dot" ? "spark-ember--gold" : "", heatClass]
+      .filter(Boolean)
+      .join(" ");
     ember.style.width = `${2.5 + Math.random() * 2.5}px`;
     ember.style.height = `${2.5 + Math.random() * 2.5}px`;
     ember.style.left = `${rect.left - layerRect.left + (0.15 + Math.random() * 0.7) * rect.width}px`;
@@ -177,6 +199,12 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
   };
 
   const handleTune = () => {
+    const now = performance.now();
+    tapTimes.current = [
+      ...tapTimes.current.filter((time) => now - time < HEAT_WINDOW_MS),
+      now,
+    ];
+
     const nextStation = pickStation(station);
     const nextTravelMs = 900 + Math.round(Math.random() * 700);
 

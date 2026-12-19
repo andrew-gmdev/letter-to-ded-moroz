@@ -263,6 +263,43 @@
       0 0 14px 3px hsl(38 90% 62% / 0.55);
   }
 
+  /* «Перегрев» от частых тапов: голубые → розовые → красные искры */
+  .spark-ember--blue {
+    background: radial-gradient(
+      circle,
+      hsl(195 100% 95%) 0%,
+      hsl(198 95% 78%) 45%,
+      hsl(202 90% 62% / 0) 78%
+    );
+    box-shadow:
+      0 0 6px 1px hsl(198 95% 80% / 0.95),
+      0 0 16px 4px hsl(202 92% 62% / 0.55);
+  }
+
+  .spark-ember--pink {
+    background: radial-gradient(
+      circle,
+      hsl(330 100% 96%) 0%,
+      hsl(332 95% 80%) 45%,
+      hsl(334 90% 66% / 0) 78%
+    );
+    box-shadow:
+      0 0 6px 1px hsl(332 95% 82% / 0.95),
+      0 0 16px 4px hsl(334 92% 66% / 0.55);
+  }
+
+  .spark-ember--red {
+    background: radial-gradient(
+      circle,
+      hsl(8 100% 94%) 0%,
+      hsl(6 95% 68%) 45%,
+      hsl(2 90% 54% / 0) 78%
+    );
+    box-shadow:
+      0 0 6px 1px hsl(6 95% 70% / 0.95),
+      0 0 18px 5px hsl(2 92% 54% / 0.55);
+  }
+
   /* Деления радиошкалы: высокие через 64px, короткие через 16px */
   .dial-scale {
     background-image:
