@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from "react";
+import { RadioDial } from "@/components/RadioTuner";
 import type { Countdown } from "@/hooks/use-countdown";
 
 const plural = (n: number, forms: readonly [string, string, string]) => {
@@ -19,6 +21,12 @@ const units = [
 /** Позиции разделителей между группами цифр (в процентах ширины строки). */
 const SEPARATORS = [25, 50, 75];
 
+/** Положения стрелки на шкале — по одному на «радиостанцию». */
+const STATION_POSITIONS = [0.12, 0.27, 0.41, 0.56, 0.7, 0.86];
+
+/** Сколько стрелка остаётся видна после последнего касания. */
+const NEEDLE_VISIBLE_MS = 5000;
+
 const Digits = ({ value }: { value: number }) => (
   <span className="inline-flex justify-center" aria-hidden="true">
     {value
@@ -34,6 +42,22 @@ const Digits = ({ value }: { value: number }) => (
 );
 
 export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
+  const [station, setStation] = useState(STATION_POSITIONS.length - 1);
+  const [tuned, setTuned] = useState(false);
+  const hideTimer = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(hideTimer.current), []);
+
+  const handleTune = () => {
+    const nextStation = (station + 1) % STATION_POSITIONS.length;
+    setStation(nextStation);
+    setTuned(true);
+    // Задел под звук: будущий аудио-слой может слушать это событие.
+    window.dispatchEvent(new CustomEvent("radio:tune", { detail: { station: nextStation } }));
+    window.clearTimeout(hideTimer.current);
+    hideTimer.current = window.setTimeout(() => setTuned(false), NEEDLE_VISIBLE_MS);
+  };
+
   return (
     <section className="flex w-full max-w-2xl flex-col items-center gap-3 font-counter opacity-90 sm:gap-5">
       <div className="rise flex justify-center" style={{ animationDelay: "80ms" }}>
@@ -42,55 +66,65 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
         </h2>
       </div>
 
-      <div className="w-full">
-        <div className="relative grid w-full grid-cols-4">
-          {units.map((unit, index) => {
-            const value = countdown[unit.key];
-            const label = plural(value, unit.forms);
+      {/* Тап по области счётчика «крутит ручку настройки» */}
+      <button
+        type="button"
+        onClick={handleTune}
+        aria-label="Переключить радиостанцию"
+        className="relative block w-full cursor-pointer select-none rounded-2xl [-webkit-tap-highlight-color:transparent] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-soft/50"
+      >
+        <RadioDial active={tuned} position={STATION_POSITIONS[station]} />
 
-            return (
-              <div
+        <span className="relative z-10 block w-full">
+          <span className="relative grid w-full grid-cols-4">
+            {units.map((unit, index) => {
+              const value = countdown[unit.key];
+              const label = plural(value, unit.forms);
+
+              return (
+                <span
+                  key={unit.key}
+                  className="rise flex justify-center"
+                  style={{ animationDelay: `${180 + index * 90}ms` }}
+                >
+                  <span className="sr-only">
+                    {value} {label}
+                  </span>
+                  <span className="text-glow block origin-center scale-x-[0.82] text-[clamp(2.5rem,10.4vw,4.9rem)] font-light leading-[1.02] tabular-nums text-paper">
+                    <Digits value={value} />
+                  </span>
+                </span>
+              );
+            })}
+
+            {SEPARATORS.map((position) => (
+              <span
+                key={position}
+                aria-hidden="true"
+                className="absolute top-1/2 h-[0.5rem] w-[0.5rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold-soft shadow-[0_0_10px_2px_rgba(240,214,160,0.45),0_0_26px_6px_rgba(240,214,160,0.25)] sm:h-[0.7rem] sm:w-[0.7rem]"
+                style={{ left: `${position}%` }}
+              />
+            ))}
+          </span>
+
+          <span className="mt-2 grid w-full grid-cols-4 sm:mt-3">
+            {units.map((unit, index) => (
+              <span
                 key={unit.key}
                 className="rise flex justify-center"
-                style={{ animationDelay: `${180 + index * 90}ms` }}
+                style={{ animationDelay: `${220 + index * 90}ms` }}
               >
-                <span className="sr-only">
-                  {value} {label}
+                <span
+                  aria-hidden="true"
+                  className="text-glow block origin-center scale-x-[0.82] text-center text-[1rem] font-normal leading-none tracking-[0.12em] text-gold-soft sm:text-[1.25rem]"
+                >
+                  {plural(countdown[unit.key], unit.forms)}
                 </span>
-                <span className="text-glow block origin-center scale-x-[0.82] text-[clamp(2.5rem,10.4vw,4.9rem)] font-light leading-[1.02] tabular-nums text-paper">
-                  <Digits value={value} />
-                </span>
-              </div>
-            );
-          })}
-
-          {SEPARATORS.map((position) => (
-            <span
-              key={position}
-              aria-hidden="true"
-              className="absolute top-1/2 h-[0.5rem] w-[0.5rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold-soft shadow-[0_0_10px_2px_rgba(240,214,160,0.45),0_0_26px_6px_rgba(240,214,160,0.25)] sm:h-[0.7rem] sm:w-[0.7rem]"
-              style={{ left: `${position}%` }}
-            />
-          ))}
-        </div>
-
-        <div className="mt-2 grid w-full grid-cols-4 sm:mt-3">
-          {units.map((unit, index) => (
-            <div
-              key={unit.key}
-              className="rise flex justify-center"
-              style={{ animationDelay: `${220 + index * 90}ms` }}
-            >
-              <span
-                aria-hidden="true"
-                className="text-glow block origin-center scale-x-[0.82] text-center text-[1rem] font-normal leading-none tracking-[0.12em] text-gold-soft sm:text-[1.25rem]"
-              >
-                {plural(countdown[unit.key], unit.forms)}
               </span>
-            </div>
-          ))}
-        </div>
-      </div>
+            ))}
+          </span>
+        </span>
+      </button>
     </section>
   );
 };

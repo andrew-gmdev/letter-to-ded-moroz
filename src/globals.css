@@ -195,6 +195,25 @@
       0 4px 22px rgb(15 8 5 / 0.6);
   }
 
+  /* Деления радиошкалы: высокие через 64px, короткие через 16px */
+  .dial-scale {
+    background-image:
+      repeating-linear-gradient(
+        to right,
+        hsl(var(--gold-soft) / 0.55) 0 1px,
+        transparent 1px 64px
+      ),
+      repeating-linear-gradient(
+        to right,
+        hsl(var(--gold-soft) / 0.3) 0 1px,
+        transparent 1px 16px
+      );
+    background-repeat: repeat-x;
+    background-size:
+      100% 100%,
+      100% 55%;
+  }
+
   /* Фактура бумаги */
   .paper-grain {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='0.6'/%3E%3C/svg%3E");
