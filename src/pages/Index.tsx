@@ -16,7 +16,7 @@ const Index = () => {
 
       <main className="relative z-10 flex h-full flex-col items-center justify-between px-6 py-10 text-center sm:px-10 sm:py-14">
         <h1
-          className="rise text-balance font-display text-[clamp(1.6rem,5.4vw,3.2rem)] leading-[1.15] text-paper [text-shadow:0_2px_24px_rgba(15,8,5,0.7)]"
+          className="rise text-balance font-script text-[clamp(2rem,7vw,4.1rem)] leading-[1.2] text-paper [text-shadow:0_2px_24px_rgba(15,8,5,0.7)]"
           style={{ animationDelay: "60ms" }}
         >
           До Нового года осталось

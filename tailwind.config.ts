@@ -19,7 +19,7 @@ export default {
     },
     extend: {
       fontFamily: {
-        display: ["Ruslan Display", "Yeseva One", "Georgia", "serif"],
+        script: ["Pink Mouse Script", "Yeseva One", "Georgia", "serif"],
         num: ["Yeseva One", "PT Serif", "Georgia", "serif"],
         label: ["PT Serif", "Georgia", "serif"],
         sans: ["PT Serif", "Georgia", "serif"],
