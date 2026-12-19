@@ -23,7 +23,7 @@ const Index = () => {
 
       <main className="relative z-10 flex h-full flex-col items-center justify-between px-6 py-10 text-center sm:px-10 sm:py-14">
         <div
-          className="rise mt-4 flex flex-col items-center gap-1 sm:mt-7 sm:gap-2"
+          className="rise mt-10 flex flex-col items-center gap-1 sm:mt-16 sm:gap-2"
           style={{ animationDelay: "60ms" }}
         >
           <h1 className="text-glow text-balance text-[clamp(2.85rem,9.4vw,5.7rem)] leading-[1.08] text-paper">
