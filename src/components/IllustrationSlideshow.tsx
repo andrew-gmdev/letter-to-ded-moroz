@@ -29,32 +29,35 @@ const SLIDES = Object.entries(SLIDE_MODULES)
     alt: SLIDE_ALTS[path.split("/").pop() ?? ""] ?? "Новогодняя открытка",
   }));
 
-/** Перемешивает открытки, чтобы показ каждый раз шёл в новом порядке. */
-const shuffle = (list: number[]) => {
-  const result = [...list];
-
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [result[i], result[j]] = [result[j], result[i]];
-  }
-
-  return result;
+type Deck = {
+  /** Номер открытки на экране. */
+  current: number;
+  /** Открытки, которые ещё не показывали в этом круге. */
+  pool: number[];
 };
 
-type Deck = { order: number[]; pos: number };
+const allSlideIndexes = () => SLIDES.map((_, i) => i);
 
-/** Берёт следующую открытку из перемешанной колоды, а когда та кончилась — тасует заново. */
-const nextDeck = ({ order, pos }: Deck): Deck => {
-  if (pos + 1 < order.length) return { order, pos: pos + 1 };
+const randomOf = (list: number[]) => list[Math.floor(Math.random() * list.length)];
 
-  const last = order[pos];
-  const reshuffled = shuffle(order);
-  // Первая открытка новой колоды не должна совпасть с только что показанной
-  if (reshuffled.length > 1 && reshuffled[0] === last) {
-    [reshuffled[0], reshuffled[1]] = [reshuffled[1], reshuffled[0]];
+/**
+ * Случайная следующая открытка: из ещё не показанных в этом круге,
+ * причём соседние по номеру не выпадают друг за другом.
+ */
+const nextDeck = ({ current, pool }: Deck): Deck => {
+  let available = pool;
+
+  if (available.length === 0) {
+    available = allSlideIndexes().filter((i) => i !== current);
   }
 
-  return { order: reshuffled, pos: 0 };
+  if (available.length === 0) return { current, pool: [] };
+
+  const far = available.filter((i) => Math.abs(i - current) > 1);
+  const choices = far.length > 0 ? far : available;
+  const next = randomOf(choices);
+
+  return { current: next, pool: available.filter((i) => i !== next) };
 };
 
 /** Сколько слайд стоит на экране без движения вуали. */
@@ -98,11 +101,13 @@ type IllustrationSlideshowProps = {
 
 /** Полноэкранные «обои»: слайдшоу с медленным зумом и сменой через морозное стекло. */
 export const IllustrationSlideshow = memo(({ className }: IllustrationSlideshowProps) => {
-  const [deck, setDeck] = useState<Deck>(() => ({
-    order: shuffle(SLIDES.map((_, i) => i)),
-    pos: 0,
-  }));
-  const index = deck.order[deck.pos];
+  const [deck, setDeck] = useState<Deck>(() => {
+    const all = allSlideIndexes();
+    const first = randomOf(all);
+
+    return { current: first, pool: all.filter((i) => i !== first) };
+  });
+  const index = deck.current;
   const [phase, setPhase] = useState<Phase>("hold");
   const [frostBacking, setFrostBacking] = useState(0);
   const [frostView, setFrostView] = useState<FrostView>({
