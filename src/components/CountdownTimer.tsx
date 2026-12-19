@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import { RadioDial } from "@/components/RadioTuner";
 import { cn } from "@/lib/utils";
 import type { Countdown } from "@/hooks/use-countdown";
@@ -56,20 +56,9 @@ const NEEDLE_VISIBLE_MS = 5000;
 /** Сколько «искр» может гореть одновременно. */
 const MAX_EMBERS = 90;
 
-/** Сколько миллисекунд держится одна пара цветов, пока не начнёт переливаться в следующую. */
-const PALETTE_HOLD_MS = 9000;
-
-/**
- * Пары цветов «цифры + кругляши» — как в фейерверке: разные, но совместимые
- * (тёплое к холодному, дополнительным оттенкам).
- */
-const PALETTES = [
-  { digit: "#FFF4DE", dot: "#F0C878" }, // тёплый белый + золото
-  { digit: "#C3EAFF", dot: "#FFC16B" }, // ледяной голубой + янтарь
-  { digit: "#C8F7E4", dot: "#FF9FAE" }, // мятный + коралл
-  { digit: "#E6D5FF", dot: "#FFE07A" }, // лаванда + лимон
-  { digit: "#FFD0E4", dot: "#A8ECFF" }, // розовый + голубой
-];
+/** Цвета искр: белые — от цифр, золотые — от кругляшей. */
+const EMBER_DIGIT = "#FFF4DE";
+const EMBER_DOT = "#F0C878";
 
 /** Случайная станция: не текущая и не соседняя, чтобы ход стрелки не угадывался. */
 const pickStation = (current: number) => {
@@ -98,27 +87,12 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
   const [station, setStation] = useState(STATIONS.length - 1);
   const [travelMs, setTravelMs] = useState(1100);
   const [tuned, setTuned] = useState(false);
-  const [paletteIndex, setPaletteIndex] = useState(0);
   const hideTimer = useRef<number | undefined>(undefined);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const needleRef = useRef<HTMLSpanElement | null>(null);
   const layerRef = useRef<HTMLSpanElement | null>(null);
   const sparkRaf = useRef<number | undefined>(undefined);
   const insideRef = useRef(new Map<HTMLElement, boolean>());
-  const paletteRef = useRef(PALETTES[0]);
-
-  useEffect(() => {
-    paletteRef.current = PALETTES[paletteIndex];
-  }, [paletteIndex]);
-
-  // Медленный «перелив»: пары цветов сменяют друг друга
-  useEffect(() => {
-    const id = window.setInterval(
-      () => setPaletteIndex((current) => (current + 1) % PALETTES.length),
-      PALETTE_HOLD_MS,
-    );
-    return () => window.clearInterval(id);
-  }, []);
 
   useEffect(
     () => () => {
@@ -135,11 +109,8 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
 
     const ember = document.createElement("span");
     ember.className = "spark-ember";
-    // Цвет искры — ровно тот, что сейчас у её источника
-    ember.style.setProperty(
-      "--ember",
-      kind === "dot" ? paletteRef.current.dot : paletteRef.current.digit,
-    );
+    // Цвет искры — как у её источника: белые от цифр, золотые от кругляшей
+    ember.style.setProperty("--ember", kind === "dot" ? EMBER_DOT : EMBER_DIGIT);
     ember.style.width = `${2.5 + Math.random() * 2.5}px`;
     ember.style.height = `${2.5 + Math.random() * 2.5}px`;
     ember.style.left = `${rect.left - layerRect.left + (0.15 + Math.random() * 0.7) * rect.width}px`;
@@ -248,13 +219,8 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
     startSparkles(nextTravelMs);
   };
 
-  const palette = PALETTES[paletteIndex];
-
   return (
-    <section
-      className="flex w-full max-w-2xl flex-col items-center gap-3 font-counter opacity-90 sm:gap-5"
-      style={{ "--digit": palette.digit, "--dot": palette.dot } as CSSProperties}
-    >
+    <section className="flex w-full max-w-2xl flex-col items-center gap-3 font-counter opacity-90 sm:gap-5">
       <div className="rise flex justify-center" style={{ animationDelay: "80ms" }}>
         <h2 className="text-glow origin-center scale-x-[0.82] text-[clamp(1.2rem,3.7vw,2.05rem)] font-normal uppercase leading-[1.15] tracking-[0.2em] text-gold-soft">
           Обратный отсчёт
@@ -344,7 +310,7 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
       <span
         aria-live="polite"
         className={cn(
-          "dial-city font-counter text-[clamp(0.85rem,2.6vw,1.15rem)] uppercase leading-none tracking-[0.34em]",
+          "dial-city font-counter text-[clamp(0.72rem,2.2vw,0.98rem)] uppercase leading-none tracking-[0.3em]",
           tuned && "dial-city--visible",
         )}
       >

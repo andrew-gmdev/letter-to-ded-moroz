@@ -215,11 +215,9 @@
       0 4px 22px rgb(15 8 5 / 0.6);
   }
 
-  /* Цифры и кругляши: медленно переливаются между парами цветов (--digit / --dot
-     задаются на секции), а --spark (0..1 из JS) добавляет свечение при проходе стрелки */
+  /* Цифры (белые) и кругляши (золотые): свечение растёт от --spark при проходе стрелки */
   .dial-digit {
-    color: var(--digit, hsl(39 63% 91%));
-    transition: color 4s linear;
+    color: hsl(39 63% 91%);
     text-shadow:
       0 0 calc(8px + 14px * var(--spark, 0)) color-mix(in srgb, currentColor 62%, transparent),
       0 0 calc(26px + 24px * var(--spark, 0)) color-mix(in srgb, currentColor 42%, transparent),
@@ -227,9 +225,8 @@
   }
 
   .dial-dot {
-    color: var(--dot, hsl(40 72% 76%));
+    color: hsl(40 72% 76%);
     background-color: currentColor;
-    transition: color 4s linear;
     box-shadow:
       0 0 calc(10px + 8px * var(--spark, 0)) calc(2px + 2px * var(--spark, 0))
         color-mix(in srgb, currentColor 62%, transparent),
