@@ -187,6 +187,59 @@
   }
 }
 
+/* Кнопка питания появляется: выезжает справа и подмигивает, как оживающий светодиод */
+@keyframes dyad-lamp-in {
+  0% {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  28% {
+    opacity: 0.92;
+    transform: translateX(5px);
+  }
+  40% {
+    opacity: 0.32;
+    transform: translateX(3px);
+  }
+  56% {
+    opacity: 0.96;
+    transform: translateX(1px);
+  }
+  68% {
+    opacity: 0.5;
+  }
+  82% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Красный огонёк в ожидании: тихонько дышит, чтобы кнопку заметили */
+@keyframes dyad-lamp-idle {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+/* Мягкое красное свечение вокруг выключенной лампы */
+@keyframes dyad-lamp-halo {
+  0%,
+  100% {
+    box-shadow: 0 0 6px 0 hsl(8 92% 54% / 0.22);
+  }
+  50% {
+    box-shadow: 0 0 13px 2px hsl(8 92% 54% / 0.45);
+  }
+}
+
 /* Экран приёмника прогревается: быстрые неритмичные вспышки, как у оживающей лампы */
 @keyframes dyad-screen-warm {
   0% {
@@ -264,6 +317,10 @@
 
   .rise {
     animation: dyad-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .lamp-in {
+    animation: dyad-lamp-in 1.15s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .snowflake {
@@ -432,6 +489,33 @@
     opacity: 1;
   }
 
+  /* Красный огонёк в режиме ожидания — тлеет в центре выключенной лампы */
+  .lamp-idle {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    background: radial-gradient(
+      62% 44% at 50% 50%,
+      hsl(10 100% 64% / 0.8),
+      hsl(4 100% 52% / 0.3) 46%,
+      hsl(2 100% 48% / 0) 78%
+    );
+  }
+
+  .lamp-face--idle .lamp-idle {
+    animation: dyad-lamp-idle 2.8s ease-in-out infinite;
+  }
+
+  .lamp-face--power.lamp-face--idle {
+    animation: dyad-lamp-halo 2.8s ease-in-out infinite;
+  }
+
+  .lamp-face--on .lamp-idle {
+    animation: none;
+    opacity: 0;
+  }
+
   /* Деления радиошкалы: высокие через 64px, короткие через 16px */
   .dial-scale {
     background-image:
@@ -463,8 +547,15 @@
   .kb-in,
   .kb-out,
   .rise,
-  .screen-warm {
+  .lamp-in,
+  .screen-warm,
+  .lamp-face--idle .lamp-idle,
+  .lamp-face--power.lamp-face--idle {
     animation: none;
+  }
+
+  .lamp-face--idle .lamp-idle {
+    opacity: 0.55;
   }
 
   .snowflake {

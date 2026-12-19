@@ -23,7 +23,9 @@ export const RadioPowerButton = ({ enabled, onToggle }: RadioPowerButtonProps) =
     onClick={onToggle}
     aria-pressed={enabled}
     aria-label={enabled ? "Выключить радио" : "Включить радио"}
-    className={cn(plate, topOffset)}
+    className={cn(plate, "lamp-in", topOffset)}
+    // Появляется последней, когда цифры уже встали на место
+    style={{ animationDelay: "620ms" }}
   >
     {/* Невидимое поле вокруг пластины: сама лампа маленькая, а попасть по ней пальцем легко */}
     <span aria-hidden="true" className="absolute -inset-x-1 -inset-y-2" />
@@ -31,11 +33,12 @@ export const RadioPowerButton = ({ enabled, onToggle }: RadioPowerButtonProps) =
     <span
       className={cn(
         "lamp-face lamp-face--power absolute inset-[3px] flex items-center justify-center rounded-[0.25rem] sm:inset-1 sm:rounded-[0.3rem]",
-        enabled && "lamp-face--on",
+        enabled ? "lamp-face--on" : "lamp-face--idle",
       )}
     >
       <span aria-hidden="true" className="lamp-glow" />
       <span aria-hidden="true" className="lamp-core" />
+      <span aria-hidden="true" className="lamp-idle" />
       <span aria-hidden="true" className={cn(glassHighlight, enabled ? "opacity-100" : "opacity-0")} />
 
       <Power
