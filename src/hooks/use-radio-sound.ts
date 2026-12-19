@@ -4,11 +4,17 @@ import { RADIO_MEDIA } from "@/lib/radio-media";
 
 type Voice = { source: AudioBufferSourceNode; gain: GainNode };
 
-/**
- * Общая громкость эфира: все записи (песни и шум настройки) приводятся
- * к одному среднему уровню, поэтому звучат одинаково при одной громкости телефона.
- */
+/** Общий средний уровень эфира: все записи звучат одинаково при одной громкости телефона. */
 const TARGET_RMS = 0.18;
+
+/** Как часто подстраиваем громкость играющей песни. */
+const LEVEL_TICK_MS = 250;
+
+/** Сколько секунд длится плавное появление песни. */
+const FADE_IN = 0.4;
+
+/** Сколько секунд гаснет эфир при выключении или переключении. */
+const STOP_FADE = 0.15;
 
 /** Во сколько раз нужно подкрутить запись, чтобы её средний уровень стал TARGET_RMS. */
 const measureGain = (buffer: AudioBuffer) => {
@@ -43,6 +49,44 @@ const measureGain = (buffer: AudioBuffer) => {
 /** Запись с выровненной громкостью. */
 type Clip = { buffer: AudioBuffer; gain: number };
 
+/** Короткая тишина в data-URI: ею «будим» звук в ответ на нажатие. */
+let silentWavUrl: string | null = null;
+
+const getSilentWavUrl = () => {
+  if (silentWavUrl) return silentWavUrl;
+
+  const sampleRate = 8000;
+  const samples = Math.floor(sampleRate * 0.06);
+  const buffer = new ArrayBuffer(44 + samples * 2);
+  const view = new DataView(buffer);
+
+  const writeText = (offset: number, text: string) => {
+    for (let i = 0; i < text.length; i++) view.setUint8(offset + i, text.charCodeAt(i));
+  };
+
+  writeText(0, "RIFF");
+  view.setUint32(4, 36 + samples * 2, true);
+  writeText(8, "WAVE");
+  writeText(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeText(36, "data");
+  view.setUint32(40, samples * 2, true);
+
+  let binary = "";
+  const bytes = new Uint8Array(buffer);
+  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+
+  silentWavUrl = `data:audio/wav;base64,${btoa(binary)}`;
+
+  return silentWavUrl;
+};
+
 type VoiceOptions = {
   /** Абсолютное время старта в секундах аудио-контекста. */
   at?: number;
@@ -56,11 +100,13 @@ type VoiceOptions = {
   rate?: number;
 };
 
+const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+
 /**
- * Звук радио: шум настройки при переключении (отдельный файл) и эфир —
- * случайная песня из медиатеки со случайного места, которая играет,
- * пока не доиграет или пока не переключат станцию.
- * Громкость общая для всех записей, а общий уровень — на телефоне.
+ * Звук радио: шум настройки при переключении (отдельный файл) и эфир — случайная
+ * песня из медиатеки со случайного места, которая играет, пока не доиграет или
+ * пока не переключат станцию. Песни не декодируются целиком: их потоково отдаёт
+ * один аудиоэлемент, а громкость подстраивается на ходу по замеру уровня.
  */
 export const useRadioSound = () => {
   const [enabled, setEnabled] = useState(false);
@@ -75,21 +121,28 @@ export const useRadioSound = () => {
   const switchDecodingRef = useRef<Promise<Clip | null> | null>(null);
   const lastSwitchOffsetRef = useRef(0);
 
-  const songBufferRef = useRef<({ url: string } & Clip) | null>(null);
+  const elementRef = useRef<HTMLAudioElement | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const songGainRef = useRef<GainNode | null>(null);
+  const routingFailedRef = useRef(false);
+
+  const songTokenRef = useRef(0);
+  const levelTimerRef = useRef<number | null>(null);
+  const fadingTailRef = useRef(false);
+  const lastSongGainRef = useRef(1);
   const lastSongRef = useRef<string | null>(null);
+  const cancelLoadRef = useRef<(() => void) | null>(null);
+  const playingSongRef = useRef(false);
+  const unlockedRef = useRef(false);
 
   // Прогрев на старте: контекст создаётся «спящим» (без жеста он всё равно не запустится),
-  // а звук переключения и одна случайная песня заранее декодируются —
-  // чтобы первый тап звучал без задержки
+  // а звук переключения заранее декодируется — чтобы первый тап звучал без задержки
   useEffect(() => {
     const id = window.setTimeout(() => {
       const ctx = ensureContext();
       if (!ctx) return;
 
       void loadSwitchBuffer();
-      if (RADIO_MEDIA.length > 0) {
-        void loadSongBuffer(RADIO_MEDIA[Math.floor(Math.random() * RADIO_MEDIA.length)]);
-      }
     }, 250);
 
     return () => window.clearTimeout(id);
@@ -98,9 +151,13 @@ export const useRadioSound = () => {
 
   useEffect(
     () => () => {
+      stopLeveling();
+      cancelLoadRef.current?.();
+      elementRef.current?.pause();
       void ctxRef.current?.close();
       ctxRef.current = null;
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
 
@@ -118,7 +175,62 @@ export const useRadioSound = () => {
     return ctx;
   };
 
-  /** Быстро гасит всё звучащее (при новом переключении или выключении радио). */
+  /** Снимает запланированное будущее поведение параметра, оставляя его на текущем значении. */
+  const holdParam = (param: AudioParam, now: number) => {
+    if (typeof param.cancelAndHoldAtTime === "function") {
+      param.cancelAndHoldAtTime(now);
+    } else {
+      param.cancelScheduledValues(now);
+    }
+  };
+
+  /** Один аудиоэлемент для песен: он же врезан в анализатор и общий регулятор громкости. */
+  const ensureAudio = () => {
+    const ctx = ensureContext();
+    if (!ctx) return null;
+
+    const existing = elementRef.current;
+    if (existing) return { ctx, element: existing };
+
+    const element = new Audio();
+    element.preload = "auto";
+    element.volume = 1;
+
+    // Доиграла — сразу ставим следующую, если радио всё ещё включено
+    element.addEventListener("ended", () => {
+      if (!playingSongRef.current || !enabledRef.current) return;
+      const activeCtx = ctxRef.current;
+      if (!activeCtx) return;
+
+      void startSong(activeCtx);
+    });
+
+    elementRef.current = element;
+
+    try {
+      const source = ctx.createMediaElementSource(element);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 2048;
+
+      const gain = ctx.createGain();
+      gain.gain.value = 0;
+
+      // Анализатор стоит до регулятора — он меряет запись, а не то, что мы уже подкрутили
+      source.connect(analyser);
+      analyser.connect(gain);
+      gain.connect(ctx.destination);
+
+      analyserRef.current = analyser;
+      songGainRef.current = gain;
+    } catch {
+      // Браузер не дал врезаться в звук элемента — играем напрямую, без выравнивания
+      routingFailedRef.current = true;
+    }
+
+    return { ctx, element };
+  };
+
+  /** Быстро гасит всё звучащее (шум настройки при новом переключении или выключении). */
   const silenceVoices = () => {
     generationRef.current += 1;
 
@@ -128,13 +240,8 @@ export const useRadioSound = () => {
     const now = ctx.currentTime;
 
     voicesRef.current.forEach(({ source, gain }) => {
-      const param = gain.gain;
-      if (typeof param.cancelAndHoldAtTime === "function") {
-        param.cancelAndHoldAtTime(now);
-      } else {
-        param.cancelScheduledValues(now);
-      }
-      param.linearRampToValueAtTime(0, now + 0.15);
+      holdParam(gain.gain, now);
+      gain.gain.linearRampToValueAtTime(0, now + 0.15);
       source.stop(now + 0.18);
     });
   };
@@ -200,36 +307,7 @@ export const useRadioSound = () => {
     return switchDecodingRef.current;
   };
 
-  const loadSongBuffer = async (url: string) => {
-    const cached = songBufferRef.current;
-    if (cached?.url === url) return cached;
-
-    const ctx = ensureContext();
-    if (!ctx) return null;
-
-    try {
-      const response = await fetch(url);
-      const data = await response.arrayBuffer();
-      const buffer = await ctx.decodeAudioData(data);
-
-      // В памяти держим только одну песню: записи могут быть длинными
-      const clip = { url, buffer, gain: measureGain(buffer) };
-      songBufferRef.current = clip;
-      return clip;
-    } catch {
-      return null;
-    }
-  };
-
   const pickSong = () => {
-    // Если какая-то песня уже декодирована и это не та, что играла прошлой, —
-    // берём её: старт без задержки на загрузку и декодирование
-    const cachedUrl = songBufferRef.current?.url;
-    if (cachedUrl && cachedUrl !== lastSongRef.current) {
-      lastSongRef.current = cachedUrl;
-      return cachedUrl;
-    }
-
     let url = RADIO_MEDIA[Math.floor(Math.random() * RADIO_MEDIA.length)];
 
     if (RADIO_MEDIA.length > 1 && url === lastSongRef.current) {
@@ -241,50 +319,181 @@ export const useRadioSound = () => {
     return url;
   };
 
-  /** Ставит случайную песню со случайного места и по окончании включает следующую. */
-  const startSong = async (ctx: AudioContext, at: number, generation: number) => {
-    if (RADIO_MEDIA.length === 0) return;
+  const stopLeveling = () => {
+    if (levelTimerRef.current === null) return;
 
-    // Файл может не декодироваться (битый или экзотический формат) — тогда
-    // молча пробуем следующий, чтобы эфир не пропадал
-    let clip: Clip | null = null;
+    window.clearInterval(levelTimerRef.current);
+    levelTimerRef.current = null;
+  };
 
-    for (let attempt = 0; attempt < RADIO_MEDIA.length; attempt++) {
-      const candidate = pickSong();
-      const loaded = await loadSongBuffer(candidate);
-      if (generation !== generationRef.current) return;
-      if (loaded) {
-        clip = loaded;
-        break;
+  /** Подстраивает громкость песни под общий уровень и гасит её к концу записи. */
+  const startLeveling = (ctx: AudioContext, element: HTMLAudioElement, token: number) => {
+    stopLeveling();
+
+    const analyser = analyserRef.current;
+    const gain = songGainRef.current;
+    if (!analyser || !gain) return;
+
+    const samples = new Float32Array(analyser.fftSize);
+
+    fadingTailRef.current = false;
+
+    levelTimerRef.current = window.setInterval(() => {
+      if (token !== songTokenRef.current) return;
+
+      analyser.getFloatTimeDomainData(samples);
+
+      let sum = 0;
+      let peak = 0;
+      for (let i = 0; i < samples.length; i++) {
+        const value = samples[i];
+        sum += value * value;
+        const abs = Math.abs(value);
+        if (abs > peak) peak = abs;
       }
-    }
 
-    if (!clip) return;
+      const rms = Math.sqrt(sum / samples.length);
+      // Тишина или пауза: мерить нечего
+      if (rms < 1e-4 || peak < 1e-4) return;
 
-    const { buffer, gain } = clip;
+      const now = ctx.currentTime;
+      const duration = element.duration;
 
-    // Случайное место начала; остаток записи играет до конца
-    const maxOffset = Math.max(0, buffer.duration - 2);
-    const offset = Math.random() * maxOffset;
-    const remaining = Math.max(0.5, buffer.duration - offset);
+      if (!fadingTailRef.current && Number.isFinite(duration) && duration > 0) {
+        const remaining = duration - element.currentTime;
+        const tail = Math.min(1, duration * 0.15);
 
-    const voice = startVoice(ctx, buffer, {
-      at,
-      offset,
-      duration: remaining,
-      fadeIn: 0.3,
-      fadeOut: Math.min(1, remaining * 0.15),
-      volume: gain,
+        if (remaining > 0.02 && remaining <= tail) {
+          holdParam(gain.gain, now);
+          gain.gain.linearRampToValueAtTime(0, now + remaining);
+          fadingTailRef.current = true;
+          return;
+        }
+      }
+
+      if (fadingTailRef.current) return;
+
+      // Ниже общего уровня не опускаем, выше четырёхкратного не задираем
+      const target = Math.min(Math.max(Math.min(TARGET_RMS / rms, 0.85 / peak), 0.25), 4);
+      lastSongGainRef.current = target;
+      gain.gain.setTargetAtTime(target, now, 0.35);
+    }, LEVEL_TICK_MS);
+  };
+
+  /** Грузит файл в элемент и ждёт, пока станут известны его длина и готовность. */
+  const loadOnElement = (element: HTMLAudioElement, url: string, token: number) =>
+    new Promise<boolean>((resolve) => {
+      let settled = false;
+
+      const finish = (ok: boolean) => {
+        if (settled) return;
+        settled = true;
+        element.removeEventListener("loadedmetadata", onReady);
+        element.removeEventListener("error", onError);
+        if (cancelLoadRef.current === cancel) cancelLoadRef.current = null;
+        resolve(ok && token === songTokenRef.current);
+      };
+
+      const onReady = () => {
+        const duration = element.duration;
+        finish(Number.isFinite(duration) && duration > 0);
+      };
+
+      const onError = () => finish(false);
+      const cancel = () => finish(false);
+
+      cancelLoadRef.current = cancel;
+
+      element.addEventListener("loadedmetadata", onReady);
+      element.addEventListener("error", onError);
+
+      element.src = url;
+      element.load();
     });
 
-    voice.source.addEventListener(
-      "ended",
-      () => {
-        if (generation !== generationRef.current || !enabledRef.current) return;
-        void startSong(ctx, ctx.currentTime + 0.05, generation);
-      },
-      { once: true },
-    );
+  /** Ставит случайную песню со случайного места; по окончании включает следующую. */
+  const startSong = async (ctx: AudioContext, at = 0) => {
+    if (RADIO_MEDIA.length === 0) return;
+
+    const audio = ensureAudio();
+    if (!audio) return;
+
+    const { element } = audio;
+    const token = ++songTokenRef.current;
+    playingSongRef.current = false;
+    stopLeveling();
+
+    // Файл может не читаться (битый или экзотический формат) — молча пробуем следующий
+    for (let attempt = 0; attempt < RADIO_MEDIA.length; attempt++) {
+      const url = pickSong();
+      const ready = await loadOnElement(element, url, token);
+      if (token !== songTokenRef.current) return;
+      if (!ready) continue;
+
+      const duration = element.duration;
+      const maxOffset = Math.max(0, duration - 2);
+
+      try {
+        // Случайное место начала; если файл не даёт себя перематывать — играем с начала
+        element.currentTime = Math.random() * maxOffset;
+      } catch {
+        element.currentTime = 0;
+      }
+
+      // Ждём конца хода стрелки, если песню поставили заранее
+      const delay = (at - ctx.currentTime) * 1000;
+      if (delay > 10) await wait(delay);
+      if (token !== songTokenRef.current) return;
+
+      try {
+        await element.play();
+      } catch {
+        // Браузер не пустил звук — попробуем со следующей песней
+        continue;
+      }
+
+      if (token !== songTokenRef.current) return;
+
+      playingSongRef.current = true;
+
+      const gain = songGainRef.current;
+      if (gain) {
+        const now = ctx.currentTime;
+        holdParam(gain.gain, now);
+        gain.gain.setValueAtTime(0, now);
+        gain.gain.linearRampToValueAtTime(Math.max(0.25, lastSongGainRef.current), now + FADE_IN);
+        startLeveling(ctx, element, token);
+      }
+
+      return;
+    }
+  };
+
+  /** Гасит эфир: через мгновение элемент останавливается, если его не перехватили. */
+  const stopSong = () => {
+    const token = ++songTokenRef.current;
+
+    cancelLoadRef.current?.();
+    stopLeveling();
+    playingSongRef.current = false;
+
+    const element = elementRef.current;
+    if (!element) return;
+
+    const ctx = ctxRef.current;
+    const gain = songGainRef.current;
+    if (ctx && gain) {
+      const now = ctx.currentTime;
+      holdParam(gain.gain, now);
+      gain.gain.linearRampToValueAtTime(0, now + STOP_FADE);
+    }
+
+    if (element.paused) return;
+
+    window.setTimeout(() => {
+      if (token !== songTokenRef.current) return;
+      element.pause();
+    }, STOP_FADE * 1000);
   };
 
   /**
@@ -295,51 +504,54 @@ export const useRadioSound = () => {
     if (!enabledRef.current) return;
 
     void (async () => {
-      const ctx = ensureContext();
-      if (!ctx) return;
+      const audio = ensureAudio();
+      if (!audio) return;
+
+      const { ctx } = audio;
       if (ctx.state === "suspended") void ctx.resume();
 
       silenceVoices();
-      const generation = generationRef.current;
+      stopSong();
+
       const startedAt = ctx.currentTime;
       const travel = Math.max(0.3, travelMs / 1000);
 
-      // 1. Шум настройки — отдельный файл переключения, со случайного места
+      // 1. Эфир готовим сразу, но включаем ровно к остановке стрелки
+      void startSong(ctx, startedAt + travel);
+
+      // 2. Шум настройки — отдельный файл переключения, со случайного места
       const switchClip = await loadSwitchBuffer();
-      if (switchClip) {
-        const switchBuffer = switchClip.buffer;
-        let offset = 0;
-        let rate = 1;
+      if (!switchClip) return;
 
-        if (switchBuffer.duration > travel + 0.05) {
-          const span = switchBuffer.duration - travel;
-          let next = Math.random() * span;
+      const switchBuffer = switchClip.buffer;
+      let offset = 0;
+      let rate = 1;
 
-          // Стараемся не попасть туда же, где играли в прошлый раз
-          if (span > 1 && Math.abs(next - lastSwitchOffsetRef.current) < span * 0.15) {
-            next = Math.random() * span;
-          }
+      if (switchBuffer.duration > travel + 0.05) {
+        const span = switchBuffer.duration - travel;
+        let next = Math.random() * span;
 
-          lastSwitchOffsetRef.current = next;
-          offset = next;
-        } else if (switchBuffer.duration < travel - 0.05) {
-          // Запись короче хода стрелки — слегка замедляем, чтобы она его заполнила
-          rate = Math.max(0.5, switchBuffer.duration / travel);
+        // Стараемся не попасть туда же, где играли в прошлый раз
+        if (span > 1 && Math.abs(next - lastSwitchOffsetRef.current) < span * 0.15) {
+          next = Math.random() * span;
         }
 
-        startVoice(ctx, switchBuffer, {
-          at: startedAt,
-          offset,
-          duration: travel,
-          fadeIn: offset > 0 ? 0.05 : 0.004,
-          fadeOut: Math.min(0.25, travel * 0.35),
-          rate,
-          volume: switchClip.gain,
-        });
+        lastSwitchOffsetRef.current = next;
+        offset = next;
+      } else if (switchBuffer.duration < travel - 0.05) {
+        // Запись короче хода стрелки — слегка замедляем, чтобы она его заполнила
+        rate = Math.max(0.5, switchBuffer.duration / travel);
       }
 
-      // 2. Эфир: играет дальше, пока не доиграет или пока не переключат станцию
-      void startSong(ctx, startedAt + travel, generation);
+      startVoice(ctx, switchBuffer, {
+        at: startedAt,
+        offset,
+        duration: travel,
+        fadeIn: offset > 0 ? 0.05 : 0.004,
+        fadeOut: Math.min(0.25, travel * 0.35),
+        rate,
+        volume: switchClip.gain,
+      });
     })();
   };
 
@@ -351,13 +563,22 @@ export const useRadioSound = () => {
 
     if (!next) {
       silenceVoices();
+      stopSong();
       return;
     }
 
-    // Звук будится прямо в ответ на нажатие (иначе браузер его не пустит),
-    // а настройка и эфир стартуют после прогрева экрана — их запускает счётчик
-    const ctx = ensureContext();
-    if (ctx && ctx.state === "suspended") void ctx.resume();
+    const audio = ensureAudio();
+    if (!audio) return;
+
+    const { ctx, element } = audio;
+    if (ctx.state === "suspended") void ctx.resume();
+
+    // Звук будится прямо в ответ на нажатие — иначе браузер не пустит его позже
+    if (!unlockedRef.current) {
+      unlockedRef.current = true;
+      element.src = getSilentWavUrl();
+      void element.play().catch(() => undefined);
+    }
   };
 
   return { playSwitch, enabled, toggleRadio };
