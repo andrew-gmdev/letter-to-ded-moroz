@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import clockBg from "@/assets/clock-bg.png";
+import fireworksSound from "@/assets/fireworks.ogg";
 import frostGlass from "@/assets/frost-glass-2.jpg";
 import kuranty from "@/assets/kuranty.ogg";
 import { Fireworks } from "@/components/Fireworks";
@@ -12,6 +13,10 @@ const REVEAL_MS = 70_000;
 const CHIME_LEAD_MS = 60_000;
 /** Сколько часы остаются на экране после полуночи. */
 const LINGER_MS = 18_000;
+/** Через сколько после полуночи включается запись салюта — под первую ракету. */
+const FIREWORKS_DELAY_MS = 1300;
+/** Сколько секунд запись салюта плавно затихает перед уходом часов. */
+const FIREWORKS_FADE_MS = 1800;
 
 /** Свечение у свечей и бенгальских огней на открытке (координаты картинки 1088×1920). */
 const CANDLE_GLOWS = [
@@ -65,6 +70,7 @@ export const NewYearClock = ({ targetEpoch, msLeft, onActiveChange }: NewYearClo
   const anglesRef = useRef({ hour: 0, minute: 0, second: 0 });
   const startRef = useRef<{ targetEpoch: number; remaining: number; at: number } | null>(null);
   const chimeRef = useRef<HTMLAudioElement | null>(null);
+  const fireworksRef = useRef<HTMLAudioElement | null>(null);
 
   // Всплываем ровно за минуту до Нового года
   useEffect(() => {
@@ -111,14 +117,30 @@ export const NewYearClock = ({ targetEpoch, msLeft, onActiveChange }: NewYearClo
     let lastSecond = -1;
     let fired = false;
     let chimeStarted = false;
+    let fireworksTimer: number | undefined;
 
     const step = () => {
       const toMidnight = start.remaining - (performance.now() - start.at);
 
       if (toMidnight <= -LINGER_MS) {
         chimeRef.current?.pause();
+
+        const fireworksAudio = fireworksRef.current;
+        if (fireworksAudio) {
+          fireworksAudio.pause();
+          fireworksAudio.volume = 1;
+        }
+
+        window.clearTimeout(fireworksTimer);
         setVisible(false);
         return;
+      }
+
+      // Запись салюта подстраивается под праздник: играет по кругу и плавно тает к уходу часов
+      const fireworksAudio = fireworksRef.current;
+      if (fireworksAudio && !fireworksAudio.paused) {
+        const msUntilHide = toMidnight + LINGER_MS;
+        fireworksAudio.volume = Math.min(1, Math.max(0, msUntilHide / FIREWORKS_FADE_MS));
       }
 
       // Начало последней минуты: включаем куранты, которые как раз с неё и начинаются
@@ -134,6 +156,15 @@ export const NewYearClock = ({ targetEpoch, msLeft, onActiveChange }: NewYearClo
         fired = true;
         setStruck(true);
         window.dispatchEvent(new CustomEvent("midnight"));
+
+        // Салют начинается, когда взлетают первые ракеты, и звучит до самого конца
+        fireworksTimer = window.setTimeout(() => {
+          const audio = fireworksRef.current ?? (fireworksRef.current = new Audio(fireworksSound));
+          audio.loop = true;
+          audio.volume = 1;
+          audio.currentTime = 0;
+          void audio.play().catch(() => undefined);
+        }, FIREWORKS_DELAY_MS);
       }
 
       const epochNow = start.targetEpoch - toMidnight;
@@ -157,7 +188,10 @@ export const NewYearClock = ({ targetEpoch, msLeft, onActiveChange }: NewYearClo
 
     raf = window.requestAnimationFrame(step);
 
-    return () => window.cancelAnimationFrame(raf);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.clearTimeout(fireworksTimer);
+    };
   }, [visible]);
 
   const handStyle = (angle: number) => ({
