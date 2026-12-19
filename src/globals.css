@@ -325,7 +325,7 @@
       hsl(28 100% 76% / 0.6) 64%,
       rgb(255 140 90 / 0) 86%
     );
-    opacity: 0.18;
+    opacity: 0;
     transition: opacity 0.45s ease;
     pointer-events: none;
   }

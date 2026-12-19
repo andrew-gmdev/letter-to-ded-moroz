@@ -34,7 +34,7 @@ export const RadioPowerButton = ({ enabled, onToggle }: RadioPowerButtonProps) =
     >
       <span aria-hidden="true" className="lamp-glow" />
       <span aria-hidden="true" className="lamp-core" />
-      <span aria-hidden="true" className={glassHighlight} />
+      {enabled && <span aria-hidden="true" className={glassHighlight} />}
 
       <Power
         className={cn(
@@ -151,7 +151,7 @@ export const RadioVolumeButton = ({ volume, enabled, onVolumeChange }: RadioVolu
         >
           <span aria-hidden="true" className="lamp-glow" />
           <span aria-hidden="true" className="lamp-core" />
-          <span aria-hidden="true" className={glassHighlight} />
+          {enabled && <span aria-hidden="true" className={glassHighlight} />}
 
           <VolumeIcon
             className={cn(
