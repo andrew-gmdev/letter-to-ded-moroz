@@ -1,17 +1,15 @@
 import { Power } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/* Пластина стоит вплотную к правому краю экрана: справа углов нет — она
-   «растёт» из бока, а закруглён только её левый край */
 const plate =
-  "absolute top-0 -right-6 h-[3.5rem] w-5 shrink-0 rounded-l-[0.4rem] bg-paper/[0.07] backdrop-blur-md [-webkit-tap-highlight-color:transparent] focus:outline-none sm:-right-10 sm:h-[6.5rem] sm:w-6";
+  "relative h-[3.5rem] w-5 shrink-0 rounded-[0.35rem] bg-paper/[0.07] backdrop-blur-md [-webkit-tap-highlight-color:transparent] focus:outline-none sm:h-[6.5rem] sm:w-6 sm:rounded-[0.4rem]";
 
 /* Верх кнопки ровно по верхней границе цифр: высота заголовка + отступ до счётчика */
 const topOffset =
   "mt-[calc(clamp(1.38rem,4.255vw,2.3575rem)+0.75rem)] sm:mt-[calc(clamp(1.38rem,4.255vw,2.3575rem)+1.25rem)]";
 
 const glassHighlight =
-  "pointer-events-none absolute inset-0 rounded-l-[0.25rem] bg-[linear-gradient(128deg,rgba(255,255,255,0.45)_0%,rgba(255,255,255,0.12)_24%,rgba(255,255,255,0)_44%)] transition-opacity duration-[450ms] ease-out motion-reduce:transition-none sm:rounded-l-[0.3rem]";
+  "pointer-events-none absolute inset-0 rounded-[0.25rem] bg-[linear-gradient(128deg,rgba(255,255,255,0.45)_0%,rgba(255,255,255,0.12)_24%,rgba(255,255,255,0)_44%)] transition-opacity duration-[450ms] ease-out motion-reduce:transition-none sm:rounded-[0.3rem]";
 
 type RadioPowerButtonProps = {
   enabled: boolean;
@@ -32,7 +30,7 @@ export const RadioPowerButton = ({ enabled, onToggle }: RadioPowerButtonProps) =
 
     <span
       className={cn(
-        "lamp-face lamp-face--power absolute inset-y-[3px] left-[3px] right-0 flex items-center justify-center rounded-l-[0.25rem] sm:inset-y-1 sm:left-1 sm:rounded-l-[0.3rem]",
+        "lamp-face lamp-face--power absolute inset-[3px] flex items-center justify-center rounded-[0.25rem] sm:inset-1 sm:rounded-[0.3rem]",
         enabled && "lamp-face--on",
       )}
     >
