@@ -168,7 +168,7 @@ export const RadioVolumeButton = ({ volume, enabled, onVolumeChange }: RadioVolu
       <div
         aria-hidden={!open}
         className={cn(
-          "absolute inset-x-0 bottom-full z-20 mb-2 origin-bottom rounded-[0.8rem] bg-ink/80 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_10px_24px_-8px_rgba(4,2,1,0.6)] backdrop-blur-md transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none",
+          "absolute inset-x-0 bottom-full z-20 mb-2 origin-bottom rounded-[0.85rem] bg-ink/80 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_10px_24px_-8px_rgba(4,2,1,0.6)] backdrop-blur-md transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none",
           open
             ? "pointer-events-auto translate-y-0 scale-100 opacity-100"
             : "pointer-events-none translate-y-1.5 scale-95 opacity-0",

@@ -24,10 +24,10 @@ type VoiceOptions = {
  * Есть питание (вкл/выкл) и общая громкость.
  */
 export const useRadioSound = () => {
-  const [enabled, setEnabled] = useState(true);
+  const [enabled, setEnabled] = useState(false);
   const [volume, setVolume] = useState(0.8);
 
-  const enabledRef = useRef(true);
+  const enabledRef = useRef(false);
   const volumeRef = useRef(0.8);
 
   const ctxRef = useRef<AudioContext | null>(null);
