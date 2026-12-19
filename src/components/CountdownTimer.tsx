@@ -82,7 +82,7 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
         type="button"
         onClick={handleTune}
         aria-label="Переключить радиостанцию"
-        className="relative block w-full cursor-pointer select-none rounded-2xl [-webkit-tap-highlight-color:transparent] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-soft/50"
+        className="relative block w-full cursor-pointer select-none rounded-2xl [-webkit-tap-highlight-color:transparent] focus:outline-none"
       >
         <RadioDial active={tuned} position={STATION_POSITIONS[station]} travelMs={travelMs} />
 
