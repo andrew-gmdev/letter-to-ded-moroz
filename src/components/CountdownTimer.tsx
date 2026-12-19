@@ -27,6 +27,9 @@ const STATION_POSITIONS = [0.12, 0.27, 0.41, 0.56, 0.7, 0.86];
 /** Сколько стрелка остаётся видна после последнего касания. */
 const NEEDLE_VISIBLE_MS = 5000;
 
+/** Сколько «искр» может гореть одновременно. */
+const MAX_EMBERS = 70;
+
 /** Случайная станция: не текущая и не соседняя, чтобы ход стрелки не угадывался. */
 const pickStation = (current: number) => {
   const all = STATION_POSITIONS.map((_, index) => index);
@@ -57,7 +60,9 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
   const hideTimer = useRef<number | undefined>(undefined);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const needleRef = useRef<HTMLSpanElement | null>(null);
+  const layerRef = useRef<HTMLSpanElement | null>(null);
   const sparkRaf = useRef<number | undefined>(undefined);
+  const lastEmit = useRef(new Map<HTMLElement, number>());
 
   useEffect(
     () => () => {
@@ -67,18 +72,72 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
     [],
   );
 
-  /** Пока стрелка едет, считаем её близость к цифрам и кругляшам и «зажигаем» их. */
+  /** Искра-«бенгальский огонь»: вылетает, замедляется, замирает и растворяется. */
+  const spawnEmber = (cell: HTMLElement, needleX: number) => {
+    const layer = layerRef.current;
+    if (!layer || layer.childElementCount >= MAX_EMBERS) return;
+
+    const layerRect = layer.getBoundingClientRect();
+    const cellRect = cell.getBoundingClientRect();
+
+    const ember = document.createElement("span");
+    ember.className = "spark-ember";
+    ember.style.width = `${2.5 + Math.random() * 2.5}px`;
+    ember.style.height = `${2.5 + Math.random() * 2.5}px`;
+    ember.style.left = `${needleX - layerRect.left + (Math.random() - 0.5) * 16}px`;
+    ember.style.top = `${
+      cellRect.top - layerRect.top + cellRect.height * (0.2 + Math.random() * 0.6)
+    }px`;
+    layer.appendChild(ember);
+
+    const dx = (Math.random() - 0.5) * 80;
+    const dy = -(20 + Math.random() * 70);
+
+    const animation = ember.animate(
+      [
+        {
+          transform: "translate(0px, 0px) scale(1)",
+          opacity: 0,
+          easing: "cubic-bezier(0.2, 0.7, 0.4, 1)",
+        },
+        {
+          transform: `translate(${dx * 0.16}px, ${dy * 0.16}px) scale(1)`,
+          opacity: 1,
+          offset: 0.12,
+          easing: "cubic-bezier(0.12, 0.8, 0.25, 1)",
+        },
+        {
+          transform: `translate(${dx}px, ${dy}px) scale(0.8)`,
+          opacity: 1,
+          offset: 0.58,
+          easing: "ease-out",
+        },
+        {
+          transform: `translate(${dx * 1.06}px, ${dy * 1.06}px) scale(0.45)`,
+          opacity: 0,
+        },
+      ],
+      { duration: 1900 + Math.random() * 900, fill: "forwards" },
+    );
+
+    animation.onfinish = () => ember.remove();
+    animation.oncancel = () => ember.remove();
+  };
+
+  /** Пока стрелка едет: подсвечиваем цифры и кругляши и сыплем искры. */
   const startSparkles = (duration: number) => {
     window.cancelAnimationFrame(sparkRaf.current ?? 0);
 
-    const sparkCells = () =>
-      Array.from(buttonRef.current?.querySelectorAll<HTMLElement>("[data-spark]") ?? []);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const startedAt = performance.now();
+    lastEmit.current.clear();
 
     const tick = (now: number) => {
       const needle = needleRef.current;
-      const cells = sparkCells();
+      const cells = Array.from(
+        buttonRef.current?.querySelectorAll<HTMLElement>("[data-spark]") ?? [],
+      );
 
       if (needle && cells.length > 0) {
         const needleRect = needle.getBoundingClientRect();
@@ -92,6 +151,14 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
           const spark = Math.max(0, 1 - distance / radius);
 
           cell.style.setProperty("--spark", spark.toFixed(3));
+
+          if (spark > 0.45) {
+            const last = lastEmit.current.get(cell) ?? 0;
+            if (now - last > 70 + Math.random() * 70) {
+              lastEmit.current.set(cell, now);
+              spawnEmber(cell, needleX);
+            }
+          }
         });
       }
 
@@ -159,7 +226,7 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
                   <span className="sr-only">
                     {value} {label}
                   </span>
-                  <span className="dial-digit block text-[clamp(2.2rem,9.2vw,4.3rem)] font-light leading-[1.02] tabular-nums text-paper">
+                  <span className="dial-digit block origin-center scale-x-[0.82] text-[clamp(2.2rem,9.2vw,4.3rem)] font-light leading-[1.02] tabular-nums text-paper">
                     <Digits value={value} />
                   </span>
                 </span>
@@ -194,6 +261,13 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
             ))}
           </span>
         </span>
+
+        {/* Слой искр поверх счётчика */}
+        <span
+          ref={layerRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-20 block"
+        />
       </button>
     </section>
   );
