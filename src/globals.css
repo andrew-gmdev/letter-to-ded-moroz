@@ -404,6 +404,44 @@
   }
 }
 
+/* Часы проявляются как следующий кадр слайдшоу: экран затягивает морозное стекло,
+   под ним проступает открытка с часами, и стекло медленно тает */
+@keyframes dyad-clock-veil {
+  0% {
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  36% {
+    opacity: 1;
+  }
+  58% {
+    opacity: 0.66;
+  }
+  80% {
+    opacity: 0.24;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes dyad-clock-scene {
+  0%,
+  18% {
+    opacity: 0;
+    transform: scale(1.07);
+  }
+  46% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 /* Золотое сияние часов в полночь: четыре неровные вспышки, как от удара в колокол */
 @keyframes dyad-chime-glow {
   0% {
@@ -672,6 +710,16 @@
     animation: dyad-chime-glow 6s ease-out both;
   }
 
+  /* Вуаль и открытка с часами при появлении */
+  .clock-veil {
+    animation: dyad-clock-veil 5.4s linear both;
+  }
+
+  .clock-scene {
+    animation: dyad-clock-scene 5.6s cubic-bezier(0.32, 0.1, 0.42, 1) both;
+    will-change: transform, opacity;
+  }
+
   /* Фактура бумаги */
   .paper-grain {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='0.6'/%3E%3C/svg%3E");
@@ -699,6 +747,14 @@
   }
 
   .clock-chime {
+    animation: none;
+  }
+
+  .clock-veil {
+    display: none;
+  }
+
+  .clock-scene {
     animation: none;
   }
 
