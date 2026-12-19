@@ -213,9 +213,23 @@ export const useRadioSound = () => {
   const startSong = async (ctx: AudioContext, at: number, generation: number) => {
     if (RADIO_MEDIA.length === 0) return;
 
-    const url = pickSong();
-    const buffer = await loadSongBuffer(url);
-    if (!buffer || generation !== generationRef.current) return;
+    // Файл может не декодироваться (битый или экзотический формат) — тогда
+    // молча пробуем следующий, чтобы эфир не пропадал
+    let url: string | null = null;
+    let buffer: AudioBuffer | null = null;
+
+    for (let attempt = 0; attempt < RADIO_MEDIA.length; attempt++) {
+      const candidate = pickSong();
+      const loaded = await loadSongBuffer(candidate);
+      if (generation !== generationRef.current) return;
+      if (loaded) {
+        url = candidate;
+        buffer = loaded;
+        break;
+      }
+    }
+
+    if (!url || !buffer) return;
 
     // Случайное место начала; остаток записи играет до конца
     const maxOffset = Math.max(0, buffer.duration - 2);
