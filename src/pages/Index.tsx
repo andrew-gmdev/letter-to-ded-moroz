@@ -26,10 +26,10 @@ const Index = () => {
           className="rise mt-4 flex flex-col items-center gap-1 sm:mt-7 sm:gap-2"
           style={{ animationDelay: "60ms" }}
         >
-          <h1 className="text-balance text-[clamp(2.85rem,9.4vw,5.7rem)] leading-[1.08] text-paper [text-shadow:0_2px_26px_rgba(15,8,5,0.7)]">
+          <h1 className="text-glow text-balance text-[clamp(2.85rem,9.4vw,5.7rem)] leading-[1.08] text-paper">
             С Новым Годом!
           </h1>
-          <p className="text-[clamp(1.7rem,5vw,3rem)] leading-none text-gold-soft [text-shadow:0_2px_18px_rgba(15,8,5,0.75)]">
+          <p className="text-glow text-[clamp(1.7rem,5vw,3rem)] leading-none text-gold-soft">
             {countdown.targetYear}
           </p>
         </div>

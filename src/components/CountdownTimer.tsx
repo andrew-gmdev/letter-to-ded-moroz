@@ -36,12 +36,11 @@ const Digits = ({ value }: { value: number }) => (
 export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
   return (
     <section className="flex w-full max-w-2xl flex-col items-center gap-3 font-counter sm:gap-5">
-      <h2
-        className="rise text-[clamp(1.35rem,4.2vw,2.35rem)] font-normal uppercase leading-[1.15] tracking-[0.2em] text-gold-soft [text-shadow:0_2px_14px_rgba(15,8,5,0.75)]"
-        style={{ animationDelay: "80ms" }}
-      >
-        Обратный отсчёт
-      </h2>
+      <div className="rise flex justify-center" style={{ animationDelay: "80ms" }}>
+        <h2 className="text-glow origin-center scale-x-[0.82] text-[clamp(1.35rem,4.2vw,2.35rem)] font-normal uppercase leading-[1.15] tracking-[0.2em] text-gold-soft">
+          Обратный отсчёт
+        </h2>
+      </div>
 
       <div className="w-full">
         <div className="relative grid w-full grid-cols-4">
@@ -77,14 +76,18 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
 
         <div className="mt-2 grid w-full grid-cols-4 sm:mt-3">
           {units.map((unit, index) => (
-            <span
+            <div
               key={unit.key}
-              aria-hidden="true"
-              className="rise text-center text-[1rem] font-normal leading-none tracking-[0.12em] text-gold-soft [text-shadow:0_2px_12px_rgba(15,8,5,0.75)] sm:text-[1.25rem]"
+              className="rise flex justify-center"
               style={{ animationDelay: `${220 + index * 90}ms` }}
             >
-              {plural(countdown[unit.key], unit.forms)}
-            </span>
+              <span
+                aria-hidden="true"
+                className="text-glow block origin-center scale-x-[0.82] text-center text-[1rem] font-normal leading-none tracking-[0.12em] text-gold-soft sm:text-[1.25rem]"
+              >
+                {plural(countdown[unit.key], unit.forms)}
+              </span>
+            </div>
           ))}
         </div>
       </div>
