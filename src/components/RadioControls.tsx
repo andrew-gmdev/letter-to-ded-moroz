@@ -3,10 +3,10 @@ import { Power, Volume1, Volume2, VolumeX } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const plate =
-  "relative flex h-[5.5rem] w-8 shrink-0 flex-col items-center gap-1 rounded-[0.8rem] border border-gold-soft/50 bg-[linear-gradient(160deg,rgba(255,228,182,0.16),rgba(20,12,8,0.82)_58%)] p-1 shadow-[inset_0_1px_0_rgba(255,232,196,0.35),inset_0_-3px_8px_rgba(0,0,0,0.55),0_10px_18px_-10px_rgba(0,0,0,0.85)] backdrop-blur-sm transition-colors duration-300 [-webkit-tap-highlight-color:transparent] focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-soft/60 sm:h-[6.25rem] sm:w-9";
+  "relative h-[5.5rem] w-8 shrink-0 rounded-[0.85rem] bg-[linear-gradient(160deg,rgba(255,228,182,0.14),rgba(20,12,8,0.78)_58%)] p-1 shadow-[inset_0_1px_0_rgba(255,232,196,0.3),inset_0_-3px_8px_rgba(0,0,0,0.55),0_10px_18px_-10px_rgba(0,0,0,0.85)] backdrop-blur-sm transition-colors duration-300 [-webkit-tap-highlight-color:transparent] focus:outline-none sm:h-[6.25rem] sm:w-9";
 
 const glassHighlight =
-  "pointer-events-none absolute inset-0 rounded-[0.5rem] bg-[linear-gradient(150deg,rgba(255,255,255,0.3),rgba(255,255,255,0)_46%)]";
+  "pointer-events-none absolute inset-0 rounded-[0.55rem] bg-[linear-gradient(150deg,rgba(255,255,255,0.3),rgba(255,255,255,0)_46%)]";
 
 type RadioPowerButtonProps = {
   enabled: boolean;
@@ -24,32 +24,35 @@ export const RadioPowerButton = ({ enabled, onToggle }: RadioPowerButtonProps) =
   >
     <span
       className={cn(
-        "lamp-face lamp-face--power relative flex w-full flex-1 items-center justify-center rounded-[0.5rem]",
+        "lamp-face lamp-face--power absolute inset-1 flex items-center justify-center rounded-[0.55rem]",
         enabled && "lamp-face--on",
       )}
     >
       <span aria-hidden="true" className="lamp-ribs" />
       <span aria-hidden="true" className="lamp-core" />
       <span aria-hidden="true" className={glassHighlight} />
-    </span>
 
-    <Power
-      className={cn(
-        "h-3.5 w-3.5 shrink-0 transition-colors duration-300",
-        enabled ? "text-[rgb(255_150_118)]" : "text-paper/45",
-      )}
-      strokeWidth={1.9}
-    />
+      <Power
+        className={cn(
+          "relative h-4 w-4 transition-colors duration-300",
+          enabled
+            ? "text-[rgb(255_236_214)] drop-shadow-[0_1px_2px_rgb(92_12_4/0.75)]"
+            : "text-paper/45",
+        )}
+        strokeWidth={1.9}
+      />
+    </span>
   </button>
 );
 
 type RadioVolumeButtonProps = {
   volume: number;
+  enabled: boolean;
   onVolumeChange: (value: number) => void;
 };
 
-/** Кнопка громкости: янтарная лампа-уровень и вертикальный ползунок во всю ширину пластины. */
-export const RadioVolumeButton = ({ volume, onVolumeChange }: RadioVolumeButtonProps) => {
+/** Кнопка громкости: янтарная лампа во всю лицевую сторону и вертикальный ползунок во всю ширину пластины. */
+export const RadioVolumeButton = ({ volume, enabled, onVolumeChange }: RadioVolumeButtonProps) => {
   const [open, setOpen] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
@@ -124,26 +127,28 @@ export const RadioVolumeButton = ({ volume, onVolumeChange }: RadioVolumeButtonP
       >
         <span
           className={cn(
-            "lamp-face lamp-face--amber relative block w-full flex-1 overflow-hidden rounded-[0.5rem]",
-            fill > 0 && "lamp-face--lit",
+            "lamp-face lamp-face--amber absolute inset-1 flex items-center justify-center rounded-[0.55rem]",
+            enabled && "lamp-face--on",
           )}
         >
           <span aria-hidden="true" className="lamp-ribs" />
-          <span aria-hidden="true" className="lamp-fill" style={{ height: `${fill}%` }} />
+          <span aria-hidden="true" className="lamp-core" />
           <span aria-hidden="true" className={glassHighlight} />
-        </span>
 
-        <VolumeIcon
-          className={cn(
-            "h-3.5 w-3.5 shrink-0 transition-colors duration-300",
-            fill > 0 ? "text-[rgb(255_196_126)]" : "text-paper/45",
-          )}
-          strokeWidth={1.9}
-        />
+          <VolumeIcon
+            className={cn(
+              "relative h-4 w-4 transition-colors duration-300",
+              enabled
+                ? "text-[rgb(94_44_10)] drop-shadow-[0_1px_0_rgb(255_230_176/0.45)]"
+                : "text-paper/45",
+            )}
+            strokeWidth={1.9}
+          />
+        </span>
       </button>
 
       {open && (
-        <div className="absolute inset-x-0 bottom-full z-20 mb-2 rounded-[0.8rem] border border-gold-soft/35 bg-ink/55 p-1.5 shadow-[0_8px_22px_rgba(8,5,3,0.55)] backdrop-blur-md">
+        <div className="absolute inset-x-0 bottom-full z-20 mb-2 rounded-[0.85rem] bg-ink/50 p-1.5 shadow-[0_8px_22px_rgba(8,5,3,0.55)] backdrop-blur-md">
           <div
             ref={trackRef}
             role="slider"
@@ -158,7 +163,7 @@ export const RadioVolumeButton = ({ volume, onVolumeChange }: RadioVolumeButtonP
             onPointerUp={endDrag}
             onPointerCancel={endDrag}
             onKeyDown={handleKeyDown}
-            className="relative h-28 w-full cursor-ns-resize touch-none select-none rounded-[0.5rem] focus:outline-none focus-visible:ring-1 focus-visible:ring-gold-soft/70 sm:h-32"
+            className="relative h-28 w-full cursor-ns-resize touch-none select-none rounded-[0.5rem] focus:outline-none sm:h-32"
           >
             <span aria-hidden="true" className="fader-rail" />
             <span
