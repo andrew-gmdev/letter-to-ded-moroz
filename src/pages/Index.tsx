@@ -1,7 +1,10 @@
 import { CountdownTimer } from "@/components/CountdownTimer";
 import { IllustrationSlideshow } from "@/components/IllustrationSlideshow";
+import { useCountdown } from "@/hooks/use-countdown";
 
 const Index = () => {
+  const countdown = useCountdown();
+
   return (
     <div className="relative h-[100dvh] w-full overflow-hidden bg-ink font-display antialiased">
       {/* Иллюстрации как обои: на весь экран, под текстом */}
@@ -15,14 +18,16 @@ const Index = () => {
       <div aria-hidden="true" className="paper-grain pointer-events-none absolute inset-0 z-20" />
 
       <main className="relative z-10 flex h-full flex-col items-center justify-between px-6 py-10 text-center sm:px-10 sm:py-14">
-        <h1
-          className="rise text-balance text-[clamp(2.1rem,7.4vw,4.4rem)] leading-[1.15] text-paper [text-shadow:0_2px_24px_rgba(15,8,5,0.7)]"
-          style={{ animationDelay: "60ms" }}
-        >
-          До Нового года осталось
-        </h1>
+        <div className="rise flex flex-col items-center gap-1 sm:gap-2" style={{ animationDelay: "60ms" }}>
+          <h1 className="text-balance text-[clamp(2.1rem,7.4vw,4.4rem)] leading-[1.1] text-paper [text-shadow:0_2px_24px_rgba(15,8,5,0.7)]">
+            С Новым годом!
+          </h1>
+          <p className="text-[clamp(1.5rem,4.6vw,2.7rem)] leading-none text-gold-soft [text-shadow:0_2px_18px_rgba(15,8,5,0.75)]">
+            {countdown.targetYear}
+          </p>
+        </div>
 
-        <CountdownTimer />
+        <CountdownTimer countdown={countdown} />
       </main>
     </div>
   );

@@ -1,4 +1,4 @@
-import { useCountdown } from "@/hooks/use-countdown";
+import type { Countdown } from "@/hooks/use-countdown";
 
 const plural = (n: number, forms: readonly [string, string, string]) => {
   const mod100 = n % 100;
@@ -30,9 +30,7 @@ const Digits = ({ value }: { value: number }) => (
   </span>
 );
 
-export const CountdownTimer = () => {
-  const countdown = useCountdown();
-
+export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
   return (
     <section className="flex w-full max-w-2xl flex-col items-center gap-3 sm:gap-5">
       <h2
