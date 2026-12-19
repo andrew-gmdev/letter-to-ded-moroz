@@ -27,6 +27,8 @@ const SLIDES = [
 const HOLD_MS = 22000;
 /** Длительность одного «выцветания» вуали (в белый и обратно). */
 const FADE_MS = 2800;
+/** Пауза на закрытом морозном стекле: чтобы узор успели разглядеть до новой открытки. */
+const FROST_HOLD_MS = 1300;
 /** «Наезд камеры» длиннее цикла слайда, чтобы движение не обрывалось. */
 const ZOOM_MS = 42000;
 /** Разгон к стеклу: кадр долго остаётся видимым, а к подложке выходит в последний момент. */
@@ -37,7 +39,7 @@ const VEIL_OUT = "cubic-bezier(0.2, 0.6, 0.4, 1)";
 /** Подложки-«стёкла»: каждый переход показывает другое. */
 const FROST_BACKINGS = [frostGlassFirst, frostGlassSecond, frostGlassThird];
 
-type Phase = "hold" | "cover";
+type Phase = "hold" | "cover" | "frost";
 
 /** Как показано морозное стекло: каждый переход — чуть другой ракурс. */
 type FrostView = {
@@ -105,13 +107,16 @@ export const IllustrationSlideshow = memo(({ className }: IllustrationSlideshowP
           });
           setFrostView(randomFrostView());
           setPhase("cover");
+        } else if (phase === "cover") {
+          // Стекло закрыло кадр — придерживаем его, чтобы узор успели заметить.
+          setPhase("frost");
         } else {
           // Под морозным стеклом подменяем слайд и сразу открываем новый кадр.
           setIndex((current) => (current + 1) % SLIDES.length);
           setPhase("hold");
         }
       },
-      phase === "hold" ? HOLD_MS : FADE_MS,
+      phase === "hold" ? HOLD_MS : phase === "cover" ? FADE_MS : FROST_HOLD_MS,
     );
 
     return () => window.clearTimeout(id);
@@ -154,10 +159,10 @@ export const IllustrationSlideshow = memo(({ className }: IllustrationSlideshowP
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden bg-paper will-change-[opacity]"
         style={{
-          opacity: !reduceMotion && phase === "cover" ? 1 : 0,
+          opacity: !reduceMotion && phase !== "hold" ? 1 : 0,
           transition: reduceMotion
             ? undefined
-            : `opacity ${FADE_MS}ms ${phase === "cover" ? VEIL_IN : VEIL_OUT}`,
+            : `opacity ${FADE_MS}ms ${phase === "hold" ? VEIL_OUT : VEIL_IN}`,
         }}
       >
         {/* Фотографии мороза на стекле: едва заметная текстура на бумаге */}

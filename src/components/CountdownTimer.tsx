@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { RadioDial } from "@/components/RadioTuner";
 import type { Countdown } from "@/hooks/use-countdown";
+import { useFlicker } from "@/hooks/use-flicker";
 import { cn } from "@/lib/utils";
 
 const plural = (n: number, forms: readonly [string, string, string]) => {
@@ -81,6 +82,15 @@ export const CountdownTimer = ({ countdown, enabled, onSwitch }: CountdownTimerP
   const layerRef = useRef<HTMLSpanElement | null>(null);
   const sparkRaf = useRef<number | undefined>(undefined);
   const insideRef = useRef(new Map<HTMLElement, boolean>());
+
+  // Экран приёмника изредка «дрожит»: свечение на миг проседает и возвращается
+  const screenRef = useFlicker<HTMLSpanElement>({
+    min: 0.74,
+    max: 0.92,
+    gapMin: 1200,
+    gapMax: 5600,
+    enabled,
+  });
 
   useEffect(
     () => () => {
@@ -284,7 +294,7 @@ export const CountdownTimer = ({ countdown, enabled, onSwitch }: CountdownTimerP
             warming && "screen-warm",
           )}
         >
-          <span className="screen-panel absolute inset-0 rounded-[1.2rem]" />
+          <span ref={screenRef} className="screen-panel absolute inset-0 rounded-[1.2rem]" />
         </span>
 
         <span className="relative z-10 block w-full">
