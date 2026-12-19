@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { RadioDial } from "@/components/RadioTuner";
-import { cn } from "@/lib/utils";
 import type { Countdown } from "@/hooks/use-countdown";
 
 const plural = (n: number, forms: readonly [string, string, string]) => {
@@ -22,33 +21,12 @@ const units = [
 /** Позиции разделителей между группами цифр (в процентах ширины строки). */
 const SEPARATORS = [25, 50, 75];
 
-/** Города на шкале приёмника — 18 «станций», как на старых радиоприёмниках. */
-const CITY_NAMES = [
-  "Москва",
-  "Прага",
-  "Ленинград",
-  "Люксембург",
-  "Киев",
-  "Париж",
-  "Таллин",
-  "Варшава",
-  "Свердловск",
-  "Вена",
-  "Рига",
-  "Лондон",
-  "Ташкент",
-  "Токио",
-  "Новосибирск",
-  "Каир",
-  "Владивосток",
-  "Гавана",
-];
-
-/** Положения стрелки: города равномерно распределены по шкале с отступом от краёв. */
-const STATIONS = CITY_NAMES.map((city, index) => ({
-  city,
-  position: 0.07 + (index * 0.86) / (CITY_NAMES.length - 1),
-}));
+/** 18 положений стрелки на шкале — равномерно, с отступом от краёв. */
+const STATION_COUNT = 18;
+const STATION_POSITIONS = Array.from(
+  { length: STATION_COUNT },
+  (_, index) => 0.07 + (index * 0.86) / (STATION_COUNT - 1),
+);
 
 /** Сколько стрелка остаётся видна после последнего касания. */
 const NEEDLE_VISIBLE_MS = 5000;
@@ -62,7 +40,7 @@ const EMBER_DOT = "#F0C878";
 
 /** Случайная станция: не текущая и не соседняя, чтобы ход стрелки не угадывался. */
 const pickStation = (current: number) => {
-  const all = STATIONS.map((_, index) => index);
+  const all = STATION_POSITIONS.map((_, index) => index);
   const far = all.filter((index) => Math.abs(index - current) > 1);
   const pool = far.length > 0 ? far : all.filter((index) => index !== current);
 
@@ -84,7 +62,7 @@ const Digits = ({ value }: { value: number }) => (
 );
 
 export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
-  const [station, setStation] = useState(STATIONS.length - 1);
+  const [station, setStation] = useState(STATION_POSITIONS.length - 1);
   const [travelMs, setTravelMs] = useState(1100);
   const [tuned, setTuned] = useState(false);
   const hideTimer = useRef<number | undefined>(undefined);
@@ -237,7 +215,7 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
       >
         <RadioDial
           active={tuned}
-          position={STATIONS[station].position}
+          position={STATION_POSITIONS[station]}
           travelMs={travelMs}
           needleRef={needleRef}
         />
@@ -305,17 +283,6 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
           className="pointer-events-none absolute inset-0 z-20 block"
         />
       </button>
-
-      {/* Город «пойманной» станции — как подпись под шкалой старого приёмника */}
-      <span
-        aria-live="polite"
-        className={cn(
-          "dial-city font-counter text-[clamp(0.72rem,2.2vw,0.98rem)] uppercase leading-none tracking-[0.3em]",
-          tuned && "dial-city--visible",
-        )}
-      >
-        {STATIONS[station].city}
-      </span>
     </section>
   );
 };
