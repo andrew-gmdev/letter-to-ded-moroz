@@ -1,6 +1,8 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
-import frostGlass from "@/assets/frost-glass.jpg";
+import frostGlassFirst from "@/assets/frost-glass.jpg";
+import frostGlassSecond from "@/assets/frost-glass-2.jpg";
+import frostGlassThird from "@/assets/frost-glass-3.jpg";
 import illustrationOne from "@/assets/new-year-1.png";
 import illustrationTwo from "@/assets/new-year-2.png";
 import illustrationThree from "@/assets/new-year-3.png";
@@ -32,6 +34,9 @@ const VEIL_IN = "cubic-bezier(0.55, 0, 0.9, 0.65)";
 /** Возврат из стекла: сразу открывает новый кадр и мягко дотягивает оставшееся. */
 const VEIL_OUT = "cubic-bezier(0.2, 0.6, 0.4, 1)";
 
+/** Подложки-«стёкла»: каждый переход показывает другое. */
+const FROST_BACKINGS = [frostGlassFirst, frostGlassSecond, frostGlassThird];
+
 type Phase = "hold" | "cover";
 
 /** Как показано морозное стекло: каждый переход — чуть другой ракурс. */
@@ -59,6 +64,7 @@ type IllustrationSlideshowProps = {
 export const IllustrationSlideshow = ({ className }: IllustrationSlideshowProps) => {
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>("hold");
+  const [frostBacking, setFrostBacking] = useState(0);
   const [frostView, setFrostView] = useState<FrostView>({
     flip: false,
     zoom: 1.08,
@@ -91,8 +97,12 @@ export const IllustrationSlideshow = ({ className }: IllustrationSlideshowProps)
     const id = window.setTimeout(
       () => {
         if (phase === "hold") {
-          // Заранее выбираем новый ракурс стекла: пока вуаль ещё прозрачна,
+          // Заранее выбираем новое стекло и ракурс: пока вуаль ещё прозрачна,
           // подмена не видна и не даёт рывка в момент появления текстуры.
+          setFrostBacking((current) => {
+            const shift = 1 + Math.floor(Math.random() * (FROST_BACKINGS.length - 1));
+            return (current + shift) % FROST_BACKINGS.length;
+          });
           setFrostView(randomFrostView());
           setPhase("cover");
         } else {
@@ -148,19 +158,29 @@ export const IllustrationSlideshow = ({ className }: IllustrationSlideshowProps)
             : `opacity ${FADE_MS}ms ${phase === "cover" ? VEIL_IN : VEIL_OUT}`,
         }}
       >
-        {/* Фотография мороза на стекле: едва заметная текстура на бумаге */}
-        <img
-          src={frostGlass}
-          alt=""
-          draggable={false}
-          decoding="async"
-          className="absolute inset-0 h-full w-full object-cover opacity-20"
-          style={{
-            transform: `translate(${frostView.x}%, ${frostView.y}%) rotate(${
-              frostView.rotate * (frostView.flip ? -1 : 1)
-            }deg) scale(${frostView.zoom * (frostView.flip ? -1 : 1)}, ${frostView.zoom})`,
-          }}
-        />
+        {/* Фотографии мороза на стекле: едва заметная текстура на бумаге */}
+        {FROST_BACKINGS.map((backing, i) => {
+          const isShown = i === frostBacking;
+
+          return (
+            <img
+              key={backing}
+              src={backing}
+              alt=""
+              draggable={false}
+              decoding="async"
+              className={cn(
+                "absolute inset-0 h-full w-full object-cover",
+                isShown ? "opacity-20" : "opacity-0",
+              )}
+              style={{
+                transform: `translate(${frostView.x}%, ${frostView.y}%) rotate(${
+                  frostView.rotate * (frostView.flip ? -1 : 1)
+                }deg) scale(${frostView.zoom * (frostView.flip ? -1 : 1)}, ${frostView.zoom})`,
+              }}
+            />
+          );
+        })}
       </div>
     </div>
   );
