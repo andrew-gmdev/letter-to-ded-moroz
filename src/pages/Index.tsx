@@ -7,7 +7,7 @@ const Index = () => {
   const countdown = useCountdown();
 
   return (
-    <div className="relative h-[100dvh] w-full overflow-hidden bg-ink font-display antialiased">
+    <div className="relative h-full w-full overflow-hidden bg-ink font-display antialiased">
       {/* Иллюстрации как обои: на весь экран, под текстом */}
       <IllustrationSlideshow className="absolute inset-0" />
 

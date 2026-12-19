@@ -107,6 +107,20 @@
     --ink: 20 38% 15%;
     --gold: 38 60% 47%;
     --gold-soft: 40 72% 76%;
+
+    /* Высота «экрана» приложения: в вертикальном режиме — обычная */
+    --screen-h: 100dvh;
+  }
+
+  html,
+  body {
+    height: 100%;
+  }
+
+  #root {
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
   }
 
   * {
@@ -141,7 +155,7 @@
 
 @keyframes dyad-snowfall {
   0% {
-    transform: translate3d(0, -10vh, 0);
+    transform: translate3d(0, calc(var(--screen-h, 100dvh) * -0.1), 0);
     opacity: 0;
   }
   12% {
@@ -151,7 +165,7 @@
     opacity: var(--o, 0.35);
   }
   100% {
-    transform: translate3d(var(--drift, 40px), 110vh, 0);
+    transform: translate3d(var(--drift, 40px), calc(var(--screen-h, 100dvh) * 1.1), 0);
     opacity: 0;
   }
 }
@@ -232,5 +246,24 @@
   .snowflake {
     animation: none;
     display: none;
+  }
+}
+
+/* Телефон в альбомной ориентации: приложение остаётся вертикальным */
+@media (orientation: landscape) and (max-height: 620px) and (pointer: coarse) {
+  :root {
+    --screen-h: 100dvw;
+  }
+
+  #root {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vh;
+    width: 100dvh;
+    height: 100vw;
+    height: 100dvw;
+    transform: rotate(90deg) translateY(-100%);
+    transform-origin: top left;
   }
 }
