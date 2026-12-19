@@ -2,10 +2,16 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 import illustrationOne from "@/assets/new-year-1.png";
 import illustrationTwo from "@/assets/new-year-2.png";
+import illustrationThree from "@/assets/new-year-3.png";
+import illustrationFour from "@/assets/new-year-4.png";
+import illustrationFive from "@/assets/new-year-5.png";
 
 const SLIDES = [
   { src: illustrationOne, alt: "Новогодняя иллюстрация в стиле советской открытки" },
   { src: illustrationTwo, alt: "Зимняя иллюстрация в стиле советской открытки" },
+  { src: illustrationThree, alt: "Зайцы лепят снеговика в заснеженном лесу" },
+  { src: illustrationFour, alt: "Сова и белка с гроздьями рябины на зимней ветке" },
+  { src: illustrationFive, alt: "Медвежонок, зайчик, лиса и ёжик водят хоровод у новогодней ёлки" },
 ];
 
 /** Сколько слайд стоит на экране без движения вуали. */
