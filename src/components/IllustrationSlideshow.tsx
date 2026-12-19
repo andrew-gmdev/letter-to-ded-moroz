@@ -29,6 +29,34 @@ const SLIDES = Object.entries(SLIDE_MODULES)
     alt: SLIDE_ALTS[path.split("/").pop() ?? ""] ?? "Новогодняя открытка",
   }));
 
+/** Перемешивает открытки, чтобы показ каждый раз шёл в новом порядке. */
+const shuffle = (list: number[]) => {
+  const result = [...list];
+
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+
+  return result;
+};
+
+type Deck = { order: number[]; pos: number };
+
+/** Берёт следующую открытку из перемешанной колоды, а когда та кончилась — тасует заново. */
+const nextDeck = ({ order, pos }: Deck): Deck => {
+  if (pos + 1 < order.length) return { order, pos: pos + 1 };
+
+  const last = order[pos];
+  const reshuffled = shuffle(order);
+  // Первая открытка новой колоды не должна совпасть с только что показанной
+  if (reshuffled.length > 1 && reshuffled[0] === last) {
+    [reshuffled[0], reshuffled[1]] = [reshuffled[1], reshuffled[0]];
+  }
+
+  return { order: reshuffled, pos: 0 };
+};
+
 /** Сколько слайд стоит на экране без движения вуали. */
 const HOLD_MS = 22000;
 /** Длительность ухода кадра под морозное стекло (и плавной смены без анимаций). */
@@ -70,7 +98,11 @@ type IllustrationSlideshowProps = {
 
 /** Полноэкранные «обои»: слайдшоу с медленным зумом и сменой через морозное стекло. */
 export const IllustrationSlideshow = memo(({ className }: IllustrationSlideshowProps) => {
-  const [index, setIndex] = useState(0);
+  const [deck, setDeck] = useState<Deck>(() => ({
+    order: shuffle(SLIDES.map((_, i) => i)),
+    pos: 0,
+  }));
+  const index = deck.order[deck.pos];
   const [phase, setPhase] = useState<Phase>("hold");
   const [frostBacking, setFrostBacking] = useState(0);
   const [frostView, setFrostView] = useState<FrostView>({
@@ -95,10 +127,7 @@ export const IllustrationSlideshow = memo(({ className }: IllustrationSlideshowP
 
   useEffect(() => {
     if (reduceMotion) {
-      const id = window.setInterval(
-        () => setIndex((current) => (current + 1) % SLIDES.length),
-        HOLD_MS,
-      );
+      const id = window.setInterval(() => setDeck(nextDeck), HOLD_MS);
       return () => window.clearInterval(id);
     }
 
@@ -115,7 +144,7 @@ export const IllustrationSlideshow = memo(({ className }: IllustrationSlideshowP
           setPhase("cover");
         } else {
           // Под морозным стеклом подменяем слайд и медленно проявляем новый кадр.
-          setIndex((current) => (current + 1) % SLIDES.length);
+          setDeck(nextDeck);
           setPhase("hold");
         }
       },
