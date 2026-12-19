@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { getDemoOffset } from "@/lib/demo-time";
 
 /** Владивосток живёт в UTC+10 круглый год (сезонного перевода часов нет). */
 export const VLADIVOSTOK_OFFSET_MS = 10 * 60 * 60 * 1000;
@@ -9,6 +10,8 @@ export type Countdown = {
   minutes: number;
   seconds: number;
   targetYear: number;
+  /** Сколько миллисекунд осталось до полуночи. */
+  msLeft: number;
 };
 
 /** Момент наступления Нового года по владивостокскому времени. */
@@ -27,16 +30,18 @@ export const getCountdown = (now: number): Countdown => {
     minutes: Math.floor((totalSeconds % 3600) / 60),
     seconds: totalSeconds % 60,
     targetYear: new Date(target + VLADIVOSTOK_OFFSET_MS).getUTCFullYear(),
+    msLeft: Math.max(0, target - now),
   };
 };
 
 export const useCountdown = () => {
-  const [countdown, setCountdown] = useState(() => getCountdown(Date.now()));
+  const [offset] = useState(() => getDemoOffset(getNewYearTarget(Date.now())));
+  const [countdown, setCountdown] = useState(() => getCountdown(Date.now() + offset));
 
   useEffect(() => {
     const tick = () =>
       setCountdown((current) => {
-        const next = getCountdown(Date.now());
+        const next = getCountdown(Date.now() + offset);
         // Цифры меняются раз в секунду: пока они те же, экран не перерисовываем
         return next.days === current.days &&
           next.hours === current.hours &&
@@ -49,7 +54,7 @@ export const useCountdown = () => {
     tick();
     const id = window.setInterval(tick, 250);
     return () => window.clearInterval(id);
-  }, []);
+  }, [offset]);
 
   return countdown;
 };
