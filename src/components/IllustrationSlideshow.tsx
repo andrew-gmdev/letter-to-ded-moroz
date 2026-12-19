@@ -1,0 +1,111 @@
+import { useEffect, useState, type CSSProperties } from "react";
+import { cn } from "@/lib/utils";
+import illustrationOne from "@/assets/new-year-1.png";
+import illustrationTwo from "@/assets/new-year-2.png";
+
+const SLIDES = [
+  { src: illustrationOne, alt: "Новогодняя иллюстрация в стиле советской открытки" },
+  { src: illustrationTwo, alt: "Зимняя иллюстрация в стиле советской открытки" },
+];
+
+/** Сколько слайд стоит на экране без движения вуали. */
+const HOLD_MS = 6800;
+/** Длительность одного «выцветания» вуали (в белый и обратно). */
+const FADE_MS = 1300;
+/** «Наезд камеры» длиннее цикла слайда, чтобы движение не обрывалось. */
+const ZOOM_MS = 15000;
+
+type Phase = "hold" | "cover";
+
+type IllustrationSlideshowProps = {
+  className?: string;
+};
+
+export const IllustrationSlideshow = ({ className }: IllustrationSlideshowProps) => {
+  const [index, setIndex] = useState(0);
+  const [phase, setPhase] = useState<Phase>("hold");
+  const [reduceMotion, setReduceMotion] = useState(false);
+
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => {
+      setReduceMotion(query.matches);
+      if (query.matches) setPhase("hold");
+    };
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
+    if (reduceMotion) {
+      const id = window.setInterval(
+        () => setIndex((current) => (current + 1) % SLIDES.length),
+        HOLD_MS,
+      );
+      return () => window.clearInterval(id);
+    }
+
+    const id = window.setTimeout(
+      () => {
+        if (phase === "hold") {
+          // Кадр укрывается бумажной вуалью...
+          setPhase("cover");
+        } else {
+          // ...под полностью белым кадром подменяем слайд и открываем новый.
+          setIndex((current) => (current + 1) % SLIDES.length);
+          setPhase("hold");
+        }
+      },
+      phase === "hold" ? HOLD_MS : FADE_MS,
+    );
+
+    return () => window.clearTimeout(id);
+  }, [phase, reduceMotion]);
+
+  return (
+    <div
+      className={cn(
+        "relative aspect-[768/1376] w-full overflow-hidden bg-paper-deep",
+        className,
+      )}
+    >
+      {SLIDES.map((slide, i) => {
+        const isActive = i === index;
+
+        return (
+          <div
+            key={slide.src}
+            aria-hidden={!isActive}
+            className="absolute inset-0"
+            style={{
+              opacity: isActive ? 1 : 0,
+              transition: reduceMotion ? `opacity ${FADE_MS}ms ease-in-out` : undefined,
+            }}
+          >
+            <img
+              src={slide.src}
+              alt={slide.alt}
+              draggable={false}
+              decoding="async"
+              className={cn(
+                "h-full w-full object-cover",
+                !reduceMotion && isActive && (i % 2 === 0 ? "kb-in" : "kb-out"),
+              )}
+              style={{ "--kb-dur": `${ZOOM_MS}ms` } as CSSProperties}
+            />
+          </div>
+        );
+      })}
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-paper"
+        style={{
+          opacity: !reduceMotion && phase === "cover" ? 1 : 0,
+          transition: reduceMotion ? undefined : `opacity ${FADE_MS}ms ease-in-out`,
+        }}
+      />
+    </div>
+  );
+};

@@ -91,51 +91,42 @@
 }
 
 @layer base {
+  :root {
+    /* Палитра советской новогодней открытки */
+    --paper: 39 63% 91%;
+    --paper-deep: 38 46% 82%;
+    --crimson: 355 62% 38%;
+    --ink: 20 38% 15%;
+    --gold: 38 60% 47%;
+  }
+
   * {
     @apply border-border;
   }
 
   body {
     @apply bg-background text-foreground;
-    background-color: hsl(var(--night));
+    background-color: hsl(var(--paper));
+    color: hsl(var(--ink));
   }
 }
 
-@layer base {
-  :root {
-    /* Палитра «полуночного» экрана */
-    --night: 226 63% 12%;
-    --ink: 217 100% 97%;
-    --mist: 216 35% 67%;
-    --ice: 198 78% 60%;
-    --gold: 39 77% 60%;
+/* Медленный «наезд» камеры для слайдов */
+@keyframes dyad-kb-in {
+  from {
+    transform: scale(1.01);
+  }
+  to {
+    transform: scale(1.17);
   }
 }
 
-@keyframes dyad-twinkle {
-  0%,
-  100% {
-    opacity: var(--o, 0.6);
+@keyframes dyad-kb-out {
+  from {
+    transform: scale(1.15);
   }
-  50% {
-    opacity: calc(var(--o, 0.6) * 0.25);
-  }
-}
-
-@keyframes dyad-snow {
-  0% {
-    transform: translate3d(0, 0, 0);
-    opacity: 0;
-  }
-  12% {
-    opacity: var(--o, 0.3);
-  }
-  88% {
-    opacity: var(--o, 0.3);
-  }
-  100% {
-    transform: translate3d(var(--drift, 30px), 112vh, 0);
-    opacity: 0;
+  to {
+    transform: scale(1.01);
   }
 }
 
@@ -148,7 +139,7 @@
 @keyframes dyad-rise {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
@@ -157,39 +148,42 @@
 }
 
 @layer utilities {
-  .animate-twinkle {
-    animation: dyad-twinkle var(--dur, 5s) ease-in-out infinite;
-    animation-delay: var(--delay, 0s);
+  .kb-in {
+    animation: dyad-kb-in var(--kb-dur, 15s) linear both;
   }
 
-  .animate-snow {
-    animation: dyad-snow var(--dur, 28s) linear infinite;
-    animation-delay: var(--delay, 0s);
-    opacity: 0;
+  .kb-out {
+    animation: dyad-kb-out var(--kb-dur, 15s) linear both;
   }
 
   .animate-spin-slow {
-    animation: dyad-spin 140s linear infinite;
+    animation: dyad-spin 120s linear infinite;
   }
 
   .rise {
     animation: dyad-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
+
+  /* Фактура бумаги */
+  .paper-grain {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='0.6'/%3E%3C/svg%3E");
+    opacity: 0.14;
+    mix-blend-mode: multiply;
+  }
+
+  .postcard-bg {
+    background-color: hsl(var(--paper));
+    background-image:
+      radial-gradient(72% 52% at 50% 16%, hsl(40 80% 95% / 0.85), hsl(40 80% 95% / 0) 72%),
+      radial-gradient(125% 105% at 50% 108%, hsl(var(--paper-deep) / 0.95), hsl(var(--paper-deep) / 0) 62%);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-twinkle,
-  .animate-snow,
+  .kb-in,
+  .kb-out,
   .animate-spin-slow,
   .rise {
     animation: none;
-  }
-
-  .animate-snow {
-    display: none;
-  }
-
-  .animate-twinkle {
-    opacity: var(--o, 0.6);
   }
 }

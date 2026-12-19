@@ -1,18 +1,18 @@
 type SnowflakeProps = {
   className?: string;
+  spin?: boolean;
   delayMs?: number;
 };
 
 /** Тонкий геометрический орнамент-снежинка. */
-export const Snowflake = ({ className, delayMs = 0 }: SnowflakeProps) => (
-  <div className={className} style={{ animationDelay: `${delayMs}ms` }}>
+export const Snowflake = ({ className, spin = true, delayMs = 0 }: SnowflakeProps) => (
+  <div className={className} style={{ animationDelay: `${delayMs}ms` }} aria-hidden="true">
     <svg
       viewBox="0 0 100 100"
       fill="none"
-      aria-hidden="true"
-      className="animate-spin-slow h-full w-full"
+      className={spin ? "animate-spin-slow h-full w-full" : "h-full w-full"}
       stroke="currentColor"
-      strokeWidth={1.1}
+      strokeWidth={1.6}
       strokeLinecap="round"
       strokeLinejoin="round"
     >
