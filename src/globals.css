@@ -659,7 +659,7 @@
   /* Стрелки новогодних часов: шаг с лёгким «отскоком», как у механических */
   .clock-hand {
     transform-box: view-box;
-    transform-origin: 500px 500px;
+    transform-origin: 535px 903px;
     transition: transform 340ms cubic-bezier(0.34, 1.7, 0.5, 1);
   }
 

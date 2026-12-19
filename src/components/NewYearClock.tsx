@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import clockBg from "@/assets/clock-bg.png";
 import { cn } from "@/lib/utils";
 
 /** За сколько до полуночи появляются часы. */
@@ -7,31 +8,14 @@ const REVEAL_MS = 60_000;
 const LINGER_MS = 8_000;
 const DAY_MS = 86_400_000;
 
-const NUMERALS = Array.from({ length: 12 }, (_, index) => {
-  const hour = index + 1;
-  const angle = (hour * Math.PI) / 6;
-
-  return {
-    hour,
-    x: 500 + 322 * Math.sin(angle),
-    y: 500 - 322 * Math.cos(angle),
-  };
-});
-
-const TICKS = Array.from({ length: 60 }, (_, index) => {
-  const isHour = index % 5 === 0;
-
-  return {
-    index,
-    isHour,
-    from: isHour ? 82 : 98,
-    to: isHour ? 118 : 116,
-  };
-});
-
 /** Время суток по Владивостоку (мс от полуночи) для момента за `toMidnight` до Нового года. */
 const timeOfDayBefore = (toMidnight: number) =>
   (((DAY_MS - toMidnight) % DAY_MS) + DAY_MS) % DAY_MS;
+
+const HAND_SHADOW = "drop-shadow-[0_10px_14px_rgba(24,12,6,0.42)]";
+const HOUR_FILL = "hsl(20 34% 13%)";
+const MINUTE_FILL = "hsl(20 34% 13%)";
+const SECOND_FILL = "hsl(353 68% 44%)";
 
 type NewYearClockProps = {
   /** Сколько миллисекунд осталось до полуночи по Владивостоку. */
@@ -111,165 +95,73 @@ export const NewYearClock = ({ msLeft }: NewYearClockProps) => {
     <div
       aria-hidden={!visible}
       className={cn(
-        "pointer-events-none absolute inset-0 z-[15] flex select-none flex-col items-center justify-center gap-5 overflow-hidden px-6 transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none sm:gap-7",
-        visible ? "scale-100 opacity-100" : "scale-[0.96] opacity-0",
+        "pointer-events-none absolute inset-0 z-[15] select-none overflow-hidden transition-opacity duration-700 ease-out motion-reduce:transition-none",
+        visible ? "opacity-100" : "opacity-0",
       )}
     >
-      {/* Тёмная комната вокруг часов */}
-      <div className="absolute inset-0 bg-[radial-gradient(130%_90%_at_50%_38%,hsl(22_42%_20%_/_0.96),hsl(20_40%_9%_/_0.985))] backdrop-blur-[6px]" />
-
-      {/* Золотое сияние в момент боя */}
+      {/* Размытая подложка из того же фона, чтобы часы занимали весь экран */}
       <div
-        className={cn(
-          "absolute left-1/2 top-1/2 aspect-square w-[min(170vw,170vh)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,hsl(42_96%_74%_/_0.5),hsl(38_92%_62%_/_0.2)_36%,transparent_64%)] opacity-0 blur-3xl",
-          struck && "clock-chime",
-        )}
+        aria-hidden="true"
+        className="absolute inset-0 scale-110 bg-cover bg-center opacity-90 blur-2xl brightness-[0.72]"
+        style={{ backgroundImage: `url(${clockBg})` }}
       />
 
-      <p className="text-glow relative z-10 font-display text-[clamp(1.7rem,5.6vw,3.1rem)] leading-none text-gold-soft">
-        Новогодние часы
-      </p>
-
+      {/* Фон с циферблатом и стрелки в одних координатах: стрелки всегда попадают в центр */}
       <svg
-        viewBox="0 0 1000 1000"
+        viewBox="0 0 1088 1920"
+        preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label="Часы, отбивающие Новый год"
-        className="relative z-10 w-[min(88vw,60vh)] max-w-[680px] drop-shadow-[0_28px_60px_rgba(8,4,2,0.62)]"
+        aria-label="Новогодние часы"
+        className="absolute inset-0 h-full w-full"
       >
-        <defs>
-          <radialGradient id="clock-face" cx="40%" cy="32%" r="76%">
-            <stop offset="0%" stopColor="hsl(40 70% 96%)" />
-            <stop offset="58%" stopColor="hsl(39 60% 90%)" />
-            <stop offset="100%" stopColor="hsl(34 44% 77%)" />
-          </radialGradient>
-          <linearGradient id="clock-bezel" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="hsl(44 76% 74%)" />
-            <stop offset="36%" stopColor="hsl(38 60% 54%)" />
-            <stop offset="68%" stopColor="hsl(31 52% 33%)" />
-            <stop offset="100%" stopColor="hsl(43 70% 66%)" />
-          </linearGradient>
-          <radialGradient id="clock-hub" cx="36%" cy="30%" r="72%">
-            <stop offset="0%" stopColor="hsl(44 78% 76%)" />
-            <stop offset="100%" stopColor="hsl(32 54% 36%)" />
-          </radialGradient>
-        </defs>
-
-        {/* Корпус и циферблат */}
-        <circle cx="500" cy="500" r="488" fill="url(#clock-bezel)" />
-        <circle
-          cx="500"
-          cy="500"
-          r="488"
-          fill="none"
-          stroke="hsl(26 40% 18%)"
-          strokeOpacity="0.5"
-          strokeWidth="6"
-        />
-        <circle cx="500" cy="500" r="442" fill="url(#clock-face)" />
-        <circle
-          cx="500"
-          cy="500"
-          r="442"
-          fill="none"
-          stroke="hsl(28 38% 26%)"
-          strokeOpacity="0.36"
-          strokeWidth="12"
-        />
-
-        {/* Минутная шкала */}
-        <g>
-          {TICKS.map((tick) => (
-            <line
-              key={tick.index}
-              x1="500"
-              y1={tick.from}
-              x2="500"
-              y2={tick.to}
-              stroke={tick.isHour ? "hsl(355 62% 34%)" : "hsl(28 30% 30%)"}
-              strokeOpacity={tick.isHour ? 0.92 : 0.5}
-              strokeWidth={tick.isHour ? 14 : 5}
-              strokeLinecap="round"
-              transform={`rotate(${tick.index * 6} 500 500)`}
-            />
-          ))}
-        </g>
-
-        {/* Декоративное кольцо внутри циферблата */}
-        <circle
-          cx="500"
-          cy="500"
-          r="258"
-          fill="none"
-          stroke="hsl(38 58% 42%)"
-          strokeOpacity="0.45"
-          strokeWidth="4"
-          strokeDasharray="3 15"
-          strokeLinecap="round"
-        />
-
-        {/* Цифры */}
-        <g className="fill-ink font-counter" fontWeight={300} fontSize="96">
-          {NUMERALS.map((numeral) => (
-            <text
-              key={numeral.hour}
-              x={numeral.x}
-              y={numeral.y}
-              textAnchor="middle"
-              dominantBaseline="central"
-            >
-              {numeral.hour}
-            </text>
-          ))}
-        </g>
-
-        <text
-          x="500"
-          y="690"
-          textAnchor="middle"
-          className="fill-gold font-counter"
-          fontWeight={400}
-          fontSize="30"
-          letterSpacing="7"
-          opacity="0.75"
-        >
-          ВЛАДИВОСТОК
-        </text>
+        <image href={clockBg} width="1088" height="1920" />
 
         {/* Часовая стрелка */}
-        <g className="clock-hand clock-hand--slow" style={{ transform: `rotate(${hourAngle}deg)` }}>
-          <rect x="485" y="286" width="30" height="258" rx="15" fill="hsl(20 38% 15%)" />
+        <g
+          className={cn("clock-hand clock-hand--slow", HAND_SHADOW)}
+          style={{ transform: `rotate(${hourAngle}deg)` }}
+        >
+          <path
+            d="M535 692 L549 862 L549 934 L521 934 L521 862 Z"
+            fill={HOUR_FILL}
+            stroke={HOUR_FILL}
+            strokeWidth="10"
+            strokeLinejoin="round"
+          />
         </g>
 
         {/* Минутная стрелка */}
         <g
-          className="clock-hand clock-hand--slow"
+          className={cn("clock-hand clock-hand--slow", HAND_SHADOW)}
           style={{ transform: `rotate(${minuteAngle}deg)` }}
         >
-          <rect x="490" y="176" width="20" height="400" rx="10" fill="hsl(20 38% 15%)" />
+          <path
+            d="M535 562 L546 876 L546 950 L524 950 L524 876 Z"
+            fill={MINUTE_FILL}
+            stroke={MINUTE_FILL}
+            strokeWidth="8"
+            strokeLinejoin="round"
+          />
         </g>
 
         {/* Секундная стрелка */}
-        <g className="clock-hand" style={{ transform: `rotate(${secondAngle}deg)` }}>
-          <rect x="496" y="112" width="8" height="466" rx="4" fill="hsl(355 66% 42%)" />
-          <circle cx="500" cy="574" r="16" fill="hsl(355 66% 42%)" />
+        <g className={cn("clock-hand", HAND_SHADOW)} style={{ transform: `rotate(${secondAngle}deg)` }}>
+          <rect x="532.5" y="548" width="5" height="424" rx="2.5" fill={SECOND_FILL} />
+          <circle cx="535" cy="972" r="13" fill={SECOND_FILL} />
         </g>
 
         {/* Ось стрелок */}
-        <circle cx="500" cy="500" r="27" fill="hsl(20 38% 15%)" />
-        <circle cx="500" cy="500" r="13" fill="url(#clock-hub)" />
-        <circle cx="500" cy="500" r="5" fill="hsl(355 66% 42%)" />
-
-        {/* Блик на стекле */}
-        <ellipse
-          cx="410"
-          cy="330"
-          rx="200"
-          ry="128"
-          fill="hsl(0 0% 100%)"
-          opacity="0.1"
-          transform="rotate(-32 410 330)"
-        />
+        <circle cx="535" cy="903" r="19" fill="hsl(38 62% 52%)" />
+        <circle cx="535" cy="903" r="9" fill="hsl(28 50% 22%)" />
       </svg>
+
+      {/* Золотое сияние в момент боя */}
+      <div
+        className={cn(
+          "absolute left-1/2 top-1/2 aspect-square w-[min(170vw,170vh)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,hsl(42_96%_74%_/_0.5),hsl(38_92%_62%_/_0.2)_36%,transparent_64%)] opacity-0 mix-blend-screen blur-3xl",
+          struck && "clock-chime",
+        )}
+      />
     </div>
   );
 };
