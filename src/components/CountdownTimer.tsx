@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { RadioDial } from "@/components/RadioTuner";
+import { cn } from "@/lib/utils";
 import type { Countdown } from "@/hooks/use-countdown";
 
 const plural = (n: number, forms: readonly [string, string, string]) => {
@@ -21,8 +22,15 @@ const units = [
 /** Позиции разделителей между группами цифр (в процентах ширины строки). */
 const SEPARATORS = [25, 50, 75];
 
-/** Положения стрелки на шкале — по одному на «радиостанцию». */
-const STATION_POSITIONS = [0.12, 0.27, 0.41, 0.56, 0.7, 0.86];
+/** «Радиостанции»: положение стрелки на шкале и город, как на старых приёмниках. */
+const STATIONS = [
+  { position: 0.12, city: "Владивосток" },
+  { position: 0.27, city: "Хабаровск" },
+  { position: 0.41, city: "Новосибирск" },
+  { position: 0.56, city: "Свердловск" },
+  { position: 0.7, city: "Горький" },
+  { position: 0.86, city: "Ленинград" },
+];
 
 /** Сколько стрелка остаётся видна после последнего касания. */
 const NEEDLE_VISIBLE_MS = 5000;
@@ -47,7 +55,7 @@ const PALETTES = [
 
 /** Случайная станция: не текущая и не соседняя, чтобы ход стрелки не угадывался. */
 const pickStation = (current: number) => {
-  const all = STATION_POSITIONS.map((_, index) => index);
+  const all = STATIONS.map((_, index) => index);
   const far = all.filter((index) => Math.abs(index - current) > 1);
   const pool = far.length > 0 ? far : all.filter((index) => index !== current);
 
@@ -69,7 +77,7 @@ const Digits = ({ value }: { value: number }) => (
 );
 
 export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
-  const [station, setStation] = useState(STATION_POSITIONS.length - 1);
+  const [station, setStation] = useState(STATIONS.length - 1);
   const [travelMs, setTravelMs] = useState(1100);
   const [tuned, setTuned] = useState(false);
   const [paletteIndex, setPaletteIndex] = useState(0);
@@ -246,7 +254,7 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
       >
         <RadioDial
           active={tuned}
-          position={STATION_POSITIONS[station]}
+          position={STATIONS[station].position}
           travelMs={travelMs}
           needleRef={needleRef}
         />
@@ -314,6 +322,17 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
           className="pointer-events-none absolute inset-0 z-20 block"
         />
       </button>
+
+      {/* Город «пойманной» станции — как подпись под шкалой старого приёмника */}
+      <span
+        aria-live="polite"
+        className={cn(
+          "dial-city font-counter text-[clamp(0.85rem,2.6vw,1.15rem)] uppercase leading-none tracking-[0.34em]",
+          tuned && "dial-city--visible",
+        )}
+      >
+        {STATIONS[station].city}
+      </span>
     </section>
   );
 };

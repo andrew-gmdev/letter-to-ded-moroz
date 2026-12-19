@@ -237,6 +237,26 @@
         color-mix(in srgb, currentColor 35%, transparent);
   }
 
+  /* Город «пойманной» станции под шкалой: проявляется, пока стрелка настройки видна */
+  .dial-city {
+    color: var(--dot, hsl(40 72% 76%));
+    opacity: 0;
+    transform: translateY(5px);
+    pointer-events: none;
+    text-shadow:
+      0 0 10px color-mix(in srgb, currentColor 60%, transparent),
+      0 2px 14px rgb(15 8 5 / 0.75);
+    transition:
+      opacity 0.55s ease-out,
+      transform 0.55s ease-out,
+      color 4s linear;
+  }
+
+  .dial-city--visible {
+    opacity: 0.95;
+    transform: translateY(0);
+  }
+
   /* Искра: цвет берётся у источника (--ember), в ядре — белая вспышка */
   .spark-ember {
     --ember: hsl(42 95% 80%);
