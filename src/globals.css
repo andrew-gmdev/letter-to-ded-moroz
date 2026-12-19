@@ -442,60 +442,69 @@
   }
 }
 
-/* Свечение свечей и бенгальских огней на открытке: живое, неровное */
+/* Свечи дышат медленно и плавно, как настоящее пламя */
 @keyframes dyad-candle-glow {
   0%,
   100% {
-    opacity: 0.55;
-  }
-  12% {
-    opacity: 0.8;
-  }
-  24% {
-    opacity: 0.46;
-  }
-  38% {
-    opacity: 0.84;
-  }
-  51% {
-    opacity: 0.58;
-  }
-  65% {
-    opacity: 0.78;
-  }
-  79% {
     opacity: 0.5;
   }
-  91% {
+  35% {
     opacity: 0.74;
+  }
+  62% {
+    opacity: 0.58;
+  }
+  82% {
+    opacity: 0.8;
   }
 }
 
+/* Бенгальские огни сыплют искрами быстро и часто */
 @keyframes dyad-sparkler-glow {
   0%,
   100% {
-    opacity: 0.62;
+    opacity: 0.75;
+    transform: scale(1);
+  }
+  8% {
+    opacity: 0.35;
+    transform: scale(0.94);
+  }
+  16% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  25% {
+    opacity: 0.5;
+    transform: scale(0.96);
+  }
+  33% {
+    opacity: 0.95;
+    transform: scale(1.1);
+  }
+  43% {
+    opacity: 0.4;
     transform: scale(0.95);
   }
-  17% {
-    opacity: 0.94;
-    transform: scale(1.05);
+  52% {
+    opacity: 1;
+    transform: scale(1.07);
   }
-  32% {
+  61% {
     opacity: 0.55;
     transform: scale(0.97);
   }
-  50% {
-    opacity: 0.9;
-    transform: scale(1.07);
+  70% {
+    opacity: 0.98;
+    transform: scale(1.09);
   }
-  67% {
-    opacity: 0.5;
-    transform: scale(0.94);
+  80% {
+    opacity: 0.42;
+    transform: scale(0.95);
   }
-  84% {
+  90% {
     opacity: 0.92;
-    transform: scale(1.04);
+    transform: scale(1.05);
   }
 }
 
@@ -830,18 +839,26 @@
   /* Свечи и бенгальские огни на открытке */
   .candle-glow {
     mix-blend-mode: screen;
-    animation: dyad-candle-glow 3.8s ease-in-out infinite;
+    animation: dyad-candle-glow 8s ease-in-out infinite;
   }
 
   .sparkler-glow {
     transform-box: fill-box;
     transform-origin: center;
     mix-blend-mode: screen;
-    animation: dyad-sparkler-glow 2.2s ease-in-out infinite;
+    animation: dyad-sparkler-glow 0.9s linear infinite;
   }
 
   .clock-chime {
     animation: dyad-chime-glow 6s ease-out both;
+  }
+
+  /* Открытка с часами продолжает жить: медленный «наезд» и отъезд камеры */
+  .clock-zoom {
+    animation:
+      dyad-kb-in 46s linear both,
+      dyad-kb-out 46s linear 46s both;
+    will-change: transform;
   }
 
   /* Вуаль и открытка с часами при появлении */
@@ -899,6 +916,10 @@
   }
 
   .clock-scene {
+    animation: none;
+  }
+
+  .clock-zoom {
     animation: none;
   }
 

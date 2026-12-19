@@ -171,12 +171,27 @@ export const Fireworks = memo(({ active }: { active: boolean }) => {
         rocket.x += rocket.vx * dt;
         rocket.y += rocket.vy * dt;
 
+        // Свечение вокруг хвоста ракеты
         ctx.beginPath();
         ctx.moveTo(rocket.px, rocket.py);
         ctx.lineTo(rocket.x, rocket.y);
-        ctx.strokeStyle = `hsla(${rocket.hue}, 100%, 82%, 0.9)`;
-        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = `hsla(${rocket.hue}, 100%, 62%, 0.24)`;
+        ctx.lineWidth = 8;
         ctx.stroke();
+
+        // Раскалённая нить
+        ctx.beginPath();
+        ctx.moveTo(rocket.px, rocket.py);
+        ctx.lineTo(rocket.x, rocket.y);
+        ctx.strokeStyle = `hsla(${rocket.hue}, 100%, 86%, 0.95)`;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Яркая головка
+        ctx.beginPath();
+        ctx.arc(rocket.x, rocket.y, 2.4, 0, Math.PI * 2);
+        ctx.fillStyle = "hsla(40, 100%, 94%, 0.95)";
+        ctx.fill();
 
         // Искры, осыпающиеся с хвоста
         for (let s = 0; s < 2; s++) {
@@ -222,14 +237,29 @@ export const Fireworks = memo(({ active }: { active: boolean }) => {
         const fade = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
         const twinkle = 0.68 + 0.32 * Math.sin(spark.life * 0.5 + spark.twinkle);
         const alpha = Math.max(0, fade * twinkle);
-        const light = 72 - 30 * k;
+        const light = 76 - 26 * k;
 
+        // Мягкое сияние вокруг искры
+        ctx.beginPath();
+        ctx.moveTo(spark.px, spark.py);
+        ctx.lineTo(spark.x, spark.y);
+        ctx.strokeStyle = `hsla(${spark.hue}, 100%, 60%, ${alpha * 0.26})`;
+        ctx.lineWidth = spark.size * 3.6;
+        ctx.stroke();
+
+        // Раскалённая нить
         ctx.beginPath();
         ctx.moveTo(spark.px, spark.py);
         ctx.lineTo(spark.x, spark.y);
         ctx.strokeStyle = `hsla(${spark.hue}, 100%, ${light}%, ${alpha})`;
         ctx.lineWidth = spark.size;
         ctx.stroke();
+
+        // Белый блик в голове искры
+        ctx.beginPath();
+        ctx.arc(spark.x, spark.y, spark.size * 0.6, 0, Math.PI * 2);
+        ctx.fillStyle = `hsla(0, 0%, 100%, ${alpha * 0.8})`;
+        ctx.fill();
       }
 
       raf = window.requestAnimationFrame(tick);

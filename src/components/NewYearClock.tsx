@@ -12,16 +12,16 @@ const LINGER_MS = 18_000;
 
 /** Свечение у свечей и бенгальских огней на открытке (координаты картинки 1088×1920). */
 const CANDLE_GLOWS = [
-  { x: 382, y: 452, r: 150, duration: 3.4, delay: 0 },
-  { x: 866, y: 588, r: 150, duration: 4.1, delay: 0.7 },
-  { x: 166, y: 1064, r: 140, duration: 3.8, delay: 1.3 },
-  { x: 858, y: 1140, r: 145, duration: 4.6, delay: 0.4 },
+  { x: 382, y: 452, r: 150, duration: 7.5, delay: 0 },
+  { x: 866, y: 588, r: 150, duration: 9, delay: 1.8 },
+  { x: 166, y: 1064, r: 140, duration: 8.2, delay: 3.2 },
+  { x: 858, y: 1140, r: 145, duration: 10, delay: 0.9 },
 ];
 
 const SPARKLER_GLOWS = [
-  { x: 686, y: 428, r: 140, duration: 2.1, delay: 0.2 },
-  { x: 172, y: 952, r: 130, duration: 2.6, delay: 0.9 },
-  { x: 846, y: 1010, r: 135, duration: 1.9, delay: 1.2 },
+  { x: 686, y: 428, r: 140, duration: 0.9, delay: 0.1 },
+  { x: 172, y: 952, r: 130, duration: 1.05, delay: 0.35 },
+  { x: 846, y: 1010, r: 135, duration: 0.75, delay: 0.6 },
 ];
 
 /** Положение стрелок на циферблате (0–360°) для момента времени. */
@@ -160,6 +160,8 @@ export const NewYearClock = ({ targetEpoch, msLeft, onActiveChange }: NewYearClo
     >
       {/* Открытка с часами и стрелки в одних координатах: стрелки всегда попадают в центр */}
       <div className={cn("absolute inset-0", visible && "clock-scene")}>
+        {/* Всё содержимое кадра живёт в одном масштабе: стрелки и свечения не съезжают при зуме */}
+        <div className={cn("absolute inset-0", visible && "clock-zoom")}>
         <img
           src={clockBg}
           alt=""
@@ -268,6 +270,7 @@ export const NewYearClock = ({ targetEpoch, msLeft, onActiveChange }: NewYearClo
             struck && "clock-chime",
           )}
         />
+        </div>
       </div>
 
       {/* Салюты после полуночи */}
