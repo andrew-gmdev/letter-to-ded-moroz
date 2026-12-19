@@ -104,7 +104,7 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
   const needleRef = useRef<HTMLSpanElement | null>(null);
   const layerRef = useRef<HTMLSpanElement | null>(null);
   const sparkRaf = useRef<number | undefined>(undefined);
-  const lastEmit = useRef(new Map<HTMLElement, number>());
+  const insideRef = useRef(new Map<HTMLElement, boolean>());
   const paletteRef = useRef(PALETTES[0]);
 
   useEffect(() => {
@@ -182,7 +182,6 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const startedAt = performance.now();
-    lastEmit.current.clear();
 
     const tick = (now: number) => {
       const needle = needleRef.current;
@@ -205,18 +204,18 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
 
           cell.style.setProperty("--spark", spark.toFixed(3));
 
-          // Искры идут только от того элемента, который стрелка пересекает сейчас
+          // Короткий удар: искры высекаются только в момент, когда стрелка входит
+          // в символ, — пока она едет по нему, новых искр нет
           const kind = cell.dataset.sparkKind === "dot" ? "dot" : "digit";
           const crossed = needleX > rect.left - 4 && needleX < rect.right + 4;
-          if (crossed) {
-            const last = lastEmit.current.get(cell) ?? 0;
-            const gap = kind === "dot" ? 20 + Math.random() * 22 : 65 + Math.random() * 65;
+          const wasInside = insideRef.current.get(cell) ?? false;
 
-            if (now - last > gap) {
-              lastEmit.current.set(cell, now);
-              spawnEmber(rect, layerRect, kind);
-              // Кругляши искрят щедрее: иногда сразу две искры
-              if (kind === "dot" && Math.random() < 0.55) {
+          if (crossed !== wasInside) {
+            insideRef.current.set(cell, crossed);
+
+            if (crossed) {
+              const burst = kind === "dot" ? 3 : 5 + Math.floor(Math.random() * 3);
+              for (let i = 0; i < burst; i++) {
                 spawnEmber(rect, layerRect, kind);
               }
             }
