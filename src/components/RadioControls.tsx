@@ -40,7 +40,7 @@ export const RadioPowerButton = ({ enabled, onToggle }: RadioPowerButtonProps) =
         className={cn(
           "relative h-3 w-3 transition-colors duration-300 sm:h-3.5 sm:w-3.5",
           enabled
-            ? "text-[rgb(255_236_214)] drop-shadow-[0_1px_2px_rgb(92_12_4/0.75)]"
+            ? "text-[rgb(255_226_198)] drop-shadow-[0_1px_2px_rgb(92_12_4/0.75)]"
             : "text-paper/45",
         )}
         strokeWidth={1.9}

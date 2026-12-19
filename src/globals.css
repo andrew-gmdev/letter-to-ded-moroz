@@ -281,13 +281,13 @@
 
   .lamp-face--power .lamp-glow {
     background:
-      radial-gradient(74% 58% at 50% 50%, hsl(24 100% 88% / 0.9), hsl(6 100% 58% / 0) 76%),
+      radial-gradient(74% 58% at 50% 50%, hsl(22 100% 76% / 0.78), hsl(10 100% 58% / 0) 76%),
       linear-gradient(180deg, hsl(6 84% 44%), hsl(0 86% 30%));
   }
 
   .lamp-face--amber .lamp-glow {
     background:
-      radial-gradient(76% 60% at 50% 50%, hsl(50 100% 95% / 0.92), hsl(40 100% 64% / 0) 76%),
+      radial-gradient(76% 60% at 50% 50%, hsl(44 100% 84% / 0.8), hsl(38 100% 64% / 0) 76%),
       linear-gradient(180deg, hsl(42 100% 76%), hsl(32 98% 56%));
   }
 
@@ -318,16 +318,31 @@
     height: 48%;
     translate: -50% -50%;
     border-radius: 9999px;
-    background: radial-gradient(
-      closest-side,
-      hsl(0 0% 100% / 1),
-      hsl(44 100% 94% / 0.96) 34%,
-      hsl(28 100% 76% / 0.6) 64%,
-      rgb(255 140 90 / 0) 86%
-    );
     opacity: 0;
     transition: opacity 0.45s ease;
     pointer-events: none;
+  }
+
+  /* Нить красной лампы: заметно ярче стекла, но в тёплом оттенке */
+  .lamp-face--power .lamp-core {
+    background: radial-gradient(
+      closest-side,
+      hsl(32 100% 84% / 0.92),
+      hsl(18 100% 68% / 0.62) 38%,
+      hsl(8 100% 56% / 0.26) 68%,
+      hsl(4 100% 50% / 0) 88%
+    );
+  }
+
+  /* Нить янтарной лампы */
+  .lamp-face--amber .lamp-core {
+    background: radial-gradient(
+      closest-side,
+      hsl(48 100% 88% / 0.92),
+      hsl(42 100% 74% / 0.6) 38%,
+      hsl(34 100% 62% / 0.24) 68%,
+      hsl(30 100% 58% / 0) 88%
+    );
   }
 
   .lamp-face--on .lamp-core {
