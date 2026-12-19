@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { RadioDial } from "@/components/RadioTuner";
+import { useRadioSound } from "@/hooks/use-radio-sound";
 import type { Countdown } from "@/hooks/use-countdown";
 
 const plural = (n: number, forms: readonly [string, string, string]) => {
@@ -71,6 +72,7 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
   const layerRef = useRef<HTMLSpanElement | null>(null);
   const sparkRaf = useRef<number | undefined>(undefined);
   const insideRef = useRef(new Map<HTMLElement, boolean>());
+  const { playSwitch } = useRadioSound();
 
   useEffect(
     () => () => {
@@ -211,7 +213,9 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
     setStation(nextStation);
     setTravelMs(nextTravelMs);
     setTuned(true);
-    // Задел под звук: будущий аудио-слой может слушать это событие.
+    // Звук переключения подгоняется под время хода стрелки
+    playSwitch(nextTravelMs);
+    // Событие для будущих звуковых слоёв
     window.dispatchEvent(new CustomEvent("radio:tune", { detail: { station: nextStation } }));
     window.clearTimeout(hideTimer.current);
     hideTimer.current = window.setTimeout(() => setTuned(false), NEEDLE_VISIBLE_MS);
