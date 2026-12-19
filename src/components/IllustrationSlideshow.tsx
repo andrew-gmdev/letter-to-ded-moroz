@@ -148,22 +148,19 @@ export const IllustrationSlideshow = ({ className }: IllustrationSlideshowProps)
             : `opacity ${FADE_MS}ms ${phase === "cover" ? VEIL_IN : VEIL_OUT}`,
         }}
       >
-        {/* Фотография мороза на стекле: приглушённые цвета */}
+        {/* Фотография мороза на стекле: едва заметная текстура на бумаге */}
         <img
           src={frostGlass}
           alt=""
           draggable={false}
           decoding="async"
-          className="absolute inset-0 h-full w-full object-cover [filter:saturate(0.45)_contrast(0.95)_brightness(1.03)]"
+          className="absolute inset-0 h-full w-full object-cover opacity-20 mix-blend-multiply [filter:saturate(0.4)]"
           style={{
             transform: `translate(${frostView.x}%, ${frostView.y}%) rotate(${
               frostView.rotate * (frostView.flip ? -1 : 1)
             }deg) scale(${frostView.zoom * (frostView.flip ? -1 : 1)}, ${frostView.zoom})`,
           }}
         />
-
-        {/* Тёплая бумажная дымка: мягко связывает стекло с палитрой */}
-        <div className="absolute inset-0 bg-paper/35" />
       </div>
     </div>
   );
