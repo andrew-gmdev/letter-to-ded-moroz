@@ -3,7 +3,7 @@ import { Power } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /** Сколько длится прогрев лампы при запуске приложения (задержка + вспышки). */
-const WARM_MS = 3100;
+const WARM_MS = 2300;
 
 const plate =
   "relative h-[3.5rem] w-5 shrink-0 rounded-[0.35rem] bg-paper/[0.07] backdrop-blur-md [-webkit-tap-highlight-color:transparent] focus:outline-none sm:h-[6.5rem] sm:w-6 sm:rounded-[0.4rem]";

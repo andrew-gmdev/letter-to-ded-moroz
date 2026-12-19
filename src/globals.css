@@ -409,7 +409,7 @@
   }
 
   .lamp-in {
-    animation: dyad-lamp-fade 0.45s ease-out 1300ms both;
+    animation: dyad-lamp-fade 0.4s ease-out 950ms both;
   }
 
   .snowflake {
@@ -581,17 +581,17 @@
   /* Лампа прогревается при запуске приложения: вспыхивает красным во всю лицевую
      сторону, как экран приёмника, и в конце гаснет */
   .lamp-face--warm {
-    animation: dyad-lamp-warm-halo 1.6s linear 1350ms both;
+    animation: dyad-lamp-warm-halo 1.15s linear 1000ms both;
   }
 
   .lamp-face--warm .lamp-glow,
   .lamp-face--warm .lamp-core,
   .lamp-face--warm .lamp-glass {
-    animation: dyad-lamp-warm 1.6s linear 1350ms both;
+    animation: dyad-lamp-warm 1.15s linear 1000ms both;
   }
 
   .lamp-face--warm .lamp-icon {
-    animation: dyad-lamp-warm-icon 1.6s linear 1350ms both;
+    animation: dyad-lamp-warm-icon 1.15s linear 1000ms both;
   }
 
   /* Деления радиошкалы: высокие через 64px, короткие через 16px */
