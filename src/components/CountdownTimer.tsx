@@ -27,6 +27,15 @@ const STATION_POSITIONS = [0.12, 0.27, 0.41, 0.56, 0.7, 0.86];
 /** Сколько стрелка остаётся видна после последнего касания. */
 const NEEDLE_VISIBLE_MS = 5000;
 
+/** Случайная станция: не текущая и не соседняя, чтобы ход стрелки не угадывался. */
+const pickStation = (current: number) => {
+  const all = STATION_POSITIONS.map((_, index) => index);
+  const far = all.filter((index) => Math.abs(index - current) > 1);
+  const pool = far.length > 0 ? far : all.filter((index) => index !== current);
+
+  return pool[Math.floor(Math.random() * pool.length)];
+};
+
 const Digits = ({ value }: { value: number }) => (
   <span className="inline-flex justify-center" aria-hidden="true">
     {value
@@ -43,14 +52,16 @@ const Digits = ({ value }: { value: number }) => (
 
 export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
   const [station, setStation] = useState(STATION_POSITIONS.length - 1);
+  const [travelMs, setTravelMs] = useState(1100);
   const [tuned, setTuned] = useState(false);
   const hideTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => () => window.clearTimeout(hideTimer.current), []);
 
   const handleTune = () => {
-    const nextStation = (station + 1) % STATION_POSITIONS.length;
+    const nextStation = pickStation(station);
     setStation(nextStation);
+    setTravelMs(900 + Math.round(Math.random() * 700));
     setTuned(true);
     // Задел под звук: будущий аудио-слой может слушать это событие.
     window.dispatchEvent(new CustomEvent("radio:tune", { detail: { station: nextStation } }));
@@ -73,7 +84,7 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
         aria-label="Переключить радиостанцию"
         className="relative block w-full cursor-pointer select-none rounded-2xl [-webkit-tap-highlight-color:transparent] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-soft/50"
       >
-        <RadioDial active={tuned} position={STATION_POSITIONS[station]} />
+        <RadioDial active={tuned} position={STATION_POSITIONS[station]} travelMs={travelMs} />
 
         <span className="relative z-10 block w-full">
           <span className="relative grid w-full grid-cols-4">
