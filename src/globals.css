@@ -97,5 +97,99 @@
 
   body {
     @apply bg-background text-foreground;
+    background-color: hsl(var(--night));
+  }
+}
+
+@layer base {
+  :root {
+    /* Палитра «полуночного» экрана */
+    --night: 226 63% 12%;
+    --ink: 217 100% 97%;
+    --mist: 216 35% 67%;
+    --ice: 198 78% 60%;
+    --gold: 39 77% 60%;
+  }
+}
+
+@keyframes dyad-twinkle {
+  0%,
+  100% {
+    opacity: var(--o, 0.6);
+  }
+  50% {
+    opacity: calc(var(--o, 0.6) * 0.25);
+  }
+}
+
+@keyframes dyad-snow {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: var(--o, 0.3);
+  }
+  88% {
+    opacity: var(--o, 0.3);
+  }
+  100% {
+    transform: translate3d(var(--drift, 30px), 112vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes dyad-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes dyad-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@layer utilities {
+  .animate-twinkle {
+    animation: dyad-twinkle var(--dur, 5s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+  }
+
+  .animate-snow {
+    animation: dyad-snow var(--dur, 28s) linear infinite;
+    animation-delay: var(--delay, 0s);
+    opacity: 0;
+  }
+
+  .animate-spin-slow {
+    animation: dyad-spin 140s linear infinite;
+  }
+
+  .rise {
+    animation: dyad-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-twinkle,
+  .animate-snow,
+  .animate-spin-slow,
+  .rise {
+    animation: none;
+  }
+
+  .animate-snow {
+    display: none;
+  }
+
+  .animate-twinkle {
+    opacity: var(--o, 0.6);
   }
 }

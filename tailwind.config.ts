@@ -18,7 +18,16 @@ export default {
       },
     },
     extend: {
+      fontFamily: {
+        display: ["Unbounded", "Manrope", "system-ui", "sans-serif"],
+        sans: ["Manrope", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+      },
       colors: {
+        night: "hsl(var(--night))",
+        ink: "hsl(var(--ink))",
+        mist: "hsl(var(--mist))",
+        ice: "hsl(var(--ice))",
+        gold: "hsl(var(--gold))",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
