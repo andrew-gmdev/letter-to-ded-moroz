@@ -3,25 +3,31 @@ import { cn } from "@/lib/utils";
 import frostGlassFirst from "@/assets/frost-glass.jpg";
 import frostGlassSecond from "@/assets/frost-glass-2.jpg";
 import frostGlassThird from "@/assets/frost-glass-3.jpg";
-import illustrationOne from "@/assets/new-year-1.png";
-import illustrationTwo from "@/assets/new-year-2.png";
-import illustrationThree from "@/assets/new-year-3.png";
-import illustrationFour from "@/assets/new-year-4.png";
-import illustrationFive from "@/assets/new-year-5.png";
-import illustrationSix from "@/assets/new-year-6.png";
-import illustrationSeven from "@/assets/new-year-7.png";
-import illustrationEight from "@/assets/new-year-8.png";
+/** Подписи к знакомым открыткам; новые файлы из папки подхватываются сами. */
+const SLIDE_ALTS: Record<string, string> = {
+  "new-year-1.png": "Новогодняя иллюстрация в стиле советской открытки",
+  "new-year-2.png": "Лиса тянется к кормушке со снегирями, рядом горит фонарь",
+  "new-year-3.png": "Зайцы лепят снеговика в заснеженном лесу",
+  "new-year-4.png": "Сова и белка с гроздьями рябины на зимней ветке",
+  "new-year-5.png": "Медвежонок, зайчик, лиса и ёжик водят хоровод у новогодней ёлки",
+  "new-year-6.png": "Снеговик-почтальон на лыжах с сумкой писем и птицами",
+  "new-year-7.png": "Снегурочка в расписной шубе с корзиной орехов среди зверей и снегирей",
+  "new-year-8.png": "Дед Мороз и Снегурочка с подарками у ёлки в окружении лесных зверей",
+};
 
-const SLIDES = [
-  { src: illustrationOne, alt: "Новогодняя иллюстрация в стиле советской открытки" },
-  { src: illustrationTwo, alt: "Лиса тянется к кормушке со снегирями, рядом горит фонарь" },
-  { src: illustrationThree, alt: "Зайцы лепят снеговика в заснеженном лесу" },
-  { src: illustrationFour, alt: "Сова и белка с гроздьями рябины на зимней ветке" },
-  { src: illustrationFive, alt: "Медвежонок, зайчик, лиса и ёжик водят хоровод у новогодней ёлки" },
-  { src: illustrationSix, alt: "Снеговик-почтальон на лыжах с сумкой писем и птицами" },
-  { src: illustrationSeven, alt: "Снегурочка в расписной шубе с корзиной орехов среди зверей и снегирей" },
-  { src: illustrationEight, alt: "Дед Мороз и Снегурочка с подарками у ёлки в окружении лесных зверей" },
-];
+/** Все открытки из папки: новый файл new-year-13.png попадёт в слайдшоу сам. */
+const SLIDE_MODULES = import.meta.glob<string>("../assets/new-year-*.{png,jpg,jpeg,webp}", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
+
+const SLIDES = Object.entries(SLIDE_MODULES)
+  .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
+  .map(([path, src]) => ({
+    src,
+    alt: SLIDE_ALTS[path.split("/").pop() ?? ""] ?? "Новогодняя открытка",
+  }));
 
 /** Сколько слайд стоит на экране без движения вуали. */
 const HOLD_MS = 22000;
