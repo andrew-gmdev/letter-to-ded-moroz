@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { CountdownTimer } from "@/components/CountdownTimer";
 import { IllustrationSlideshow } from "@/components/IllustrationSlideshow";
 import { NewYearClock } from "@/components/NewYearClock";
@@ -5,10 +6,12 @@ import { RadioPowerButton } from "@/components/RadioControls";
 import { Snowfall } from "@/components/Snowfall";
 import { useCountdown } from "@/hooks/use-countdown";
 import { useRadioSound } from "@/hooks/use-radio-sound";
+import { cn } from "@/lib/utils";
 
 const Index = () => {
   const countdown = useCountdown();
   const radio = useRadioSound();
+  const [clockActive, setClockActive] = useState(false);
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-ink font-display antialiased">
@@ -26,7 +29,7 @@ const Index = () => {
       <div aria-hidden="true" className="paper-grain pointer-events-none absolute inset-0 z-20" />
 
       {/* Часы, отбивающие Новый год: всплывают за минуту до полуночи */}
-      <NewYearClock msLeft={countdown.msLeft} />
+      <NewYearClock msLeft={countdown.msLeft} onActiveChange={setClockActive} />
 
       <main className="relative z-30 flex h-full flex-col items-center justify-between px-6 pb-[calc(2.5rem+env(safe-area-inset-bottom,0px))] pt-[calc(2.5rem+env(safe-area-inset-top,0px))] text-center sm:px-10 sm:pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] sm:pt-[calc(3.5rem+env(safe-area-inset-top,0px))]">
         <div className="rise mt-10 flex flex-col items-center gap-1 sm:mt-16 sm:gap-2">
@@ -38,7 +41,13 @@ const Index = () => {
           </p>
         </div>
 
-        <div className="flex w-full items-start justify-center gap-3 sm:gap-5">
+        <div
+          aria-hidden={clockActive}
+          className={cn(
+            "flex w-full items-start justify-center gap-3 transition-opacity duration-700 ease-out motion-reduce:transition-none sm:gap-5",
+            clockActive ? "pointer-events-none opacity-0" : "opacity-100",
+          )}
+        >
           {/* Пустое место слева — ровно под ширину кнопки питания, чтобы счётчик стоял по центру */}
           <span aria-hidden="true" className="w-5 shrink-0 sm:w-6" />
           <CountdownTimer countdown={countdown} enabled={radio.enabled} onSwitch={radio.playSwitch} />

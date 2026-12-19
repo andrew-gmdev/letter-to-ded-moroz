@@ -10,21 +10,27 @@ const REVEAL_MS = 60_000;
 /** Сколько часы остаются на экране после полуночи. */
 const LINGER_MS = 15_000;
 
-/** Углы стрелок (в градусах) для момента времени — монотонно растут, без рывка в полночь. */
+/** Положение стрелок на циферблате (0–360°) для момента времени. */
 const anglesAt = (epochMs: number) => {
   const total = Math.floor((epochMs + VLADIVOSTOK_OFFSET_MS) / 1000);
   const minutes = Math.floor(total / 60);
 
   return {
-    hour: (minutes % 720) * 0.5 + Math.floor(minutes / 720) * 360,
-    minute: minutes * 6,
-    second: total * 6,
+    hour: (minutes % 720) * 0.5,
+    minute: (minutes % 60) * 6,
+    second: (total % 60) * 6,
   };
 };
+
+/** Доворачивает стрелку только вперёд: на 60→0 она не крутится назад. */
+const turnForward = (current: number, target: number) =>
+  current + ((((target - current) % 360) + 360) % 360);
 
 type NewYearClockProps = {
   /** Сколько миллисекунд осталось до полуночи по Владивостоку. */
   msLeft: number;
+  /** Часы вышли на экран или ушли с него. */
+  onActiveChange?: (active: boolean) => void;
 };
 
 /**
@@ -32,11 +38,12 @@ type NewYearClockProps = {
  * кадр слайдшоу, через морозное стекло. После полуночи стрелки продолжают идти,
  * за надписью мигает тёплый отсвет, а на фоне гремят салюты.
  */
-export const NewYearClock = ({ msLeft }: NewYearClockProps) => {
+export const NewYearClock = ({ msLeft, onActiveChange }: NewYearClockProps) => {
   const [visible, setVisible] = useState(false);
   const [struck, setStruck] = useState(false);
   const [armed, setArmed] = useState(false);
   const [angles, setAngles] = useState({ hour: 0, minute: 0, second: 0 });
+  const anglesRef = useRef({ hour: 0, minute: 0, second: 0 });
   const startRef = useRef<{ targetEpoch: number } | null>(null);
 
   // Всплываем ровно за минуту до Нового года
@@ -44,10 +51,16 @@ export const NewYearClock = ({ msLeft }: NewYearClockProps) => {
     if (startRef.current || msLeft <= 0 || msLeft > REVEAL_MS) return;
 
     const targetEpoch = Date.now() + msLeft;
+    const initial = anglesAt(Date.now());
     startRef.current = { targetEpoch };
-    setAngles(anglesAt(Date.now()));
+    anglesRef.current = initial;
+    setAngles(initial);
     setVisible(true);
   }, [msLeft]);
+
+  useEffect(() => {
+    onActiveChange?.(visible);
+  }, [visible, onActiveChange]);
 
   // Первые кадры — без анимации: стрелки встают на место ещё под морозным стеклом
   useEffect(() => {
@@ -97,7 +110,15 @@ export const NewYearClock = ({ msLeft }: NewYearClockProps) => {
 
       if (second !== lastSecond) {
         lastSecond = second;
-        setAngles(anglesAt(start.targetEpoch - toMidnight));
+        const target = anglesAt(start.targetEpoch - toMidnight);
+        const current = anglesRef.current;
+        const next = {
+          hour: turnForward(current.hour, target.hour),
+          minute: turnForward(current.minute, target.minute),
+          second: turnForward(current.second, target.second),
+        };
+        anglesRef.current = next;
+        setAngles(next);
       }
 
       raf = window.requestAnimationFrame(step);

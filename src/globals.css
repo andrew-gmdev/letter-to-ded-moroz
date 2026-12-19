@@ -489,39 +489,6 @@
   }
 }
 
-@keyframes dyad-firework-flash {
-  0% {
-    transform: scale(0.2);
-    opacity: 0;
-  }
-  18% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(1.7);
-    opacity: 0;
-  }
-}
-
-@keyframes dyad-firework-spark {
-  0% {
-    transform: translate(0, 0) scale(0.5);
-    opacity: 0;
-  }
-  10% {
-    opacity: 1;
-  }
-  60% {
-    transform: translate(calc(var(--fx) * 0.72), calc(var(--fy) * 0.72 + 10px)) scale(0.85);
-    opacity: 0.9;
-  }
-  100% {
-    transform: translate(var(--fx), calc(var(--fy) + 44px)) scale(0.25);
-    opacity: 0;
-  }
-}
-
 /* Золотое сияние часов в полночь: четыре неровные вспышки, как от удара в колокол */
 @keyframes dyad-chime-glow {
   0% {
@@ -803,35 +770,6 @@
     animation: dyad-title-flicker 4.5s ease-in-out infinite;
   }
 
-  /* Салют: вспышка разрыва и разлетающиеся искры */
-  .firework-flash {
-    width: 150px;
-    height: 150px;
-    translate: -50% -50%;
-    opacity: 0;
-    background: radial-gradient(
-      circle,
-      hsl(0 0% 100% / 0.95) 0%,
-      var(--fcol) 30%,
-      transparent 70%
-    );
-    filter: blur(1px);
-    animation: dyad-firework-flash 700ms ease-out both;
-  }
-
-  .firework-spark {
-    translate: -50% -50%;
-    opacity: 0;
-    background: radial-gradient(
-      circle,
-      hsl(0 0% 100%) 0%,
-      var(--fcol) 55%,
-      transparent 80%
-    );
-    box-shadow: 0 0 8px 1px var(--fcol);
-    animation: dyad-firework-spark 1.2s ease-out both;
-  }
-
   .clock-chime {
     animation: dyad-chime-glow 6s ease-out both;
   }
@@ -876,15 +814,8 @@
     animation: none;
   }
 
-  .clock-title-flicker,
-  .firework-flash,
-  .firework-spark {
+  .clock-title-flicker {
     animation: none;
-  }
-
-  .firework-flash,
-  .firework-spark {
-    display: none;
   }
 
   .clock-veil {
