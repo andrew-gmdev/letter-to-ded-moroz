@@ -55,18 +55,69 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
   const [travelMs, setTravelMs] = useState(1100);
   const [tuned, setTuned] = useState(false);
   const hideTimer = useRef<number | undefined>(undefined);
+  const buttonRef = useRef<HTMLButtonElement | null>(null);
+  const needleRef = useRef<HTMLSpanElement | null>(null);
+  const sparkRaf = useRef<number | undefined>(undefined);
 
-  useEffect(() => () => window.clearTimeout(hideTimer.current), []);
+  useEffect(
+    () => () => {
+      window.clearTimeout(hideTimer.current);
+      window.cancelAnimationFrame(sparkRaf.current ?? 0);
+    },
+    [],
+  );
+
+  /** Пока стрелка едет, считаем её близость к цифрам и кругляшам и «зажигаем» их. */
+  const startSparkles = (duration: number) => {
+    window.cancelAnimationFrame(sparkRaf.current ?? 0);
+
+    const sparkCells = () =>
+      Array.from(buttonRef.current?.querySelectorAll<HTMLElement>("[data-spark]") ?? []);
+
+    const startedAt = performance.now();
+
+    const tick = (now: number) => {
+      const needle = needleRef.current;
+      const cells = sparkCells();
+
+      if (needle && cells.length > 0) {
+        const needleRect = needle.getBoundingClientRect();
+        const needleX = needleRect.left + needleRect.width / 2;
+
+        cells.forEach((cell) => {
+          const rect = cell.getBoundingClientRect();
+          const centerX = rect.left + rect.width / 2;
+          const radius = Math.max(rect.width, 120) * 0.55;
+          const distance = Math.abs(needleX - centerX);
+          const spark = Math.max(0, 1 - distance / radius);
+
+          cell.style.setProperty("--spark", spark.toFixed(3));
+        });
+      }
+
+      if (now - startedAt < duration + 450) {
+        sparkRaf.current = window.requestAnimationFrame(tick);
+      } else {
+        cells.forEach((cell) => cell.style.setProperty("--spark", "0"));
+        sparkRaf.current = undefined;
+      }
+    };
+
+    sparkRaf.current = window.requestAnimationFrame(tick);
+  };
 
   const handleTune = () => {
     const nextStation = pickStation(station);
+    const nextTravelMs = 900 + Math.round(Math.random() * 700);
+
     setStation(nextStation);
-    setTravelMs(900 + Math.round(Math.random() * 700));
+    setTravelMs(nextTravelMs);
     setTuned(true);
     // Задел под звук: будущий аудио-слой может слушать это событие.
     window.dispatchEvent(new CustomEvent("radio:tune", { detail: { station: nextStation } }));
     window.clearTimeout(hideTimer.current);
     hideTimer.current = window.setTimeout(() => setTuned(false), NEEDLE_VISIBLE_MS);
+    startSparkles(nextTravelMs);
   };
 
   return (
@@ -79,12 +130,18 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
 
       {/* Тап по области счётчика «крутит ручку настройки» */}
       <button
+        ref={buttonRef}
         type="button"
         onClick={handleTune}
         aria-label="Переключить радиостанцию"
         className="relative block w-full cursor-pointer select-none rounded-2xl [-webkit-tap-highlight-color:transparent] focus:outline-none"
       >
-        <RadioDial active={tuned} position={STATION_POSITIONS[station]} travelMs={travelMs} />
+        <RadioDial
+          active={tuned}
+          position={STATION_POSITIONS[station]}
+          travelMs={travelMs}
+          needleRef={needleRef}
+        />
 
         <span className="relative z-10 block w-full">
           <span className="relative grid w-full grid-cols-4">
@@ -95,13 +152,14 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
               return (
                 <span
                   key={unit.key}
+                  data-spark
                   className="rise flex justify-center"
                   style={{ animationDelay: `${180 + index * 90}ms` }}
                 >
                   <span className="sr-only">
                     {value} {label}
                   </span>
-                  <span className="text-glow block origin-center scale-x-[0.82] text-[clamp(2.2rem,9.2vw,4.3rem)] font-light leading-[1.02] tabular-nums text-paper">
+                  <span className="dial-digit block text-[clamp(2.2rem,9.2vw,4.3rem)] font-light leading-[1.02] tabular-nums text-paper">
                     <Digits value={value} />
                   </span>
                 </span>
@@ -111,8 +169,9 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
             {SEPARATORS.map((position) => (
               <span
                 key={position}
+                data-spark
                 aria-hidden="true"
-                className="absolute top-1/2 h-[0.42rem] w-[0.42rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold-soft shadow-[0_0_10px_2px_rgba(240,214,160,0.45),0_0_26px_6px_rgba(240,214,160,0.25)] sm:h-[0.6rem] sm:w-[0.6rem]"
+                className="dial-dot absolute top-1/2 h-[0.42rem] w-[0.42rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold-soft sm:h-[0.6rem] sm:w-[0.6rem]"
                 style={{ left: `${position}%` }}
               />
             ))}
