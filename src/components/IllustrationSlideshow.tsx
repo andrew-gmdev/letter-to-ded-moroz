@@ -173,7 +173,7 @@ export const IllustrationSlideshow = memo(({ className }: IllustrationSlideshowP
               decoding="async"
               className={cn(
                 "absolute inset-0 h-full w-full object-cover",
-                isShown ? "opacity-20" : "opacity-0",
+                isShown ? "opacity-45" : "opacity-0",
               )}
               style={{
                 transform: `translate(${frostView.x}%, ${frostView.y}%) rotate(${
