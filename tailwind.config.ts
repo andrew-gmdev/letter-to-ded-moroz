@@ -19,10 +19,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        script: ["Pink Mouse Script", "Yeseva One", "Georgia", "serif"],
-        num: ["Yeseva One", "PT Serif", "Georgia", "serif"],
-        label: ["PT Serif", "Georgia", "serif"],
-        sans: ["PT Serif", "Georgia", "serif"],
+        sans: ["Brusher", "Georgia", "serif"],
+        display: ["Brusher", "Georgia", "serif"],
       },
       colors: {
         paper: "hsl(var(--paper) / <alpha-value>)",

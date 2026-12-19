@@ -23,7 +23,7 @@ const Digits = ({ value }: { value: number }) => (
       .padStart(2, "0")
       .split("")
       .map((digit, i) => (
-        <span key={i} className="inline-flex min-w-[0.6em] justify-center">
+        <span key={i} className="inline-flex min-w-[0.56em] justify-center">
           {digit}
         </span>
       ))}
@@ -34,9 +34,9 @@ export const CountdownTimer = () => {
   const countdown = useCountdown();
 
   return (
-    <section className="flex w-full max-w-2xl flex-col items-center gap-4 sm:gap-6">
+    <section className="flex w-full max-w-2xl flex-col items-center gap-3 sm:gap-5">
       <h2
-        className="rise font-label text-[0.62rem] uppercase tracking-[0.36em] text-gold-soft [text-shadow:0_2px_14px_rgba(15,8,5,0.75)] sm:text-[0.78rem] sm:tracking-[0.44em]"
+        className="rise text-[clamp(1.15rem,3.6vw,1.9rem)] leading-[1.1] text-gold-soft [text-shadow:0_2px_14px_rgba(15,8,5,0.75)]"
         style={{ animationDelay: "80ms" }}
       >
         Обратный отсчёт
@@ -50,18 +50,18 @@ export const CountdownTimer = () => {
           return (
             <div
               key={unit.key}
-              className="rise flex flex-col items-center gap-1.5 sm:gap-2.5"
+              className="rise flex flex-col items-center gap-1 sm:gap-2"
               style={{ animationDelay: `${180 + index * 90}ms` }}
             >
               <span className="sr-only">
                 {value} {label}
               </span>
-              <span className="font-num text-[clamp(2.1rem,9vw,4.4rem)] leading-none text-paper [text-shadow:0_4px_26px_rgba(15,8,5,0.65)]">
+              <span className="text-[clamp(2.3rem,9.6vw,4.6rem)] leading-[1.05] text-paper [text-shadow:0_4px_26px_rgba(15,8,5,0.65)]">
                 <Digits value={value} />
               </span>
               <span
                 aria-hidden="true"
-                className="font-label text-[0.56rem] uppercase tracking-[0.18em] text-gold-soft [text-shadow:0_2px_12px_rgba(15,8,5,0.75)] sm:text-[0.68rem] sm:tracking-[0.26em]"
+                className="text-[0.82rem] leading-none text-gold-soft [text-shadow:0_2px_12px_rgba(15,8,5,0.75)] sm:text-[0.95rem]"
               >
                 {label}
               </span>

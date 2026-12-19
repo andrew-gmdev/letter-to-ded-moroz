@@ -3,8 +3,8 @@
 @tailwind utilities;
 
 @font-face {
-  font-family: "Pink Mouse Script";
-  src: url("./assets/fonts/pink-mouse-script.otf") format("opentype");
+  font-family: "Brusher";
+  src: url("./assets/fonts/brusher.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
