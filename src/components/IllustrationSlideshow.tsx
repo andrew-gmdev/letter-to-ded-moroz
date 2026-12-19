@@ -24,15 +24,13 @@ const SLIDES = [
 /** Сколько слайд стоит на экране без движения вуали. */
 const HOLD_MS = 22000;
 /** Длительность одного «выцветания» вуали (в белый и обратно). */
-const FADE_MS = 1800;
-/** Сколько морозный узор держится на экране в полную силу. */
-const FROST_HOLD_MS = 550;
+const FADE_MS = 2800;
 /** «Наезд камеры» длиннее цикла слайда, чтобы движение не обрывалось. */
 const ZOOM_MS = 42000;
-/** Разгон к белому: кадр долго остаётся видимым и гаснет в последний момент. */
-const VEIL_IN = "cubic-bezier(0.6, 0, 0.9, 0.5)";
-/** Возврат из белого: снова быстро открывает кадр и мягко дотягивает. */
-const VEIL_OUT = "cubic-bezier(0.1, 0.5, 0.4, 1)";
+/** Разгон к стеклу: кадр долго остаётся видимым, а к подложке выходит в последний момент. */
+const VEIL_IN = "cubic-bezier(0.55, 0, 0.9, 0.65)";
+/** Возврат из стекла: сразу открывает новый кадр и мягко дотягивает оставшееся. */
+const VEIL_OUT = "cubic-bezier(0.2, 0.6, 0.4, 1)";
 
 type Phase = "hold" | "cover";
 
@@ -102,7 +100,7 @@ export const IllustrationSlideshow = ({ className }: IllustrationSlideshowProps)
           setPhase("hold");
         }
       },
-      phase === "hold" ? HOLD_MS : FADE_MS + FROST_HOLD_MS,
+      phase === "hold" ? HOLD_MS : FADE_MS,
     );
 
     return () => window.clearTimeout(id);
