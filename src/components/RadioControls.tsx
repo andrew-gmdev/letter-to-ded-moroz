@@ -3,7 +3,7 @@ import { Power, Volume1, Volume2, VolumeX } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const plate =
-  "relative h-[5.5rem] w-8 shrink-0 rounded-[0.5rem] bg-paper/[0.07] p-1 transition-colors duration-300 [-webkit-tap-highlight-color:transparent] focus:outline-none sm:h-[6.25rem] sm:w-9";
+  "relative h-[clamp(2.09rem,9.49vw,5rem)] w-7 shrink-0 rounded-[0.45rem] bg-paper/[0.07] p-1 transition-colors duration-300 [-webkit-tap-highlight-color:transparent] focus:outline-none sm:w-8";
 
 const glassHighlight =
   "pointer-events-none absolute inset-0 rounded-[0.35rem] bg-[linear-gradient(128deg,rgba(255,255,255,0.45)_0%,rgba(255,255,255,0.12)_24%,rgba(255,255,255,0)_44%)]";
@@ -35,7 +35,7 @@ export const RadioPowerButton = ({ enabled, onToggle }: RadioPowerButtonProps) =
 
       <Power
         className={cn(
-          "relative h-4 w-4 transition-colors duration-300",
+          "relative h-3.5 w-3.5 transition-colors duration-300 sm:h-4 sm:w-4",
           enabled
             ? "text-[rgb(255_236_214)] drop-shadow-[0_1px_2px_rgb(92_12_4/0.75)]"
             : "text-paper/45",
@@ -153,7 +153,7 @@ export const RadioVolumeButton = ({ volume, enabled, onVolumeChange }: RadioVolu
 
           <VolumeIcon
             className={cn(
-              "relative h-4 w-4 transition-colors duration-300",
+              "relative h-3.5 w-3.5 transition-colors duration-300 sm:h-4 sm:w-4",
               enabled
                 ? "text-[rgb(94_44_10)] drop-shadow-[0_1px_0_rgb(255_230_176/0.45)]"
                 : "text-paper/45",
@@ -166,7 +166,7 @@ export const RadioVolumeButton = ({ volume, enabled, onVolumeChange }: RadioVolu
       <div
         aria-hidden={!open}
         className={cn(
-          "absolute inset-x-0 bottom-full z-20 mb-2 origin-bottom rounded-[0.85rem] bg-white/[0.09] p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),inset_0_0_0_1px_rgba(255,255,255,0.07),0_12px_28px_-10px_rgba(6,4,2,0.55)] backdrop-blur-xl transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none",
+          "absolute inset-x-0 bottom-full z-20 mb-2 origin-bottom rounded-[0.85rem] bg-ink/80 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_10px_24px_-8px_rgba(4,2,1,0.6)] backdrop-blur-md transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none",
           open
             ? "pointer-events-auto translate-y-0 scale-100 opacity-100"
             : "pointer-events-none translate-y-1.5 scale-95 opacity-0",
