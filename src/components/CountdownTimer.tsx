@@ -28,7 +28,7 @@ const STATION_POSITIONS = [0.12, 0.27, 0.41, 0.56, 0.7, 0.86];
 const NEEDLE_VISIBLE_MS = 5000;
 
 /** Сколько «искр» может гореть одновременно. */
-const MAX_EMBERS = 70;
+const MAX_EMBERS = 90;
 
 /** Случайная станция: не текущая и не соседняя, чтобы ход стрелки не угадывался. */
 const pickStation = (current: number) => {
@@ -73,12 +73,13 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
   );
 
   /** Искра от цифры или кругляша: вспыхивает в нём, замирает и медленно тает. */
-  const spawnEmber = (rect: DOMRect, layerRect: DOMRect) => {
+  const spawnEmber = (rect: DOMRect, layerRect: DOMRect, kind: "digit" | "dot") => {
     const layer = layerRef.current;
     if (!layer || layer.childElementCount >= MAX_EMBERS) return;
 
     const ember = document.createElement("span");
-    ember.className = "spark-ember";
+    // От белых цифр — белые искры, от золотых кругляшей — золотые
+    ember.className = kind === "dot" ? "spark-ember spark-ember--gold" : "spark-ember";
     ember.style.width = `${2.5 + Math.random() * 2.5}px`;
     ember.style.height = `${2.5 + Math.random() * 2.5}px`;
     ember.style.left = `${rect.left - layerRect.left + (0.15 + Math.random() * 0.7) * rect.width}px`;
@@ -146,12 +147,19 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
           cell.style.setProperty("--spark", spark.toFixed(3));
 
           // Искры идут только от того элемента, который стрелка пересекает сейчас
+          const kind = cell.dataset.sparkKind === "dot" ? "dot" : "digit";
           const crossed = needleX > rect.left - 4 && needleX < rect.right + 4;
           if (crossed) {
             const last = lastEmit.current.get(cell) ?? 0;
-            if (now - last > 65 + Math.random() * 65) {
+            const gap = kind === "dot" ? 20 + Math.random() * 22 : 65 + Math.random() * 65;
+
+            if (now - last > gap) {
               lastEmit.current.set(cell, now);
-              spawnEmber(rect, layerRect);
+              spawnEmber(rect, layerRect, kind);
+              // Кругляши искрят щедрее: иногда сразу две искры
+              if (kind === "dot" && Math.random() < 0.55) {
+                spawnEmber(rect, layerRect, kind);
+              }
             }
           }
         });
@@ -222,6 +230,7 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
                   </span>
                   <span
                     data-spark
+                    data-spark-kind="digit"
                     className="dial-digit block origin-center scale-x-[0.82] text-[clamp(2.2rem,9.2vw,4.3rem)] font-light leading-[1.02] tabular-nums text-paper"
                   >
                     <Digits value={value} />
@@ -234,6 +243,7 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
               <span
                 key={position}
                 data-spark
+                data-spark-kind="dot"
                 aria-hidden="true"
                 className="dial-dot absolute top-1/2 h-[0.42rem] w-[0.42rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold-soft sm:h-[0.6rem] sm:w-[0.6rem]"
                 style={{ left: `${position}%` }}
