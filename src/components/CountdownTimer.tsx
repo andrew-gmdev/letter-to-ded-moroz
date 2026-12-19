@@ -213,8 +213,8 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
     setStation(nextStation);
     setTravelMs(nextTravelMs);
     setTuned(true);
-    // Звук переключения подгоняется под время хода стрелки
-    playSwitch(nextTravelMs);
+    // Шум настройки — под время хода стрелки, затем песня со случайного места
+    playSwitch(nextTravelMs, NEEDLE_VISIBLE_MS);
     // Событие для будущих звуковых слоёв
     window.dispatchEvent(new CustomEvent("radio:tune", { detail: { station: nextStation } }));
     window.clearTimeout(hideTimer.current);
