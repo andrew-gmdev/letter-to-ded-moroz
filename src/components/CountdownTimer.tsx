@@ -32,9 +32,6 @@ const STATION_POSITIONS = Array.from(
 /** Сколько стрелка остаётся видна после последнего касания. */
 const NEEDLE_VISIBLE_MS = 5000;
 
-/** Сколько экран прогревается янтарным свечением перед тем, как стрелка тронется. */
-const WARM_MS = 1350;
-
 /** Сколько «искр» может гореть одновременно. */
 const MAX_EMBERS = 90;
 
@@ -231,10 +228,12 @@ export const CountdownTimer = ({ countdown, enabled, onSwitch }: CountdownTimerP
     window.clearTimeout(hideTimer.current);
     hideTimer.current = window.setTimeout(() => setTuned(false), NEEDLE_VISIBLE_MS);
     startSparkles(nextTravelMs);
+
+    return nextTravelMs;
   };
 
-  // Включение радио: экран разгорается янтарным (с рывками), а когда прогреется —
-  // стрелка трогается с места, звучит настройка и начинается эфир
+  // Включение радио: экран мерцает и разгорается янтарным одновременно
+  // со звуком настройки и ходом стрелки; когда стрелка встала — экран уже горит
   useEffect(() => {
     if (!enabled) {
       setWarming(false);
@@ -243,12 +242,10 @@ export const CountdownTimer = ({ countdown, enabled, onSwitch }: CountdownTimerP
       return;
     }
 
+    const travel = handleTune();
     setWarming(true);
-    const timer = window.setTimeout(() => {
-      setWarming(false);
-      handleTune();
-    }, WARM_MS);
 
+    const timer = window.setTimeout(() => setWarming(false), travel);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled]);
@@ -279,6 +276,7 @@ export const CountdownTimer = ({ countdown, enabled, onSwitch }: CountdownTimerP
         {/* Экран приёмника: янтарное свечение области с цифрами */}
         <span
           aria-hidden="true"
+          style={{ animationDuration: `${travelMs}ms` }}
           className={cn(
             "pointer-events-none absolute -inset-x-3 -inset-y-2 z-0 rounded-[1.75rem] transition-opacity duration-700 ease-out motion-reduce:transition-none",
             enabled ? "opacity-100" : "opacity-0",
