@@ -702,6 +702,49 @@ export const useRadioSound = () => {
     })();
   };
 
+  /** Плавное выключение: эфир и шум настройки тают, затем всё замолкает. */
+  const fadeOut = (fadeMs = 2600) => {
+    if (!enabledRef.current) return;
+
+    enabledRef.current = false;
+    setEnabled(false);
+
+    const token = ++songTokenRef.current;
+    cancelLoadRef.current?.();
+    stopLeveling();
+    stopStoryTimer();
+    saveStoryProgress();
+    playingSongRef.current = false;
+
+    const ctx = ctxRef.current;
+    const element = elementRef.current;
+    const gain = songGainRef.current;
+    const seconds = Math.max(0.3, fadeMs / 1000);
+
+    if (ctx) {
+      const now = ctx.currentTime;
+
+      if (gain) {
+        holdParam(gain.gain, now);
+        gain.gain.linearRampToValueAtTime(0, now + seconds);
+      }
+
+      // Если в этот момент ещё звучал шум настройки — он тоже тает
+      voicesRef.current.forEach(({ source, gain: voiceGain }) => {
+        holdParam(voiceGain.gain, now);
+        voiceGain.gain.linearRampToValueAtTime(0, now + 0.6);
+        source.stop(now + 0.65);
+      });
+    }
+
+    if (element && !element.paused) {
+      window.setTimeout(() => {
+        if (token !== songTokenRef.current) return;
+        element.pause();
+      }, seconds * 1000 + 60);
+    }
+  };
+
   /** Включение/выключение радио: при выключении всё гаснет, при включении экран прогревается. */
   const toggleRadio = () => {
     const next = !enabledRef.current;
@@ -728,5 +771,5 @@ export const useRadioSound = () => {
     }
   };
 
-  return { playSwitch, enabled, toggleRadio };
+  return { playSwitch, enabled, toggleRadio, fadeOut };
 };

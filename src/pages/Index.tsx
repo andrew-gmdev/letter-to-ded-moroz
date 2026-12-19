@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CountdownTimer } from "@/components/CountdownTimer";
 import { IllustrationSlideshow } from "@/components/IllustrationSlideshow";
 import { NewYearClock } from "@/components/NewYearClock";
@@ -12,6 +12,12 @@ const Index = () => {
   const countdown = useCountdown();
   const radio = useRadioSound();
   const [clockActive, setClockActive] = useState(false);
+  const { fadeOut } = radio;
+
+  // Выходит финальная открытка — радио плавно затихает
+  useEffect(() => {
+    if (clockActive) fadeOut();
+  }, [clockActive, fadeOut]);
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-ink font-display antialiased">
@@ -41,22 +47,17 @@ const Index = () => {
             className={cn(
               "origin-bottom scale-y-[1.18] text-balance text-[clamp(3.1rem,10.4vw,6.4rem)] leading-[1.08] transition-colors duration-700",
               clockActive
-                ? "text-crimson [text-shadow:0_2px_18px_hsl(39_63%_93%_/_0.9)]"
+                ? "text-crimson [text-shadow:0_0_20px_hsl(39_63%_94%_/_0.95),0_0_48px_hsl(42_85%_80%_/_0.7)]"
                 : "text-glow text-paper",
             )}
           >
             С Новым Годом!
           </h1>
-          <p
-            className={cn(
-              "text-[clamp(2.15rem,6.2vw,3.8rem)] leading-none transition-colors duration-700",
-              clockActive
-                ? "text-ink [text-shadow:0_2px_14px_hsl(39_63%_93%_/_0.85)]"
-                : "text-glow text-gold-soft",
-            )}
-          >
-            {countdown.targetYear}
-          </p>
+          {!clockActive && (
+            <p className="text-glow text-[clamp(2.15rem,6.2vw,3.8rem)] leading-none text-gold-soft">
+              {countdown.targetYear}
+            </p>
+          )}
         </div>
 
         <div
@@ -72,6 +73,13 @@ const Index = () => {
           <RadioPowerButton enabled={radio.enabled} onToggle={radio.toggleRadio} />
         </div>
       </main>
+
+      {/* На финальной открытке год переезжает вниз, к подножию картинки */}
+      {clockActive && (
+        <p className="rise pointer-events-none absolute inset-x-0 bottom-[calc(2.6rem+env(safe-area-inset-bottom,0px))] z-40 text-center font-display text-[clamp(3.6rem,15vw,8rem)] leading-none text-crimson [text-shadow:0_0_22px_hsl(39_63%_94%_/_0.95),0_0_54px_hsl(42_85%_80%_/_0.75),0_6px_20px_hsl(20_40%_20%_/_0.3)]">
+          {countdown.targetYear}
+        </p>
+      )}
     </div>
   );
 };
