@@ -187,6 +187,22 @@ export const useRadioSound = () => {
     [],
   );
 
+  // Свернули приложение или закрыли страницу — запоминаем, где остановилась сказка
+  useEffect(() => {
+    const saveOnLeave = () => {
+      if (document.visibilityState === "hidden") saveStoryProgress();
+    };
+
+    window.addEventListener("pagehide", saveStoryProgress);
+    document.addEventListener("visibilitychange", saveOnLeave);
+
+    return () => {
+      window.removeEventListener("pagehide", saveStoryProgress);
+      document.removeEventListener("visibilitychange", saveOnLeave);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const ensureContext = () => {
     if (ctxRef.current) return ctxRef.current;
 
@@ -390,7 +406,7 @@ export const useRadioSound = () => {
 
     storyTimerRef.current = window.setInterval(() => {
       writeStoryProgress(element.currentTime);
-    }, 2000);
+    }, 1000);
   };
 
   /** Подстраивает громкость песни под общий уровень и гасит её к концу записи. */
@@ -446,6 +462,35 @@ export const useRadioSound = () => {
       gain.gain.setTargetAtTime(target, now, 0.35);
     }, LEVEL_TICK_MS);
   };
+
+  /** Ставит запись на нужное место и ждёт, пока перемотка действительно случится. */
+  const seekTo = (element: HTMLAudioElement, seconds: number) =>
+    new Promise<void>((resolve) => {
+      if (Math.abs(element.currentTime - seconds) < 0.3) {
+        resolve();
+        return;
+      }
+
+      let settled = false;
+
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        element.removeEventListener("seeked", finish);
+        window.clearTimeout(timer);
+        resolve();
+      };
+
+      const timer = window.setTimeout(finish, 900);
+
+      element.addEventListener("seeked", finish);
+
+      try {
+        element.currentTime = seconds;
+      } catch {
+        finish();
+      }
+    });
 
   /** Грузит файл в элемент и ждёт, пока станут известны его длина и готовность. */
   const loadOnElement = (element: HTMLAudioElement, url: string, token: number) =>
@@ -527,11 +572,13 @@ export const useRadioSound = () => {
         element.currentTime = 0;
       }
 
-      currentUrlRef.current = url;
-
       // Ждём конца хода стрелки, если песню поставили заранее
       const delay = (at - ctx.currentTime) * 1000;
       if (delay > 10) await wait(delay);
+      if (token !== songTokenRef.current) return;
+
+      // Перемотку браузер иногда отбрасывает, если файл ещё не догружен — повторяем и ждём
+      if (startAt > 0.5) await seekTo(element, startAt);
       if (token !== songTokenRef.current) return;
 
       try {
@@ -543,6 +590,13 @@ export const useRadioSound = () => {
 
       if (token !== songTokenRef.current) return;
 
+      // Если воспроизведение всё же началось с начала — перематываем ещё раз
+      if (startAt > 0.5 && element.currentTime < startAt - 1.5) {
+        await seekTo(element, startAt);
+        if (token !== songTokenRef.current) return;
+      }
+
+      currentUrlRef.current = url;
       playingSongRef.current = true;
       if (story) startStoryTimer(element);
       else stopStoryTimer();
