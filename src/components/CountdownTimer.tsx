@@ -131,41 +131,62 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const startedAt = performance.now();
+    const layer = layerRef.current;
+    const cells = Array.from(
+      buttonRef.current?.querySelectorAll<HTMLElement>("[data-spark]") ?? [],
+    );
+
+    if (!layer || cells.length === 0) return;
+
+    // Геометрия символов и слоя не меняется во время хода — меряем один раз,
+    // чтобы не читать раскладку в каждом кадре
+    const layerRect = layer.getBoundingClientRect();
+    const tracked = cells.map((cell) => {
+      const rect = cell.getBoundingClientRect();
+
+      return {
+        cell,
+        rect,
+        centerX: rect.left + rect.width / 2,
+        radius: Math.max(rect.width * 0.6, 46),
+        kind: cell.dataset.sparkKind === "dot" ? ("dot" as const) : ("digit" as const),
+        lastSpark: 1,
+      };
+    });
+
+    const clearSparks = () => {
+      tracked.forEach(({ cell }) => cell.style.setProperty("--spark", "0"));
+    };
 
     const tick = (now: number) => {
       const needle = needleRef.current;
-      const cells = Array.from(
-        buttonRef.current?.querySelectorAll<HTMLElement>("[data-spark]") ?? [],
-      );
-      const layer = layerRef.current;
 
-      if (needle && layer && cells.length > 0) {
+      if (needle) {
         const needleRect = needle.getBoundingClientRect();
         const needleX = needleRect.left + needleRect.width / 2;
-        const layerRect = layer.getBoundingClientRect();
 
-        cells.forEach((cell) => {
-          const rect = cell.getBoundingClientRect();
-          const centerX = rect.left + rect.width / 2;
-          const radius = Math.max(rect.width * 0.6, 46);
-          const distance = Math.abs(needleX - centerX);
-          const spark = Math.max(0, 1 - distance / radius);
+        tracked.forEach((info) => {
+          const distance = Math.abs(needleX - info.centerX);
+          const spark = Math.max(0, 1 - distance / info.radius);
 
-          cell.style.setProperty("--spark", spark.toFixed(3));
+          // Пишем переменную, только когда значение реально изменилось
+          if (Math.abs(spark - info.lastSpark) > 0.01) {
+            info.cell.style.setProperty("--spark", spark.toFixed(3));
+            info.lastSpark = spark;
+          }
 
           // Короткий удар: искры высекаются только в момент, когда стрелка входит
           // в символ, — пока она едет по нему, новых искр нет
-          const kind = cell.dataset.sparkKind === "dot" ? "dot" : "digit";
-          const crossed = needleX > rect.left - 4 && needleX < rect.right + 4;
-          const wasInside = insideRef.current.get(cell) ?? false;
+          const crossed = needleX > info.rect.left - 4 && needleX < info.rect.right + 4;
+          const wasInside = insideRef.current.get(info.cell) ?? false;
 
           if (crossed !== wasInside) {
-            insideRef.current.set(cell, crossed);
+            insideRef.current.set(info.cell, crossed);
 
             if (crossed) {
-              const burst = kind === "dot" ? 3 : 5 + Math.floor(Math.random() * 3);
+              const burst = info.kind === "dot" ? 3 : 5 + Math.floor(Math.random() * 3);
               for (let i = 0; i < burst; i++) {
-                spawnEmber(rect, layerRect, kind);
+                spawnEmber(info.rect, layerRect, info.kind);
               }
             }
           }
@@ -175,7 +196,7 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
       if (now - startedAt < duration + 450) {
         sparkRaf.current = window.requestAnimationFrame(tick);
       } else {
-        cells.forEach((cell) => cell.style.setProperty("--spark", "0"));
+        clearSparks();
         sparkRaf.current = undefined;
       }
     };
