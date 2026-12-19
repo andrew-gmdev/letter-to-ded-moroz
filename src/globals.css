@@ -309,20 +309,6 @@
       0 0 22px 5px hsl(30 100% 58% / 0.26);
   }
 
-  /* Вертикальные рёбра стекла лампы */
-  .lamp-ribs {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background-image: repeating-linear-gradient(
-      to right,
-      rgb(255 255 255 / 0.16) 0 1px,
-      rgb(0 0 0 / 0.22) 1px 2px,
-      rgb(255 255 255 / 0) 2px 4px
-    );
-    mix-blend-mode: overlay;
-  }
-
   /* Спрятанная в центре лампы «ниточка»: яркая точка света */
   .lamp-core {
     position: absolute;

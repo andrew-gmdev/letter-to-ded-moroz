@@ -3,7 +3,7 @@ import { Power, Volume1, Volume2, VolumeX } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const plate =
-  "relative h-[clamp(2.09rem,9.49vw,5rem)] w-7 shrink-0 rounded-[0.45rem] bg-paper/[0.07] p-1 transition-colors duration-300 [-webkit-tap-highlight-color:transparent] focus:outline-none sm:w-8";
+  "relative h-[4.75rem] w-7 shrink-0 rounded-[0.45rem] bg-paper/[0.07] p-1 transition-colors duration-300 [-webkit-tap-highlight-color:transparent] focus:outline-none sm:h-[7rem] sm:w-8";
 
 const glassHighlight =
   "pointer-events-none absolute inset-0 rounded-[0.35rem] bg-[linear-gradient(128deg,rgba(255,255,255,0.45)_0%,rgba(255,255,255,0.12)_24%,rgba(255,255,255,0)_44%)]";
@@ -29,7 +29,6 @@ export const RadioPowerButton = ({ enabled, onToggle }: RadioPowerButtonProps) =
       )}
     >
       <span aria-hidden="true" className="lamp-glow" />
-      <span aria-hidden="true" className="lamp-ribs" />
       <span aria-hidden="true" className="lamp-core" />
       <span aria-hidden="true" className={glassHighlight} />
 
@@ -147,7 +146,6 @@ export const RadioVolumeButton = ({ volume, enabled, onVolumeChange }: RadioVolu
           )}
         >
           <span aria-hidden="true" className="lamp-glow" />
-          <span aria-hidden="true" className="lamp-ribs" />
           <span aria-hidden="true" className="lamp-core" />
           <span aria-hidden="true" className={glassHighlight} />
 
