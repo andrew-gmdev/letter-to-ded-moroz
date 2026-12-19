@@ -142,6 +142,7 @@ export const useRadioSound = () => {
   const lastSwitchOffsetRef = useRef(0);
 
   const elementRef = useRef<HTMLAudioElement | null>(null);
+  const compressorRef = useRef<DynamicsCompressorNode | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
   const songGainRef = useRef<GainNode | null>(null);
   const routingFailedRef = useRef(false);
@@ -238,6 +239,16 @@ export const useRadioSound = () => {
 
     try {
       const source = ctx.createMediaElementSource(element);
+
+      // Мягко поджимаем громкие пики: у голосовых записей они намного выше
+      // среднего уровня, и без этого тихую сказку не поднять до уровня музыки
+      const compressor = ctx.createDynamicsCompressor();
+      compressor.threshold.value = -12;
+      compressor.knee.value = 12;
+      compressor.ratio.value = 3;
+      compressor.attack.value = 0.005;
+      compressor.release.value = 0.25;
+
       const analyser = ctx.createAnalyser();
       analyser.fftSize = 2048;
 
@@ -245,11 +256,13 @@ export const useRadioSound = () => {
       gain.gain.value = 0;
 
       // Анализатор стоит до регулятора — он меряет запись, а не то, что мы уже подкрутили
-      source.connect(analyser);
+      source.connect(compressor);
+      compressor.connect(analyser);
       analyser.connect(gain);
       gain.connect(ctx.destination);
 
       analyserRef.current = analyser;
+      compressorRef.current = compressor;
       songGainRef.current = gain;
     } catch {
       // Браузер не дал врезаться в звук элемента — играем напрямую, без выравнивания
@@ -427,8 +440,8 @@ export const useRadioSound = () => {
 
       if (fadingTailRef.current) return;
 
-      // Ниже общего уровня не опускаем, выше четырёхкратного не задираем
-      const target = Math.min(Math.max(Math.min(TARGET_RMS / rms, 0.85 / peak), 0.25), 4);
+      // Ниже общего уровня не опускаем, выше шестикратного не задираем
+      const target = Math.min(Math.max(Math.min(TARGET_RMS / rms, 0.92 / peak), 0.25), 6);
       lastSongGainRef.current = target;
       gain.gain.setTargetAtTime(target, now, 0.35);
     }, LEVEL_TICK_MS);
@@ -489,6 +502,15 @@ export const useRadioSound = () => {
       const story = isStory(url);
       const duration = element.duration;
       let startAt: number;
+
+      // У сказки (запись голоса) пики намного выше среднего уровня, поэтому
+      // поджимаем их плотнее — иначе она звучит тише музыки
+      const compressor = compressorRef.current;
+      if (compressor) {
+        compressor.threshold.value = story ? -18 : -12;
+        compressor.knee.value = 10;
+        compressor.ratio.value = story ? 4 : 3;
+      }
 
       if (story) {
         // Сказка играет с продолжения: с места, где остановилась в прошлый раз
