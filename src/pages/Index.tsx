@@ -28,11 +28,8 @@ const Index = () => {
       {/* Часы, отбивающие Новый год: всплывают за минуту до полуночи */}
       <NewYearClock msLeft={countdown.msLeft} />
 
-      <main className="relative z-10 flex h-full flex-col items-center justify-between px-6 pb-[calc(2.5rem+env(safe-area-inset-bottom,0px))] pt-[calc(2.5rem+env(safe-area-inset-top,0px))] text-center sm:px-10 sm:pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] sm:pt-[calc(3.5rem+env(safe-area-inset-top,0px))]">
-        <div
-          className="rise mt-10 flex flex-col items-center gap-1 sm:mt-16 sm:gap-2"
-          style={{ animationDelay: "60ms" }}
-        >
+      <main className="relative z-30 flex h-full flex-col items-center justify-between px-6 pb-[calc(2.5rem+env(safe-area-inset-bottom,0px))] pt-[calc(2.5rem+env(safe-area-inset-top,0px))] text-center sm:px-10 sm:pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] sm:pt-[calc(3.5rem+env(safe-area-inset-top,0px))]">
+        <div className="rise mt-10 flex flex-col items-center gap-1 sm:mt-16 sm:gap-2">
           <h1 className="text-glow origin-bottom scale-y-[1.18] text-balance text-[clamp(3.1rem,10.4vw,6.4rem)] leading-[1.08] text-paper">
             С Новым Годом!
           </h1>

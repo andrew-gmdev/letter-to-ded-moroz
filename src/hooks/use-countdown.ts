@@ -20,8 +20,7 @@ export const getNewYearTarget = (now: number) => {
   return Date.UTC(vladivostokYear + 1, 0, 1, 0, 0, 0) - VLADIVOSTOK_OFFSET_MS;
 };
 
-export const getCountdown = (now: number): Countdown => {
-  const target = getNewYearTarget(now);
+export const getCountdown = (now: number, target = getNewYearTarget(now)): Countdown => {
   const totalSeconds = Math.max(0, Math.floor((target - now) / 1000));
 
   return {
@@ -35,13 +34,21 @@ export const getCountdown = (now: number): Countdown => {
 };
 
 export const useCountdown = () => {
-  const [offset] = useState(() => getDemoOffset(getNewYearTarget(Date.now())));
-  const [countdown, setCountdown] = useState(() => getCountdown(Date.now() + offset));
+  // Цель и сдвиг часов фиксируем один раз при запуске: в полночь отсчёт не должен
+  // перескакивать на следующий год, иначе часы и салют оборвутся
+  const [{ offset, target }] = useState(() => {
+    const newYearTarget = getNewYearTarget(Date.now());
+    const demoOffset = getDemoOffset(newYearTarget);
+
+    return { offset: demoOffset, target: newYearTarget };
+  });
+
+  const [countdown, setCountdown] = useState(() => getCountdown(Date.now() + offset, target));
 
   useEffect(() => {
     const tick = () =>
       setCountdown((current) => {
-        const next = getCountdown(Date.now() + offset);
+        const next = getCountdown(Date.now() + offset, target);
         // Цифры меняются раз в секунду: пока они те же, экран не перерисовываем
         return next.days === current.days &&
           next.hours === current.hours &&
@@ -54,7 +61,7 @@ export const useCountdown = () => {
     tick();
     const id = window.setInterval(tick, 250);
     return () => window.clearInterval(id);
-  }, [offset]);
+  }, [offset, target]);
 
   return countdown;
 };

@@ -1,21 +1,26 @@
 import { useEffect, useRef, useState } from "react";
 import clockBg from "@/assets/clock-bg.png";
 import frostGlass from "@/assets/frost-glass-2.jpg";
+import { Fireworks } from "@/components/Fireworks";
+import { VLADIVOSTOK_OFFSET_MS } from "@/hooks/use-countdown";
 import { cn } from "@/lib/utils";
 
 /** За сколько до полуночи появляются часы. */
 const REVEAL_MS = 60_000;
 /** Сколько часы остаются на экране после полуночи. */
-const LINGER_MS = 8_000;
-const DAY_MS = 86_400_000;
+const LINGER_MS = 15_000;
 
-/** Время суток по Владивостоку (мс от полуночи) для момента за `toMidnight` до Нового года. */
-const timeOfDayBefore = (toMidnight: number) =>
-  (((DAY_MS - toMidnight) % DAY_MS) + DAY_MS) % DAY_MS;
+/** Углы стрелок (в градусах) для момента времени — монотонно растут, без рывка в полночь. */
+const anglesAt = (epochMs: number) => {
+  const total = Math.floor((epochMs + VLADIVOSTOK_OFFSET_MS) / 1000);
+  const minutes = Math.floor(total / 60);
 
-const HAND_SHADOW = "drop-shadow-[0_4px_6px_rgba(24,12,6,0.38)]";
-const HOUR_FILL = "hsl(22 34% 15%)";
-const SECOND_FILL = "hsl(352 64% 42%)";
+  return {
+    hour: (minutes % 720) * 0.5 + Math.floor(minutes / 720) * 360,
+    minute: minutes * 6,
+    second: total * 6,
+  };
+};
 
 type NewYearClockProps = {
   /** Сколько миллисекунд осталось до полуночи по Владивостоку. */
@@ -24,25 +29,46 @@ type NewYearClockProps = {
 
 /**
  * Новогодние часы: всплывают на весь экран за минуту до полуночи — как следующий
- * кадр слайдшоу, через морозное стекло. В 00:00 отбивают (событие `midnight`
- * на window) и ещё немного тают.
+ * кадр слайдшоу, через морозное стекло. После полуночи стрелки продолжают идти,
+ * за надписью мигает тёплый отсвет, а на фоне гремят салюты.
  */
 export const NewYearClock = ({ msLeft }: NewYearClockProps) => {
   const [visible, setVisible] = useState(false);
   const [struck, setStruck] = useState(false);
-  const [timeMs, setTimeMs] = useState(0);
-  const startRef = useRef<{ remaining: number; at: number } | null>(null);
+  const [armed, setArmed] = useState(false);
+  const [angles, setAngles] = useState({ hour: 0, minute: 0, second: 0 });
+  const startRef = useRef<{ targetEpoch: number } | null>(null);
 
   // Всплываем ровно за минуту до Нового года
   useEffect(() => {
     if (startRef.current || msLeft <= 0 || msLeft > REVEAL_MS) return;
 
-    startRef.current = { remaining: msLeft, at: performance.now() };
-    setTimeMs(Math.floor(timeOfDayBefore(msLeft) / 1000) * 1000);
+    const targetEpoch = Date.now() + msLeft;
+    startRef.current = { targetEpoch };
+    setAngles(anglesAt(Date.now()));
     setVisible(true);
   }, [msLeft]);
 
-  // Собственный ход часов: секундная стрелка шагает раз в секунду, в полночь — бой
+  // Первые кадры — без анимации: стрелки встают на место ещё под морозным стеклом
+  useEffect(() => {
+    if (!visible) {
+      setArmed(false);
+      return;
+    }
+
+    let first = 0;
+    let second = 0;
+    first = window.requestAnimationFrame(() => {
+      second = window.requestAnimationFrame(() => setArmed(true));
+    });
+
+    return () => {
+      window.cancelAnimationFrame(first);
+      window.cancelAnimationFrame(second);
+    };
+  }, [visible]);
+
+  // Собственный ход часов: стрелки шагают раз в секунду, в полночь — бой
   useEffect(() => {
     if (!visible) return;
 
@@ -52,10 +78,9 @@ export const NewYearClock = ({ msLeft }: NewYearClockProps) => {
     let raf = 0;
     let lastSecond = -1;
     let fired = false;
-    let hideTimer: number | undefined;
 
     const step = () => {
-      const toMidnight = start.remaining - (performance.now() - start.at);
+      const toMidnight = start.targetEpoch - Date.now();
 
       if (toMidnight <= -LINGER_MS) {
         setVisible(false);
@@ -66,14 +91,13 @@ export const NewYearClock = ({ msLeft }: NewYearClockProps) => {
         fired = true;
         setStruck(true);
         window.dispatchEvent(new CustomEvent("midnight"));
-        hideTimer = window.setTimeout(() => setStruck(false), 6500);
       }
 
-      const second = Math.floor(timeOfDayBefore(toMidnight) / 1000);
+      const second = Math.floor((start.targetEpoch - toMidnight) / 1000);
 
       if (second !== lastSecond) {
         lastSecond = second;
-        setTimeMs(second * 1000);
+        setAngles(anglesAt(start.targetEpoch - toMidnight));
       }
 
       raf = window.requestAnimationFrame(step);
@@ -81,16 +105,13 @@ export const NewYearClock = ({ msLeft }: NewYearClockProps) => {
 
     raf = window.requestAnimationFrame(step);
 
-    return () => {
-      window.cancelAnimationFrame(raf);
-      window.clearTimeout(hideTimer);
-    };
+    return () => window.cancelAnimationFrame(raf);
   }, [visible]);
 
-  const totalMinutes = Math.floor(timeMs / 60_000);
-  const secondAngle = (Math.floor(timeMs / 1000) % 60) * 6;
-  const minuteAngle = (totalMinutes % 60) * 6;
-  const hourAngle = ((totalMinutes / 60) % 12) * 30;
+  const handStyle = (angle: number) => ({
+    transform: `rotate(${angle}deg)`,
+    transition: armed ? undefined : "none",
+  });
 
   return (
     <div
@@ -116,46 +137,55 @@ export const NewYearClock = ({ msLeft }: NewYearClockProps) => {
           aria-label="Новогодние часы"
           className="absolute inset-0 h-full w-full"
         >
-          {/* Часовая стрелка */}
-          <g
-            className={cn("clock-hand clock-hand--slow", HAND_SHADOW)}
-            style={{ transform: `rotate(${hourAngle}deg)` }}
-          >
-            <path
-              d="M535 783 L544 868 L543 929 L527 929 L526 868 Z"
-              fill={HOUR_FILL}
-              stroke={HOUR_FILL}
-              strokeWidth="9"
-              strokeLinejoin="round"
-            />
-          </g>
+          <defs>
+            <filter id="ny-hand-shadow" x="-50%" y="-50%" width="200%" height="200%">
+              <feDropShadow dx="3" dy="4" stdDeviation="2.5" floodColor="#3b2a14" floodOpacity=".35" />
+            </filter>
+          </defs>
 
-          {/* Минутная стрелка */}
-          <g
-            className={cn("clock-hand clock-hand--slow", HAND_SHADOW)}
-            style={{ transform: `rotate(${minuteAngle}deg)` }}
-          >
-            <path
-              d="M535 731 L542.5 858 L542 937 L528 937 L527.5 858 Z"
-              fill={HOUR_FILL}
-              stroke={HOUR_FILL}
-              strokeWidth="7"
-              strokeLinejoin="round"
-            />
-          </g>
+          <g filter="url(#ny-hand-shadow)">
+            {/* часовая */}
+            <g className="clock-hand clock-hand--hour" style={handStyle(angles.hour)}>
+              <g transform="translate(535 903)">
+                <path
+                  fill="#221c17"
+                  d="M-5,22 L5,22 L3.6,-52 C13,-58 13,-76 0,-84 C-13,-76 -13,-58 -3.6,-52 Z"
+                />
+                <circle cx="0" cy="-68" r="5.5" fill="#efe3c6" />
+                <path fill="#221c17" d="M-3.4,-82 L0,-108 L3.4,-82 Z" />
+              </g>
+            </g>
 
-          {/* Секундная стрелка */}
-          <g
-            className={cn("clock-hand", HAND_SHADOW)}
-            style={{ transform: `rotate(${secondAngle}deg)` }}
-          >
-            <rect x="533.25" y="717" width="3.5" height="234" rx="1.75" fill={SECOND_FILL} />
-            <circle cx="535" cy="949" r="8" fill={SECOND_FILL} />
-          </g>
+            {/* минутная */}
+            <g className="clock-hand clock-hand--minute" style={handStyle(angles.minute)}>
+              <g transform="translate(535 903)">
+                <path
+                  fill="#221c17"
+                  d="M-4,26 L4,26 L2.6,-118 C10,-123 10,-137 0,-143 C-10,-137 -10,-123 -2.6,-118 Z"
+                />
+                <circle cx="0" cy="-130" r="4" fill="#efe3c6" />
+                <path fill="#221c17" d="M-2.4,-141 L0,-160 L2.4,-141 Z" />
+              </g>
+            </g>
 
-          {/* Ось стрелок */}
-          <circle cx="535" cy="903" r="13" fill={HOUR_FILL} />
-          <circle cx="535" cy="903" r="6" fill="hsl(38 62% 52%)" />
+            {/* секундная */}
+            <g className="clock-hand clock-hand--second" style={handStyle(angles.second)}>
+              <g transform="translate(535 903)">
+                <path
+                  fill="#9b2318"
+                  d="M-1.3,40 L1.3,40 L0.8,-168 L0,-174 L-0.8,-168 Z"
+                />
+                <circle cx="0" cy="30" r="6.5" fill="#9b2318" />
+              </g>
+            </g>
+
+            {/* латунный колпачок */}
+            <g transform="translate(535 903)">
+              <circle r="11" fill="#b8892f" />
+              <circle r="7" fill="#e2bd62" />
+              <circle r="2.6" fill="#7a5a1c" />
+            </g>
+          </g>
         </svg>
 
         {/* Золотое сияние в момент боя */}
@@ -167,12 +197,20 @@ export const NewYearClock = ({ msLeft }: NewYearClockProps) => {
         />
       </div>
 
+      {/* Салюты после полуночи */}
+      <Fireworks active={struck && visible} />
+
+      {/* Тёплый мигающий отсвет в верхней части экрана — за надписью «С Новым Годом» */}
+      <div
+        className={cn(
+          "pointer-events-none absolute inset-x-0 top-0 h-[46%] opacity-0",
+          struck && "clock-title-flicker",
+        )}
+      />
+
       {/* Морозное стекло: экран сначала затягивает вуаль, затем она тает, открывая часы */}
       {visible && (
-        <div
-          aria-hidden="true"
-          className="clock-veil absolute inset-0 overflow-hidden bg-paper"
-        >
+        <div aria-hidden="true" className="clock-veil absolute inset-0 overflow-hidden bg-paper">
           <img
             src={frostGlass}
             alt=""

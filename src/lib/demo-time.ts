@@ -12,8 +12,8 @@ export const getDemoOffset = (newYearTarget: number) => {
 
   if (params.has("real")) return 0;
 
+  let secondsBeforeMidnight = params.has("demo") ? 10 : 120;
   const at = params.get("at");
-  let secondsBeforeMidnight = 120;
 
   if (at) {
     const match = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(at.trim());
@@ -27,8 +27,6 @@ export const getDemoOffset = (newYearTarget: number) => {
         secondsBeforeMidnight = 86_400 - (hours * 3600 + minutes * 60 + seconds);
       }
     }
-  } else if (params.has("demo")) {
-    secondsBeforeMidnight = 10;
   }
 
   return newYearTarget - secondsBeforeMidnight * 1000 - Date.now();
