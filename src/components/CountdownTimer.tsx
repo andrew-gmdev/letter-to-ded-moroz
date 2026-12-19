@@ -35,7 +35,7 @@ const Digits = ({ value }: { value: number }) => (
 
 export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
   return (
-    <section className="flex w-full max-w-2xl flex-col items-center gap-3 font-counter sm:gap-5">
+    <section className="flex w-full max-w-2xl flex-col items-center gap-3 font-counter opacity-90 sm:gap-5">
       <div className="rise flex justify-center" style={{ animationDelay: "80ms" }}>
         <h2 className="text-glow origin-center scale-x-[0.82] text-[clamp(1.35rem,4.2vw,2.35rem)] font-normal uppercase leading-[1.15] tracking-[0.2em] text-gold-soft">
           Обратный отсчёт
