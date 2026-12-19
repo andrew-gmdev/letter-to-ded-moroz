@@ -34,7 +34,7 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
   return (
     <section className="flex w-full max-w-2xl flex-col items-center gap-3 font-counter sm:gap-5">
       <h2
-        className="rise text-[clamp(1.5rem,4.8vw,2.7rem)] font-bold leading-[1.1] text-gold-soft [text-shadow:0_2px_14px_rgba(15,8,5,0.75)]"
+        className="rise text-[clamp(1.55rem,4.8vw,2.8rem)] font-normal leading-[1.15] tracking-[0.06em] text-gold-soft [text-shadow:0_2px_14px_rgba(15,8,5,0.75)]"
         style={{ animationDelay: "80ms" }}
       >
         Обратный отсчёт
@@ -54,12 +54,12 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
               <span className="sr-only">
                 {value} {label}
               </span>
-              <span className="text-[clamp(2.4rem,10vw,4.8rem)] font-extrabold leading-[1.05] tabular-nums text-paper [text-shadow:0_4px_26px_rgba(15,8,5,0.6)]">
+              <span className="text-[clamp(2.4rem,10vw,4.8rem)] font-medium leading-[1.05] tabular-nums text-paper [text-shadow:0_4px_26px_rgba(15,8,5,0.6)]">
                 <Digits value={value} />
               </span>
               <span
                 aria-hidden="true"
-                className="text-[1rem] font-semibold leading-none text-gold-soft [text-shadow:0_2px_12px_rgba(15,8,5,0.75)] sm:text-[1.3rem]"
+                className="text-[1rem] font-normal italic leading-none text-gold-soft [text-shadow:0_2px_12px_rgba(15,8,5,0.75)] sm:text-[1.3rem]"
               >
                 {label}
               </span>

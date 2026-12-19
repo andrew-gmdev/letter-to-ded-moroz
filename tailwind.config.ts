@@ -21,7 +21,7 @@ export default {
       fontFamily: {
         sans: ["Brusher", "Georgia", "serif"],
         display: ["Brusher", "Georgia", "serif"],
-        counter: ["Nunito", "system-ui", "sans-serif"],
+        counter: ["Playfair Display", "Georgia", "serif"],
       },
       colors: {
         paper: "hsl(var(--paper) / <alpha-value>)",
