@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { FROST_VARIANT_COUNT, FrostPattern } from "@/components/FrostPattern";
 import { cn } from "@/lib/utils";
+import frostGlass from "@/assets/frost-glass.jpg";
 import illustrationOne from "@/assets/new-year-1.png";
 import illustrationTwo from "@/assets/new-year-2.png";
 import illustrationThree from "@/assets/new-year-3.png";
@@ -36,15 +36,38 @@ const VEIL_OUT = "cubic-bezier(0.1, 0.5, 0.4, 1)";
 
 type Phase = "hold" | "cover";
 
+/** Как показано морозное стекло: каждый переход — чуть другой ракурс. */
+type FrostView = {
+  flip: boolean;
+  zoom: number;
+  x: number;
+  y: number;
+  rotate: number;
+};
+
+const randomFrostView = (): FrostView => ({
+  flip: Math.random() < 0.5,
+  zoom: 1.06 + Math.random() * 0.18,
+  x: (Math.random() - 0.5) * 14,
+  y: (Math.random() - 0.5) * 10,
+  rotate: (Math.random() - 0.5) * 8,
+});
+
 type IllustrationSlideshowProps = {
   className?: string;
 };
 
-/** Полноэкранные «обои»: слайдшоу с медленным зумом и сменой через короткий белый кадр. */
+/** Полноэкранные «обои»: слайдшоу с медленным зумом и сменой через морозное стекло. */
 export const IllustrationSlideshow = ({ className }: IllustrationSlideshowProps) => {
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>("hold");
-  const [frostVariant, setFrostVariant] = useState(0);
+  const [frostView, setFrostView] = useState<FrostView>({
+    flip: false,
+    zoom: 1.08,
+    x: 0,
+    y: 0,
+    rotate: 0,
+  });
   const [reduceMotion, setReduceMotion] = useState(false);
 
   useEffect(() => {
@@ -73,12 +96,9 @@ export const IllustrationSlideshow = ({ className }: IllustrationSlideshowProps)
           // Кадр уходит в белый...
           setPhase("cover");
         } else {
-          // ...под белым полотном подменяем слайд и узор на «стекле», затем открываем новый кадр.
+          // ...под морозным стеклом подменяем слайд и выбираем новый ракурс подложки.
           setIndex((current) => (current + 1) % SLIDES.length);
-          setFrostVariant((current) => {
-            const shift = 1 + Math.floor(Math.random() * (FROST_VARIANT_COUNT - 1));
-            return (current + shift) % FROST_VARIANT_COUNT;
-          });
+          setFrostView(randomFrostView());
           setPhase("hold");
         }
       },
@@ -128,17 +148,22 @@ export const IllustrationSlideshow = ({ className }: IllustrationSlideshowProps)
             : `opacity ${FADE_MS}ms ${phase === "cover" ? VEIL_IN : VEIL_OUT}`,
         }}
       >
-        {/* Ледяная дымка по краям «стекла» */}
-        <div className="absolute inset-0 bg-[radial-gradient(125%_100%_at_50%_50%,rgba(255,255,255,0)_38%,rgba(255,255,255,0.5)_100%)]" />
-
-        {/* Морозные веточки: каждый показ — новый вариант */}
-        <FrostPattern
-          variant={frostVariant}
-          className={cn(
-            "absolute inset-0 h-full w-full text-frost [filter:drop-shadow(0_0_10px_rgba(255,255,255,0.7))]",
-            frostVariant % 2 === 1 && "-scale-x-100",
-          )}
+        {/* Фотография мороза на стекле: приглушённые цвета */}
+        <img
+          src={frostGlass}
+          alt=""
+          draggable={false}
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover [filter:saturate(0.45)_contrast(0.95)_brightness(1.03)]"
+          style={{
+            transform: `translate(${frostView.x}%, ${frostView.y}%) rotate(${
+              frostView.rotate * (frostView.flip ? -1 : 1)
+            }deg) scale(${frostView.zoom * (frostView.flip ? -1 : 1)}, ${frostView.zoom})`,
+          }}
         />
+
+        {/* Тёплая бумажная дымка: мягко связывает стекло с палитрой */}
+        <div className="absolute inset-0 bg-paper/35" />
       </div>
     </div>
   );
