@@ -72,7 +72,7 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
   return (
     <section className="flex w-full max-w-2xl flex-col items-center gap-3 font-counter opacity-90 sm:gap-5">
       <div className="rise flex justify-center" style={{ animationDelay: "80ms" }}>
-        <h2 className="text-glow origin-center scale-x-[0.82] text-[clamp(1.35rem,4.2vw,2.35rem)] font-normal uppercase leading-[1.15] tracking-[0.2em] text-gold-soft">
+        <h2 className="text-glow origin-center scale-x-[0.82] text-[clamp(1.2rem,3.7vw,2.05rem)] font-normal uppercase leading-[1.15] tracking-[0.2em] text-gold-soft">
           Обратный отсчёт
         </h2>
       </div>
@@ -101,7 +101,7 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
                   <span className="sr-only">
                     {value} {label}
                   </span>
-                  <span className="text-glow block origin-center scale-x-[0.82] text-[clamp(2.5rem,10.4vw,4.9rem)] font-light leading-[1.02] tabular-nums text-paper">
+                  <span className="text-glow block origin-center scale-x-[0.82] text-[clamp(2.2rem,9.2vw,4.3rem)] font-light leading-[1.02] tabular-nums text-paper">
                     <Digits value={value} />
                   </span>
                 </span>
@@ -112,7 +112,7 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
               <span
                 key={position}
                 aria-hidden="true"
-                className="absolute top-1/2 h-[0.5rem] w-[0.5rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold-soft shadow-[0_0_10px_2px_rgba(240,214,160,0.45),0_0_26px_6px_rgba(240,214,160,0.25)] sm:h-[0.7rem] sm:w-[0.7rem]"
+                className="absolute top-1/2 h-[0.42rem] w-[0.42rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold-soft shadow-[0_0_10px_2px_rgba(240,214,160,0.45),0_0_26px_6px_rgba(240,214,160,0.25)] sm:h-[0.6rem] sm:w-[0.6rem]"
                 style={{ left: `${position}%` }}
               />
             ))}
@@ -127,7 +127,7 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
               >
                 <span
                   aria-hidden="true"
-                  className="text-glow block origin-center scale-x-[0.82] text-center text-[1rem] font-normal leading-none tracking-[0.12em] text-gold-soft sm:text-[1.25rem]"
+                  className="text-glow block origin-center scale-x-[0.82] text-center text-[0.9rem] font-normal leading-none tracking-[0.12em] text-gold-soft sm:text-[1.1rem]"
                 >
                   {plural(countdown[unit.key], unit.forms)}
                 </span>
