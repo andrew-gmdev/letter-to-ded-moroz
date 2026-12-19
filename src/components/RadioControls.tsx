@@ -3,10 +3,10 @@ import { Power, Volume1, Volume2, VolumeX } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const plate =
-  "relative h-[5.5rem] w-8 shrink-0 rounded-[0.6rem] bg-[linear-gradient(160deg,rgba(255,228,182,0.14),rgba(20,12,8,0.78)_58%)] p-1 shadow-[inset_0_1px_0_rgba(255,232,196,0.3),inset_0_-3px_8px_rgba(0,0,0,0.55),0_10px_18px_-10px_rgba(0,0,0,0.85)] backdrop-blur-sm transition-colors duration-300 [-webkit-tap-highlight-color:transparent] focus:outline-none sm:h-[6.25rem] sm:w-9";
+  "relative h-[5.5rem] w-8 shrink-0 rounded-[0.5rem] bg-paper/[0.07] p-1 transition-colors duration-300 [-webkit-tap-highlight-color:transparent] focus:outline-none sm:h-[6.25rem] sm:w-9";
 
 const glassHighlight =
-  "pointer-events-none absolute inset-0 rounded-[0.4rem] bg-[linear-gradient(128deg,rgba(255,255,255,0.5)_0%,rgba(255,255,255,0.16)_22%,rgba(255,255,255,0)_42%)]";
+  "pointer-events-none absolute inset-0 rounded-[0.35rem] bg-[linear-gradient(128deg,rgba(255,255,255,0.45)_0%,rgba(255,255,255,0.12)_24%,rgba(255,255,255,0)_44%)]";
 
 type RadioPowerButtonProps = {
   enabled: boolean;
@@ -24,10 +24,11 @@ export const RadioPowerButton = ({ enabled, onToggle }: RadioPowerButtonProps) =
   >
     <span
       className={cn(
-        "lamp-face lamp-face--power absolute inset-1 flex items-center justify-center rounded-[0.4rem]",
+        "lamp-face lamp-face--power absolute inset-1 flex items-center justify-center rounded-[0.35rem]",
         enabled && "lamp-face--on",
       )}
     >
+      <span aria-hidden="true" className="lamp-glow" />
       <span aria-hidden="true" className="lamp-ribs" />
       <span aria-hidden="true" className="lamp-core" />
       <span aria-hidden="true" className={glassHighlight} />
@@ -141,10 +142,11 @@ export const RadioVolumeButton = ({ volume, enabled, onVolumeChange }: RadioVolu
       >
         <span
           className={cn(
-            "lamp-face lamp-face--amber absolute inset-1 flex items-center justify-center rounded-[0.4rem]",
+            "lamp-face lamp-face--amber absolute inset-1 flex items-center justify-center rounded-[0.35rem]",
             enabled && "lamp-face--on",
           )}
         >
+          <span aria-hidden="true" className="lamp-glow" />
           <span aria-hidden="true" className="lamp-ribs" />
           <span aria-hidden="true" className="lamp-core" />
           <span aria-hidden="true" className={glassHighlight} />
@@ -161,33 +163,39 @@ export const RadioVolumeButton = ({ volume, enabled, onVolumeChange }: RadioVolu
         </span>
       </button>
 
-      {open && (
-        <div className="absolute inset-x-0 bottom-full z-20 mb-2 rounded-[0.85rem] bg-white/[0.09] p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),inset_0_0_0_1px_rgba(255,255,255,0.07),0_12px_28px_-10px_rgba(6,4,2,0.55)] backdrop-blur-xl">
-          <div
-            ref={trackRef}
-            role="slider"
-            tabIndex={0}
-            aria-label="Громкость"
-            aria-orientation="vertical"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={fill}
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={endDrag}
-            onPointerCancel={endDrag}
-            onKeyDown={handleKeyDown}
-            className="relative h-28 w-full cursor-ns-resize touch-none select-none rounded-[0.5rem] focus:outline-none sm:h-32"
-          >
-            <span aria-hidden="true" className="fader-rail" />
-            <span
-              aria-hidden="true"
-              className="fader-knob"
-              style={{ bottom: `calc(0.5rem + (100% - 1rem) * ${level})` }}
-            />
-          </div>
+      <div
+        aria-hidden={!open}
+        className={cn(
+          "absolute inset-x-0 bottom-full z-20 mb-2 origin-bottom rounded-[0.85rem] bg-white/[0.09] p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),inset_0_0_0_1px_rgba(255,255,255,0.07),0_12px_28px_-10px_rgba(6,4,2,0.55)] backdrop-blur-xl transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none",
+          open
+            ? "pointer-events-auto translate-y-0 scale-100 opacity-100"
+            : "pointer-events-none translate-y-1.5 scale-95 opacity-0",
+        )}
+      >
+        <div
+          ref={trackRef}
+          role="slider"
+          tabIndex={open ? 0 : -1}
+          aria-label="Громкость"
+          aria-orientation="vertical"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={fill}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+          onKeyDown={handleKeyDown}
+          className="relative h-28 w-full cursor-ns-resize touch-none select-none rounded-[0.5rem] focus:outline-none sm:h-32"
+        >
+          <span aria-hidden="true" className="fader-rail" />
+          <span
+            aria-hidden="true"
+            className="fader-knob"
+            style={{ bottom: `calc(0.5rem + (100% - 1rem) * ${level})` }}
+          />
         </div>
-      )}
+      </div>
     </div>
   );
 };

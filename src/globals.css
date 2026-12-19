@@ -253,56 +253,56 @@
     will-change: transform, opacity;
   }
 
-  /* Лампа на лицевой стороне кнопки радио: тёплое затемнённое стекло */
+  /* Лампа на лицевой стороне кнопки радио: плоское затемнённое стекло */
   .lamp-face {
     overflow: hidden;
-    background:
-      radial-gradient(110% 80% at 50% 20%, rgb(255 205 150 / 0.14), rgb(255 180 90 / 0) 64%),
-      linear-gradient(180deg, hsl(26 26% 22%), hsl(22 30% 12%));
-    box-shadow:
-      inset 0 1px 2px rgb(0 0 0 / 0.72),
-      inset 0 0 8px rgb(0 0 0 / 0.6);
-    transition:
-      background 0.5s ease,
-      box-shadow 0.5s ease;
+    background: hsl(24 26% 15% / 0.6);
+    transition: box-shadow 0.45s ease;
   }
 
-  /* Янтарная лампа громкости: тёплый отблеск у основания */
+  /* Выключенная янтарная лампа громкости */
   .lamp-face--amber {
-    background:
-      radial-gradient(110% 70% at 50% 96%, rgb(255 186 96 / 0.22), rgb(255 180 90 / 0) 70%),
-      linear-gradient(180deg, hsl(28 26% 20%), hsl(24 30% 11%));
+    background: hsl(26 30% 14% / 0.56);
   }
 
-  /* Выключенная лампа питания: холодное тёмное стекло */
+  /* Выключенная лампа питания */
   .lamp-face--power {
-    background:
-      radial-gradient(110% 70% at 50% 34%, rgb(190 110 100 / 0.14), rgb(120 60 50 / 0) 70%),
-      linear-gradient(180deg, hsl(20 20% 19%), hsl(16 24% 11%));
+    background: hsl(18 22% 14% / 0.56);
   }
 
-  /* Включённая лампа питания: раскалённая красная нить */
+  /* Свет лампы: отдельный слой, чтобы он плавно проявлялся и гас */
+  .lamp-glow {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s ease;
+  }
+
+  .lamp-face--power .lamp-glow {
+    background: linear-gradient(180deg, hsl(6 84% 44%), hsl(0 86% 30%));
+  }
+
+  .lamp-face--amber .lamp-glow {
+    background: linear-gradient(180deg, hsl(42 100% 76%), hsl(32 98% 56%));
+  }
+
+  .lamp-face--on .lamp-glow {
+    opacity: 1;
+  }
+
+  /* Включённая лампа питания: мягкое свечение вокруг */
   .lamp-face--power.lamp-face--on {
-    background:
-      radial-gradient(70% 52% at 50% 50%, hsl(24 100% 88% / 0.95), hsl(6 100% 60% / 0) 72%),
-      linear-gradient(180deg, hsl(6 84% 44%), hsl(0 86% 30%));
     box-shadow:
-      inset 0 1px 2px rgb(60 8 4 / 0.45),
-      inset 0 0 10px rgb(255 150 120 / 0.55),
-      0 0 9px 1px hsl(8 94% 54% / 0.62),
-      0 0 20px 5px hsl(4 92% 46% / 0.34);
+      0 0 9px 1px hsl(8 94% 54% / 0.58),
+      0 0 20px 5px hsl(4 92% 46% / 0.3);
   }
 
-  /* Включённая янтарная лампа громкости: ровный тёплый свет */
+  /* Включённая янтарная лампа громкости: мягкое свечение вокруг */
   .lamp-face--amber.lamp-face--on {
-    background:
-      radial-gradient(72% 54% at 50% 50%, hsl(48 100% 92% / 0.95), hsl(40 100% 64% / 0) 72%),
-      linear-gradient(180deg, hsl(42 100% 76%), hsl(32 98% 56%));
     box-shadow:
-      inset 0 1px 2px rgb(120 60 10 / 0.35),
-      inset 0 0 10px rgb(255 214 140 / 0.7),
-      0 0 10px 1px hsl(38 100% 66% / 0.58),
-      0 0 22px 5px hsl(30 100% 58% / 0.3);
+      0 0 10px 1px hsl(38 100% 66% / 0.52),
+      0 0 22px 5px hsl(30 100% 58% / 0.26);
   }
 
   /* Вертикальные рёбра стекла лампы */
