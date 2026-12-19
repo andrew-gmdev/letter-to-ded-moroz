@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { RadioDial } from "@/components/RadioTuner";
 import type { Countdown } from "@/hooks/use-countdown";
 
@@ -30,23 +30,20 @@ const NEEDLE_VISIBLE_MS = 5000;
 /** Сколько «искр» может гореть одновременно. */
 const MAX_EMBERS = 90;
 
-/** Сколько миллисекунд помним частые тапы — окно «накала» искр. */
-const HEAT_WINDOW_MS = 2200;
+/** Сколько миллисекунд держится одна пара цветов, пока не начнёт переливаться в следующую. */
+const PALETTE_HOLD_MS = 9000;
 
 /**
- * Накал растёт как у раскалённого металла:
- * 0 — обычные искры, 1 — медовые, 2 — оранжевые, 3 — алые, 4 — бело-голубое каление.
+ * Пары цветов «цифры + кругляши» — как в фейерверке: разные, но совместимые
+ * (тёплое к холодному, дополнительным оттенкам).
  */
-const HEAT_CLASSES = [
-  "",
-  "spark-ember--amber",
-  "spark-ember--orange",
-  "spark-ember--red",
-  "spark-ember--white-hot",
-] as const;
-
-const heatFromTaps = (taps: number) =>
-  taps >= 11 ? 4 : taps >= 8 ? 3 : taps >= 5 ? 2 : taps >= 3 ? 1 : 0;
+const PALETTES = [
+  { digit: "#FFF4DE", dot: "#F0C878" }, // тёплый белый + золото
+  { digit: "#C3EAFF", dot: "#FFC16B" }, // ледяной голубой + янтарь
+  { digit: "#C8F7E4", dot: "#FF9FAE" }, // мятный + коралл
+  { digit: "#E6D5FF", dot: "#FFE07A" }, // лаванда + лимон
+  { digit: "#FFD0E4", dot: "#A8ECFF" }, // розовый + голубой
+];
 
 /** Случайная станция: не текущая и не соседняя, чтобы ход стрелки не угадывался. */
 const pickStation = (current: number) => {
@@ -75,13 +72,27 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
   const [station, setStation] = useState(STATION_POSITIONS.length - 1);
   const [travelMs, setTravelMs] = useState(1100);
   const [tuned, setTuned] = useState(false);
+  const [paletteIndex, setPaletteIndex] = useState(0);
   const hideTimer = useRef<number | undefined>(undefined);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const needleRef = useRef<HTMLSpanElement | null>(null);
   const layerRef = useRef<HTMLSpanElement | null>(null);
   const sparkRaf = useRef<number | undefined>(undefined);
   const lastEmit = useRef(new Map<HTMLElement, number>());
-  const tapTimes = useRef<number[]>([]);
+  const paletteRef = useRef(PALETTES[0]);
+
+  useEffect(() => {
+    paletteRef.current = PALETTES[paletteIndex];
+  }, [paletteIndex]);
+
+  // Медленный «перелив»: пары цветов сменяют друг друга
+  useEffect(() => {
+    const id = window.setInterval(
+      () => setPaletteIndex((current) => (current + 1) % PALETTES.length),
+      PALETTE_HOLD_MS,
+    );
+    return () => window.clearInterval(id);
+  }, []);
 
   useEffect(
     () => () => {
@@ -96,16 +107,13 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
     const layer = layerRef.current;
     if (!layer || layer.childElementCount >= MAX_EMBERS) return;
 
-    const now = performance.now();
-    const taps = tapTimes.current.filter((time) => now - time < HEAT_WINDOW_MS).length;
-    const heatClass = HEAT_CLASSES[heatFromTaps(taps)];
-
     const ember = document.createElement("span");
-    // От белых цифр — белые искры, от золотых кругляшей — золотые;
-    // при частых тапах цвет перебивается накалом: медь → оранжевый → алый → белое каление
-    ember.className = ["spark-ember", kind === "dot" ? "spark-ember--gold" : "", heatClass]
-      .filter(Boolean)
-      .join(" ");
+    ember.className = "spark-ember";
+    // Цвет искры — ровно тот, что сейчас у её источника
+    ember.style.setProperty(
+      "--ember",
+      kind === "dot" ? paletteRef.current.dot : paletteRef.current.digit,
+    );
     ember.style.width = `${2.5 + Math.random() * 2.5}px`;
     ember.style.height = `${2.5 + Math.random() * 2.5}px`;
     ember.style.left = `${rect.left - layerRect.left + (0.15 + Math.random() * 0.7) * rect.width}px`;
@@ -155,7 +163,6 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
       const cells = Array.from(
         buttonRef.current?.querySelectorAll<HTMLElement>("[data-spark]") ?? [],
       );
-
       const layer = layerRef.current;
 
       if (needle && layer && cells.length > 0) {
@@ -203,12 +210,6 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
   };
 
   const handleTune = () => {
-    const now = performance.now();
-    tapTimes.current = [
-      ...tapTimes.current.filter((time) => now - time < HEAT_WINDOW_MS),
-      now,
-    ];
-
     const nextStation = pickStation(station);
     const nextTravelMs = 900 + Math.round(Math.random() * 700);
 
@@ -222,8 +223,13 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
     startSparkles(nextTravelMs);
   };
 
+  const palette = PALETTES[paletteIndex];
+
   return (
-    <section className="flex w-full max-w-2xl flex-col items-center gap-3 font-counter opacity-90 sm:gap-5">
+    <section
+      className="flex w-full max-w-2xl flex-col items-center gap-3 font-counter opacity-90 sm:gap-5"
+      style={{ "--digit": palette.digit, "--dot": palette.dot } as CSSProperties}
+    >
       <div className="rise flex justify-center" style={{ animationDelay: "80ms" }}>
         <h2 className="text-glow origin-center scale-x-[0.82] text-[clamp(1.2rem,3.7vw,2.05rem)] font-normal uppercase leading-[1.15] tracking-[0.2em] text-gold-soft">
           Обратный отсчёт
@@ -263,7 +269,7 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
                   <span
                     data-spark
                     data-spark-kind="digit"
-                    className="dial-digit block origin-center scale-x-[0.82] text-[clamp(2.2rem,9.2vw,4.3rem)] font-light leading-[1.02] tabular-nums text-paper"
+                    className="dial-digit block origin-center scale-x-[0.82] text-[clamp(2.2rem,9.2vw,4.3rem)] font-light leading-[1.02] tabular-nums"
                   >
                     <Digits value={value} />
                   </span>
@@ -277,7 +283,7 @@ export const CountdownTimer = ({ countdown }: { countdown: Countdown }) => {
                 data-spark
                 data-spark-kind="dot"
                 aria-hidden="true"
-                className="dial-dot absolute top-1/2 h-[0.42rem] w-[0.42rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold-soft sm:h-[0.6rem] sm:w-[0.6rem]"
+                className="dial-dot absolute top-1/2 h-[0.42rem] w-[0.42rem] -translate-x-1/2 -translate-y-1/2 rounded-full sm:h-[0.6rem] sm:w-[0.6rem]"
                 style={{ left: `${position}%` }}
               />
             ))}
