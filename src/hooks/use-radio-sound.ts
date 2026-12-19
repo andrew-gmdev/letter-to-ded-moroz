@@ -1,8 +1,28 @@
 import { useEffect, useRef, useState } from "react";
 import switchSound from "@/assets/radio-switch.aac";
-import { RADIO_MEDIA } from "@/lib/radio-media";
+import { RADIO_MEDIA, isStory } from "@/lib/radio-media";
 
 type Voice = { source: AudioBufferSourceNode; gain: GainNode };
+
+/** Где остановилась сказка (в секундах). */
+const STORY_PROGRESS_KEY = "radio:story-progress";
+
+const readStoryProgress = () => {
+  try {
+    const value = Number(window.localStorage.getItem(STORY_PROGRESS_KEY));
+    return Number.isFinite(value) && value > 0 ? value : 0;
+  } catch {
+    return 0;
+  }
+};
+
+const writeStoryProgress = (seconds: number) => {
+  try {
+    window.localStorage.setItem(STORY_PROGRESS_KEY, String(Math.max(0, seconds)));
+  } catch {
+    // Хранилище недоступно — просто не запоминаем место
+  }
+};
 
 /** Общий средний уровень эфира: все записи звучат одинаково при одной громкости телефона. */
 const TARGET_RMS = 0.18;
@@ -135,6 +155,9 @@ export const useRadioSound = () => {
   const playingSongRef = useRef(false);
   const unlockedRef = useRef(false);
 
+  const currentUrlRef = useRef<string | null>(null);
+  const storyTimerRef = useRef<number | null>(null);
+
   // Прогрев на старте: контекст создаётся «спящим» (без жеста он всё равно не запустится),
   // а звук переключения заранее декодируется — чтобы первый тап звучал без задержки
   useEffect(() => {
@@ -152,7 +175,9 @@ export const useRadioSound = () => {
   useEffect(
     () => () => {
       stopLeveling();
+      stopStoryTimer();
       cancelLoadRef.current?.();
+      saveStoryProgress();
       elementRef.current?.pause();
       void ctxRef.current?.close();
       ctxRef.current = null;
@@ -201,6 +226,10 @@ export const useRadioSound = () => {
       if (!playingSongRef.current || !enabledRef.current) return;
       const activeCtx = ctxRef.current;
       if (!activeCtx) return;
+
+      // Сказка доиграла до конца — в следующий раз начнём её сначала
+      const url = currentUrlRef.current;
+      if (url && isStory(url)) writeStoryProgress(0);
 
       void startSong(activeCtx);
     });
@@ -326,6 +355,31 @@ export const useRadioSound = () => {
     levelTimerRef.current = null;
   };
 
+  const stopStoryTimer = () => {
+    if (storyTimerRef.current === null) return;
+
+    window.clearInterval(storyTimerRef.current);
+    storyTimerRef.current = null;
+  };
+
+  /** Запоминает место сказки, если она сейчас загружена. */
+  const saveStoryProgress = () => {
+    const url = currentUrlRef.current;
+    const element = elementRef.current;
+    if (!url || !element || !isStory(url)) return;
+
+    writeStoryProgress(element.currentTime);
+  };
+
+  /** Пока сказка играет, раз в пару секунд записываем её место. */
+  const startStoryTimer = (element: HTMLAudioElement) => {
+    stopStoryTimer();
+
+    storyTimerRef.current = window.setInterval(() => {
+      writeStoryProgress(element.currentTime);
+    }, 2000);
+  };
+
   /** Подстраивает громкость песни под общий уровень и гасит её к концу записи. */
   const startLeveling = (ctx: AudioContext, element: HTMLAudioElement, token: number) => {
     stopLeveling();
@@ -421,7 +475,9 @@ export const useRadioSound = () => {
     const { element } = audio;
     const token = ++songTokenRef.current;
     playingSongRef.current = false;
+    currentUrlRef.current = null;
     stopLeveling();
+    stopStoryTimer();
 
     // Файл может не читаться (битый или экзотический формат) — молча пробуем следующий
     for (let attempt = 0; attempt < RADIO_MEDIA.length; attempt++) {
@@ -430,15 +486,26 @@ export const useRadioSound = () => {
       if (token !== songTokenRef.current) return;
       if (!ready) continue;
 
+      const story = isStory(url);
       const duration = element.duration;
-      const maxOffset = Math.max(0, duration - 2);
+      let startAt: number;
+
+      if (story) {
+        // Сказка играет с продолжения: с места, где остановилась в прошлый раз
+        const saved = readStoryProgress();
+        startAt = saved > 0 && saved < duration - 3 ? saved : 0;
+      } else {
+        // Остальные записи — со случайного места
+        startAt = Math.random() * Math.max(0, duration - 2);
+      }
 
       try {
-        // Случайное место начала; если файл не даёт себя перематывать — играем с начала
-        element.currentTime = Math.random() * maxOffset;
+        element.currentTime = startAt;
       } catch {
         element.currentTime = 0;
       }
+
+      currentUrlRef.current = url;
 
       // Ждём конца хода стрелки, если песню поставили заранее
       const delay = (at - ctx.currentTime) * 1000;
@@ -455,6 +522,8 @@ export const useRadioSound = () => {
       if (token !== songTokenRef.current) return;
 
       playingSongRef.current = true;
+      if (story) startStoryTimer(element);
+      else stopStoryTimer();
 
       const gain = songGainRef.current;
       if (gain) {
@@ -475,6 +544,8 @@ export const useRadioSound = () => {
 
     cancelLoadRef.current?.();
     stopLeveling();
+    stopStoryTimer();
+    saveStoryProgress();
     playingSongRef.current = false;
 
     const element = elementRef.current;

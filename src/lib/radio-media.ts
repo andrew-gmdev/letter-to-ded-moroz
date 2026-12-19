@@ -19,3 +19,18 @@ const audioFiles = import.meta.glob(
 export const RADIO_MEDIA: string[] = Object.keys(audioFiles)
   .sort()
   .map((path) => audioFiles[path]);
+
+/**
+ * Сказка: единственная запись, которая играет «с продолжением» — всегда с начала,
+ * а при следующем включении продолжается с места, где остановилась.
+ * Узнаём её по имени файла (пробелы, дефисы и подчёркивания не важны).
+ */
+const STORY_NAME = "frozenheart";
+
+export const isStory = (url: string) => {
+  const name = decodeURIComponent(url.split("/").pop() ?? "")
+    .replace(/[-_.\s]+/g, "")
+    .toLowerCase();
+
+  return name.includes(STORY_NAME);
+};
