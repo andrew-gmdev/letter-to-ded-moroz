@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { memo, useEffect, useState, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 import frostGlassFirst from "@/assets/frost-glass.jpg";
 import frostGlassSecond from "@/assets/frost-glass-2.jpg";
@@ -61,7 +61,7 @@ type IllustrationSlideshowProps = {
 };
 
 /** Полноэкранные «обои»: слайдшоу с медленным зумом и сменой через морозное стекло. */
-export const IllustrationSlideshow = ({ className }: IllustrationSlideshowProps) => {
+export const IllustrationSlideshow = memo(({ className }: IllustrationSlideshowProps) => {
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>("hold");
   const [frostBacking, setFrostBacking] = useState(0);
@@ -129,6 +129,8 @@ export const IllustrationSlideshow = ({ className }: IllustrationSlideshowProps)
             className="absolute inset-0"
             style={{
               opacity: isActive ? 1 : 0,
+              // Спрятанные кадры не участвуют в отрисовке: их не нужно держать на экране
+              visibility: reduceMotion || isActive ? "visible" : "hidden",
               transition: reduceMotion ? `opacity ${FADE_MS}ms ease-in-out` : undefined,
             }}
           >
@@ -184,4 +186,4 @@ export const IllustrationSlideshow = ({ className }: IllustrationSlideshowProps)
       </div>
     </div>
   );
-};
+});

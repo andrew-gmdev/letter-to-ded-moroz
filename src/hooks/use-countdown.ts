@@ -34,7 +34,18 @@ export const useCountdown = () => {
   const [countdown, setCountdown] = useState(() => getCountdown(Date.now()));
 
   useEffect(() => {
-    const tick = () => setCountdown(getCountdown(Date.now()));
+    const tick = () =>
+      setCountdown((current) => {
+        const next = getCountdown(Date.now());
+        // Цифры меняются раз в секунду: пока они те же, экран не перерисовываем
+        return next.days === current.days &&
+          next.hours === current.hours &&
+          next.minutes === current.minutes &&
+          next.seconds === current.seconds
+          ? current
+          : next;
+      });
+
     tick();
     const id = window.setInterval(tick, 250);
     return () => window.clearInterval(id);

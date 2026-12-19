@@ -1,4 +1,4 @@
-import { useMemo, type CSSProperties } from "react";
+import { memo, useMemo, type CSSProperties } from "react";
 
 /** Сколько снежинок одновременно висит в воздухе. */
 const FLAKES = 36;
@@ -23,8 +23,8 @@ type Flake = {
   blur: number;
 };
 
-/** Еле заметный медленный снег поверх фона. */
-export const Snowfall = () => {
+/** Еле заметный медленный снег поверх фона. Снежинки не зависят от состояния приложения. */
+export const Snowfall = memo(() => {
   const flakes = useMemo<Flake[]>(() => {
     const rand = seededRandom(20270101);
 
@@ -67,4 +67,4 @@ export const Snowfall = () => {
       ))}
     </div>
   );
-};
+});
