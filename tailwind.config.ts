@@ -30,6 +30,7 @@ export default {
         crimson: "hsl(var(--crimson) / <alpha-value>)",
         ink: "hsl(var(--ink) / <alpha-value>)",
         gold: "hsl(var(--gold) / <alpha-value>)",
+        "gold-soft": "hsl(var(--gold-soft) / <alpha-value>)",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

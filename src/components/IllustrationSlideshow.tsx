@@ -21,6 +21,7 @@ type IllustrationSlideshowProps = {
   className?: string;
 };
 
+/** Полноэкранные «обои»: слайдшоу иллюстраций с медленным зумом и сменой через белый кадр. */
 export const IllustrationSlideshow = ({ className }: IllustrationSlideshowProps) => {
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>("hold");
@@ -64,12 +65,7 @@ export const IllustrationSlideshow = ({ className }: IllustrationSlideshowProps)
   }, [phase, reduceMotion]);
 
   return (
-    <div
-      className={cn(
-        "relative aspect-[768/1376] w-full overflow-hidden bg-paper-deep",
-        className,
-      )}
-    >
+    <div className={cn("relative h-full w-full overflow-hidden bg-ink", className)}>
       {SLIDES.map((slide, i) => {
         const isActive = i === index;
 

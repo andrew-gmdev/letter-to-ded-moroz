@@ -98,6 +98,7 @@
     --crimson: 355 62% 38%;
     --ink: 20 38% 15%;
     --gold: 38 60% 47%;
+    --gold-soft: 40 72% 76%;
   }
 
   * {
@@ -106,8 +107,8 @@
 
   body {
     @apply bg-background text-foreground;
-    background-color: hsl(var(--paper));
-    color: hsl(var(--ink));
+    background-color: hsl(var(--ink));
+    color: hsl(var(--paper));
   }
 }
 
@@ -127,12 +128,6 @@
   }
   to {
     transform: scale(1.01);
-  }
-}
-
-@keyframes dyad-spin {
-  to {
-    transform: rotate(360deg);
   }
 }
 
@@ -156,10 +151,6 @@
     animation: dyad-kb-out var(--kb-dur, 15s) linear both;
   }
 
-  .animate-spin-slow {
-    animation: dyad-spin 120s linear infinite;
-  }
-
   .rise {
     animation: dyad-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
@@ -170,19 +161,11 @@
     opacity: 0.14;
     mix-blend-mode: multiply;
   }
-
-  .postcard-bg {
-    background-color: hsl(var(--paper));
-    background-image:
-      radial-gradient(72% 52% at 50% 16%, hsl(40 80% 95% / 0.85), hsl(40 80% 95% / 0) 72%),
-      radial-gradient(125% 105% at 50% 108%, hsl(var(--paper-deep) / 0.95), hsl(var(--paper-deep) / 0) 62%);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .kb-in,
   .kb-out,
-  .animate-spin-slow,
   .rise {
     animation: none;
   }

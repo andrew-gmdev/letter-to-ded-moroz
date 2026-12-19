@@ -3,29 +3,24 @@ import { IllustrationSlideshow } from "@/components/IllustrationSlideshow";
 
 const Index = () => {
   return (
-    <div className="postcard-bg relative min-h-screen overflow-hidden font-label text-ink antialiased">
-      {/* Фактура бумаги поверх всей страницы */}
-      <div aria-hidden="true" className="paper-grain pointer-events-none fixed inset-0 z-30" />
+    <div className="relative h-[100dvh] w-full overflow-hidden bg-ink font-label antialiased">
+      {/* Иллюстрации как обои: на весь экран, под текстом */}
+      <IllustrationSlideshow className="absolute inset-0" />
 
-      {/* Двойная рамка открытки */}
+      {/* Затемнение сверху и снизу, чтобы текст читался поверх рисунка */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-2.5 z-20 rounded-[1.75rem] border border-crimson/25 sm:inset-4"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgba(18,10,8,0.66)_0%,rgba(18,10,8,0.14)_26%,rgba(18,10,8,0)_46%,rgba(18,10,8,0.22)_64%,rgba(18,10,8,0.6)_84%,rgba(18,10,8,0.86)_100%)]"
       />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-[0.85rem] z-20 rounded-[1.4rem] border border-gold/45 sm:inset-[1.45rem]"
-      />
+      <div aria-hidden="true" className="paper-grain pointer-events-none absolute inset-0 z-20" />
 
-      <main className="relative z-10 mx-auto flex min-h-screen w-full max-w-6xl flex-col items-center justify-center gap-8 px-7 py-10 sm:gap-11 sm:px-12 sm:py-14 lg:flex-row lg:items-center lg:gap-14 lg:px-16">
-        <div
-          className="rise w-full max-w-[11rem] shrink-0 sm:max-w-[14.5rem] lg:w-auto lg:max-w-none"
+      <main className="relative z-10 flex h-full flex-col items-center justify-between px-6 py-10 text-center sm:px-10 sm:py-14">
+        <h1
+          className="rise text-balance font-display text-[clamp(1.6rem,5.4vw,3.2rem)] leading-[1.15] text-paper [text-shadow:0_2px_24px_rgba(15,8,5,0.7)]"
           style={{ animationDelay: "60ms" }}
         >
-          <figure className="rounded-[1.6rem] border border-crimson/20 bg-paper-deep/60 p-2 shadow-[0_22px_48px_-26px_rgba(74,28,18,0.65)] sm:p-2.5">
-            <IllustrationSlideshow className="rounded-[1.15rem] lg:h-[min(66vh,560px)] lg:w-[calc(min(66vh,560px)*768/1376)]" />
-          </figure>
-        </div>
+          До Нового года осталось
+        </h1>
 
         <CountdownTimer />
       </main>
