@@ -5,6 +5,9 @@ import illustrationTwo from "@/assets/new-year-2.png";
 import illustrationThree from "@/assets/new-year-3.png";
 import illustrationFour from "@/assets/new-year-4.png";
 import illustrationFive from "@/assets/new-year-5.png";
+import illustrationSix from "@/assets/new-year-6.png";
+import illustrationSeven from "@/assets/new-year-7.png";
+import illustrationEight from "@/assets/new-year-8.png";
 
 const SLIDES = [
   { src: illustrationOne, alt: "Новогодняя иллюстрация в стиле советской открытки" },
@@ -12,6 +15,9 @@ const SLIDES = [
   { src: illustrationThree, alt: "Зайцы лепят снеговика в заснеженном лесу" },
   { src: illustrationFour, alt: "Сова и белка с гроздьями рябины на зимней ветке" },
   { src: illustrationFive, alt: "Медвежонок, зайчик, лиса и ёжик водят хоровод у новогодней ёлки" },
+  { src: illustrationSix, alt: "Снеговик-почтальон на лыжах с сумкой писем и птицами" },
+  { src: illustrationSeven, alt: "Снегурочка в расписной шубе с корзиной орехов среди зверей и снегирей" },
+  { src: illustrationEight, alt: "Дед Мороз и Снегурочка с подарками у ёлки в окружении лесных зверей" },
 ];
 
 /** Сколько слайд стоит на экране без движения вуали. */
