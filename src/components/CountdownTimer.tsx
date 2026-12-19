@@ -279,7 +279,8 @@ export const CountdownTimer = ({ countdown, enabled, onSwitch }: CountdownTimerP
           style={{ animationDuration: `${travelMs}ms` }}
           className={cn(
             "pointer-events-none absolute -bottom-3 -left-4 -right-1 -top-4 z-0 rounded-[1.2rem] transition-opacity duration-700 ease-out motion-reduce:transition-none",
-            enabled ? "opacity-100" : "opacity-0",
+            // Пока стрелка видна — экран горит в полную силу, потом чуть приглушается
+            enabled ? (tuned ? "opacity-100" : "opacity-80") : "opacity-0",
             warming && "screen-warm",
           )}
         >

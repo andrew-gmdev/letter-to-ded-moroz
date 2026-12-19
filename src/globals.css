@@ -187,56 +187,107 @@
   }
 }
 
-/* Кнопка питания появляется: выезжает справа и подмигивает, как оживающий светодиод */
-@keyframes dyad-lamp-in {
+/* Кнопка питания просто проявляется на своём месте — без сдвигов */
+@keyframes dyad-lamp-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Лампа «прогревается» при запуске: неритмично вспыхивает во весь рост, как экран
+   приёмника, и в конце гаснет — радио ведь ещё выключено */
+@keyframes dyad-lamp-warm {
   0% {
     opacity: 0;
-    transform: translateX(14px);
   }
-  28% {
-    opacity: 0.92;
-    transform: translateX(5px);
+  5% {
+    opacity: 0.88;
   }
-  40% {
+  10% {
+    opacity: 0.14;
+  }
+  15% {
     opacity: 0.32;
-    transform: translateX(3px);
   }
-  56% {
+  21% {
+    opacity: 0.78;
+  }
+  27% {
+    opacity: 0.2;
+  }
+  35% {
     opacity: 0.96;
-    transform: translateX(1px);
   }
-  68% {
-    opacity: 0.5;
+  43% {
+    opacity: 0.55;
+  }
+  52% {
+    opacity: 1;
+  }
+  62% {
+    opacity: 0.78;
+  }
+  72% {
+    opacity: 1;
   }
   82% {
-    opacity: 1;
-    transform: translateX(0);
+    opacity: 0.6;
+  }
+  92% {
+    opacity: 0.16;
   }
   100% {
-    opacity: 1;
-    transform: translateX(0);
+    opacity: 0;
   }
 }
 
-/* Красный огонёк в ожидании: тихонько дышит, чтобы кнопку заметили */
-@keyframes dyad-lamp-idle {
-  0%,
-  100% {
-    opacity: 0.4;
+/* Свечение вокруг лампы во время прогрева */
+@keyframes dyad-lamp-warm-halo {
+  0% {
+    box-shadow: 0 0 0 0 hsl(8 94% 54% / 0);
   }
-  50% {
-    opacity: 0.9;
+  6% {
+    box-shadow: 0 0 10px 2px hsl(8 94% 54% / 0.5);
+  }
+  22% {
+    box-shadow: 0 0 8px 1px hsl(8 94% 54% / 0.3);
+  }
+  38% {
+    box-shadow: 0 0 13px 3px hsl(8 94% 54% / 0.55);
+  }
+  56% {
+    box-shadow: 0 0 15px 3px hsl(8 94% 54% / 0.6);
+  }
+  74% {
+    box-shadow: 0 0 11px 2px hsl(8 94% 54% / 0.42);
+  }
+  100% {
+    box-shadow: 0 0 0 0 hsl(8 94% 54% / 0);
   }
 }
 
-/* Мягкое красное свечение вокруг выключенной лампы */
-@keyframes dyad-lamp-halo {
+/* Значок питания во время прогрева: то вспыхивает тёплым светом, то тускнеет */
+@keyframes dyad-lamp-warm-icon {
   0%,
   100% {
-    box-shadow: 0 0 6px 0 hsl(8 92% 54% / 0.22);
+    color: hsl(39 63% 91% / 0.45);
   }
-  50% {
-    box-shadow: 0 0 13px 2px hsl(8 92% 54% / 0.45);
+  6%,
+  22%,
+  36%,
+  53%,
+  73% {
+    color: hsl(32 100% 90%);
+  }
+  11%,
+  28%,
+  44%,
+  63%,
+  83% {
+    color: hsl(39 63% 91% / 0.5);
   }
 }
 
@@ -320,7 +371,7 @@
   }
 
   .lamp-in {
-    animation: dyad-lamp-in 1.15s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: dyad-lamp-fade 0.55s ease-out 300ms both;
   }
 
   .snowflake {
@@ -489,31 +540,20 @@
     opacity: 1;
   }
 
-  /* Красный огонёк в режиме ожидания — тлеет в центре выключенной лампы */
-  .lamp-idle {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    pointer-events: none;
-    background: radial-gradient(
-      62% 44% at 50% 50%,
-      hsl(10 100% 64% / 0.8),
-      hsl(4 100% 52% / 0.3) 46%,
-      hsl(2 100% 48% / 0) 78%
-    );
+  /* Лампа прогревается при запуске приложения: вспыхивает красным во всю лицевую
+     сторону, как экран приёмника, и в конце гаснет */
+  .lamp-face--warm {
+    animation: dyad-lamp-warm-halo 1.5s linear 780ms both;
   }
 
-  .lamp-face--idle .lamp-idle {
-    animation: dyad-lamp-idle 2.8s ease-in-out infinite;
+  .lamp-face--warm .lamp-glow,
+  .lamp-face--warm .lamp-core,
+  .lamp-face--warm .lamp-glass {
+    animation: dyad-lamp-warm 1.5s linear 780ms both;
   }
 
-  .lamp-face--power.lamp-face--idle {
-    animation: dyad-lamp-halo 2.8s ease-in-out infinite;
-  }
-
-  .lamp-face--on .lamp-idle {
-    animation: none;
-    opacity: 0;
+  .lamp-face--warm .lamp-icon {
+    animation: dyad-lamp-warm-icon 1.5s linear 780ms both;
   }
 
   /* Деления радиошкалы: высокие через 64px, короткие через 16px */
@@ -549,13 +589,12 @@
   .rise,
   .lamp-in,
   .screen-warm,
-  .lamp-face--idle .lamp-idle,
-  .lamp-face--power.lamp-face--idle {
+  .lamp-face--warm,
+  .lamp-face--warm .lamp-glow,
+  .lamp-face--warm .lamp-core,
+  .lamp-face--warm .lamp-glass,
+  .lamp-face--warm .lamp-icon {
     animation: none;
-  }
-
-  .lamp-face--idle .lamp-idle {
-    opacity: 0.55;
   }
 
   .snowflake {
