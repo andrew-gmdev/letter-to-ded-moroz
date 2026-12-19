@@ -1,15 +1,17 @@
 import { Power } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+/* Высота пластины повторяет высоту строки цифр (font-size × 1.02), поэтому
+   лампа ровно по верхней и нижней границе цифр, не заходя на подписи */
 const plate =
-  "relative h-[3.5rem] w-6 shrink-0 rounded-[0.4rem] bg-paper/[0.07] p-1 backdrop-blur-md [-webkit-tap-highlight-color:transparent] focus:outline-none sm:h-[6.5rem] sm:w-7";
+  "relative h-[clamp(2.09rem,9.486vw,4.998rem)] w-5 shrink-0 rounded-[0.35rem] bg-paper/[0.07] backdrop-blur-md [-webkit-tap-highlight-color:transparent] focus:outline-none sm:w-6 sm:rounded-[0.4rem]";
 
 /* Верх кнопки ровно по верхней границе цифр: высота заголовка + отступ до счётчика */
 const topOffset =
   "mt-[calc(clamp(1.38rem,4.255vw,2.3575rem)+0.75rem)] sm:mt-[calc(clamp(1.38rem,4.255vw,2.3575rem)+1.25rem)]";
 
 const glassHighlight =
-  "pointer-events-none absolute inset-0 rounded-[0.3rem] bg-[linear-gradient(128deg,rgba(255,255,255,0.45)_0%,rgba(255,255,255,0.12)_24%,rgba(255,255,255,0)_44%)] transition-opacity duration-[450ms] ease-out motion-reduce:transition-none";
+  "pointer-events-none absolute inset-0 rounded-[0.25rem] bg-[linear-gradient(128deg,rgba(255,255,255,0.45)_0%,rgba(255,255,255,0.12)_24%,rgba(255,255,255,0)_44%)] transition-opacity duration-[450ms] ease-out motion-reduce:transition-none sm:rounded-[0.3rem]";
 
 type RadioPowerButtonProps = {
   enabled: boolean;
@@ -25,9 +27,12 @@ export const RadioPowerButton = ({ enabled, onToggle }: RadioPowerButtonProps) =
     aria-label={enabled ? "Выключить радио" : "Включить радио"}
     className={cn(plate, topOffset)}
   >
+    {/* Невидимое поле вокруг пластины: сама лампа маленькая, а попасть по ней пальцем легко */}
+    <span aria-hidden="true" className="absolute -inset-x-1 -inset-y-2" />
+
     <span
       className={cn(
-        "lamp-face lamp-face--power absolute inset-1 flex items-center justify-center rounded-[0.3rem]",
+        "lamp-face lamp-face--power absolute inset-[3px] flex items-center justify-center rounded-[0.25rem] sm:inset-1 sm:rounded-[0.3rem]",
         enabled && "lamp-face--on",
       )}
     >
@@ -37,7 +42,7 @@ export const RadioPowerButton = ({ enabled, onToggle }: RadioPowerButtonProps) =
 
       <Power
         className={cn(
-          "relative h-3 w-3 transition-colors duration-300 sm:h-3.5 sm:w-3.5",
+          "relative h-2.5 w-2.5 transition-colors duration-300 sm:h-3 sm:w-3",
           enabled
             ? "text-[rgb(255_226_198)] drop-shadow-[0_1px_2px_rgb(92_12_4/0.75)]"
             : "text-paper/45",
