@@ -28,7 +28,6 @@ export const useRadioSound = () => {
   const voicesRef = useRef<Voice[]>([]);
   const generationRef = useRef(0);
 
-  const switchRawRef = useRef<ArrayBuffer | null>(null);
   const switchBufferRef = useRef<AudioBuffer | null>(null);
   const switchDecodingRef = useRef<Promise<AudioBuffer | null> | null>(null);
   const lastSwitchOffsetRef = useRef(0);
@@ -36,22 +35,22 @@ export const useRadioSound = () => {
   const songBufferRef = useRef<{ url: string; buffer: AudioBuffer } | null>(null);
   const lastSongRef = useRef<string | null>(null);
 
-  // Звук переключения маленький — подгружаем заранее
+  // Прогрев на старте: контекст создаётся «спящим» (без жеста он всё равно не запустится),
+  // а звук переключения и одна случайная песня заранее декодируются —
+  // чтобы первый тап звучал без задержки
   useEffect(() => {
-    let cancelled = false;
+    const id = window.setTimeout(() => {
+      const ctx = ensureContext();
+      if (!ctx) return;
 
-    void fetch(switchSound)
-      .then((response) => response.arrayBuffer())
-      .then((data) => {
-        if (!cancelled) switchRawRef.current = data;
-      })
-      .catch(() => {
-        // без звука всё остальное продолжает работать
-      });
+      void loadSwitchBuffer();
+      if (RADIO_MEDIA.length > 0) {
+        void loadSongBuffer(RADIO_MEDIA[Math.floor(Math.random() * RADIO_MEDIA.length)]);
+      }
+    }, 250);
 
-    return () => {
-      cancelled = true;
-    };
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(
@@ -140,15 +139,10 @@ export const useRadioSound = () => {
     if (!switchDecodingRef.current) {
       switchDecodingRef.current = (async () => {
         try {
-          let data = switchRawRef.current;
-          if (!data) {
-            const response = await fetch(switchSound);
-            data = await response.arrayBuffer();
-            switchRawRef.current = data;
-          }
+          const response = await fetch(switchSound);
+          const data = await response.arrayBuffer();
 
-          // decodeAudioData «съедает» буфер, поэтому отдаём копию
-          switchBufferRef.current = await ctx.decodeAudioData(data.slice(0));
+          switchBufferRef.current = await ctx.decodeAudioData(data);
         } catch {
           switchBufferRef.current = null;
         }
@@ -180,6 +174,14 @@ export const useRadioSound = () => {
   };
 
   const pickSong = () => {
+    // Если какая-то песня уже декодирована и это не та, что играла прошлой, —
+    // берём её: старт без задержки на загрузку и декодирование
+    const cachedUrl = songBufferRef.current?.url;
+    if (cachedUrl && cachedUrl !== lastSongRef.current) {
+      lastSongRef.current = cachedUrl;
+      return cachedUrl;
+    }
+
     let url = RADIO_MEDIA[Math.floor(Math.random() * RADIO_MEDIA.length)];
 
     if (RADIO_MEDIA.length > 1 && url === lastSongRef.current) {
