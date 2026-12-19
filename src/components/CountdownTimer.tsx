@@ -288,9 +288,9 @@ export const CountdownTimer = ({ countdown, enabled, onSwitch }: CountdownTimerP
           aria-hidden="true"
           style={{ animationDuration: `${travelMs}ms` }}
           className={cn(
-            "pointer-events-none absolute -bottom-3 -left-4 -right-1 -top-4 z-0 rounded-[1.2rem] transition-opacity duration-700 ease-out motion-reduce:transition-none",
-            // Пока стрелка видна — экран горит в полную силу, потом чуть приглушается
-            enabled ? (tuned ? "opacity-100" : "opacity-80") : "opacity-0",
+            "pointer-events-none absolute -bottom-3 -left-4 -right-1 -top-4 z-0 rounded-[1.2rem] transition-opacity ease-out motion-reduce:transition-none",
+            // Пока стрелка видна — экран горит в полную силу, с её уходом почти гаснет
+            enabled ? (tuned ? "opacity-100 duration-700" : "opacity-35 duration-[1400ms]") : "opacity-0 duration-700",
             warming && "screen-warm",
           )}
         >
