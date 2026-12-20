@@ -140,18 +140,6 @@
   }
 }
 
-/* Новая открытка «втекает» сквозь мягкое пятно, как акварель по мокрой бумаге */
-@keyframes dyad-iris-reveal {
-  from {
-    -webkit-mask-size: 0% 0%;
-    mask-size: 0% 0%;
-  }
-  to {
-    -webkit-mask-size: 340% 340%;
-    mask-size: 340% 340%;
-  }
-}
-
 /* Медленный «наезд» камеры для слайдов: заметный, но с запасом по краям */
 @keyframes dyad-kb-in {
   from {
@@ -612,17 +600,6 @@
 
   .rise {
     animation: dyad-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  /* Новая открытка проступает мягким пятном из случайной точки */
-  .iris-reveal {
-    -webkit-mask-image: radial-gradient(circle, #000 52%, transparent 72%);
-    mask-image: radial-gradient(circle, #000 52%, transparent 72%);
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
-    -webkit-mask-position: var(--reveal-x, 50%) var(--reveal-y, 45%);
-    mask-position: var(--reveal-x, 50%) var(--reveal-y, 45%);
-    animation: dyad-iris-reveal var(--reveal-dur, 4600ms) cubic-bezier(0.32, 0.1, 0.42, 1) both;
   }
 
   .lamp-in {

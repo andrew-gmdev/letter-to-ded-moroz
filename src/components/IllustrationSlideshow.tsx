@@ -1,6 +1,8 @@
-import { memo, useEffect, useRef, useState, type CSSProperties } from "react";
+import { memo, useEffect, useState, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
-
+import frostGlassFirst from "@/assets/frost-glass.jpg";
+import frostGlassSecond from "@/assets/frost-glass-2.jpg";
+import frostGlassThird from "@/assets/frost-glass-3.jpg";
 /** Подписи к знакомым открыткам; новые файлы из папки подхватываются сами. */
 const SLIDE_ALTS: Record<string, string> = {
   "new-year-1.png": "Новогодняя иллюстрация в стиле советской открытки",
@@ -58,20 +60,46 @@ const nextDeck = ({ current, pool }: Deck): Deck => {
   return { current: next, pool: available.filter((i) => i !== next) };
 };
 
-/** Сколько открытка стоит на экране спокойно. */
+/** Сколько слайд стоит на экране без движения вуали. */
 const HOLD_MS = 22000;
-/** Сколько новая открытка «втекает» мягким пятном. */
+/** Длительность ухода кадра под морозное стекло (и плавной смены без анимаций). */
+const FADE_MS = 2800;
+/** Проявление новой открытки — медленнее: морозный узор тает не сразу. */
 const REVEAL_MS = 4600;
 /** «Наезд камеры» идёт на весь показ слайда, чтобы движение было заметным. */
 const ZOOM_MS = 30000;
+/** Разгон к стеклу: кадр долго остаётся видимым, а к подложке выходит в последний момент. */
+const VEIL_IN = "cubic-bezier(0.55, 0, 0.9, 0.65)";
+/** Возврат из стекла: новая открытка проступает плавно, без рывка, а узор тает следом. */
+const VEIL_OUT = "cubic-bezier(0.32, 0.1, 0.42, 1)";
 
-type Phase = "hold" | "reveal";
+/** Подложки-«стёкла»: каждый переход показывает другое. */
+const FROST_BACKINGS = [frostGlassFirst, frostGlassSecond, frostGlassThird];
+
+type Phase = "hold" | "cover";
+
+/** Как показано морозное стекло: каждый переход — чуть другой ракурс. */
+type FrostView = {
+  flip: boolean;
+  zoom: number;
+  x: number;
+  y: number;
+  rotate: number;
+};
+
+const randomFrostView = (): FrostView => ({
+  flip: Math.random() < 0.5,
+  zoom: 1.06 + Math.random() * 0.18,
+  x: (Math.random() - 0.5) * 14,
+  y: (Math.random() - 0.5) * 10,
+  rotate: (Math.random() - 0.5) * 8,
+});
 
 type IllustrationSlideshowProps = {
   className?: string;
 };
 
-/** Полноэкранные «обои»: слайдшоу с медленным зумом и сменой через акварельное пятно. */
+/** Полноэкранные «обои»: слайдшоу с медленным зумом и сменой через морозное стекло. */
 export const IllustrationSlideshow = memo(({ className }: IllustrationSlideshowProps) => {
   const [deck, setDeck] = useState<Deck>(() => {
     const all = allSlideIndexes();
@@ -80,17 +108,23 @@ export const IllustrationSlideshow = memo(({ className }: IllustrationSlideshowP
     return { current: first, pool: all.filter((i) => i !== first) };
   });
   const index = deck.current;
-  const indexRef = useRef(index);
-  indexRef.current = index;
-
   const [phase, setPhase] = useState<Phase>("hold");
-  const [prev, setPrev] = useState<number | null>(null);
-  const [spot, setSpot] = useState({ x: 50, y: 45, id: 0 });
+  const [frostBacking, setFrostBacking] = useState(0);
+  const [frostView, setFrostView] = useState<FrostView>({
+    flip: false,
+    zoom: 1.08,
+    x: 0,
+    y: 0,
+    rotate: 0,
+  });
   const [reduceMotion, setReduceMotion] = useState(false);
 
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setReduceMotion(query.matches);
+    const sync = () => {
+      setReduceMotion(query.matches);
+      if (query.matches) setPhase("hold");
+    };
     sync();
     query.addEventListener("change", sync);
     return () => query.removeEventListener("change", sync);
@@ -105,21 +139,21 @@ export const IllustrationSlideshow = memo(({ className }: IllustrationSlideshowP
     const id = window.setTimeout(
       () => {
         if (phase === "hold") {
-          setPrev(indexRef.current);
-          setDeck(nextDeck);
-          // Пятно, через которое проступит новая открытка, каждый раз в новом месте
-          setSpot({
-            x: 18 + Math.random() * 64,
-            y: 22 + Math.random() * 56,
-            id: Date.now(),
+          // Заранее выбираем новое стекло и ракурс: пока вуаль ещё прозрачна,
+          // подмена не видна и не даёт рывка в момент появления текстуры.
+          setFrostBacking((current) => {
+            const shift = 1 + Math.floor(Math.random() * (FROST_BACKINGS.length - 1));
+            return (current + shift) % FROST_BACKINGS.length;
           });
-          setPhase("reveal");
+          setFrostView(randomFrostView());
+          setPhase("cover");
         } else {
-          setPrev(null);
+          // Под морозным стеклом подменяем слайд и медленно проявляем новый кадр.
+          setDeck(nextDeck);
           setPhase("hold");
         }
       },
-      phase === "hold" ? HOLD_MS : REVEAL_MS,
+      phase === "hold" ? HOLD_MS : FADE_MS,
     );
 
     return () => window.clearTimeout(id);
@@ -129,29 +163,18 @@ export const IllustrationSlideshow = memo(({ className }: IllustrationSlideshowP
     <div className={cn("relative h-full w-full overflow-hidden bg-ink", className)}>
       {SLIDES.map((slide, i) => {
         const isActive = i === index;
-        const isPrev = i === prev && !isActive;
-        const shown = isActive || isPrev;
 
         return (
           <div
             key={slide.src}
             aria-hidden={!isActive}
-            className={cn(
-              "absolute inset-0",
-              isActive && "z-10",
-              // Прежняя открытка остаётся под новой, пока та проступает сквозь мягкое пятно
-              isActive && !reduceMotion && phase === "reveal" && "iris-reveal",
-            )}
-            style={
-              {
-                opacity: shown ? 1 : 0,
-                visibility: reduceMotion || shown ? "visible" : "hidden",
-                transition: reduceMotion ? `opacity ${REVEAL_MS}ms ease-in-out` : undefined,
-                "--reveal-x": `${spot.x}%`,
-                "--reveal-y": `${spot.y}%`,
-                "--reveal-dur": `${REVEAL_MS}ms`,
-              } as CSSProperties
-            }
+            className="absolute inset-0"
+            style={{
+              opacity: isActive ? 1 : 0,
+              // Спрятанные кадры не участвуют в отрисовке: их не нужно держать на экране
+              visibility: reduceMotion || isActive ? "visible" : "hidden",
+              transition: reduceMotion ? `opacity ${FADE_MS}ms ease-in-out` : undefined,
+            }}
           >
             <img
               src={slide.src}
@@ -160,14 +183,51 @@ export const IllustrationSlideshow = memo(({ className }: IllustrationSlideshowP
               decoding="async"
               className={cn(
                 "h-full w-full object-cover",
-                !reduceMotion && shown && (i % 2 === 0 ? "kb-in" : "kb-out"),
-                !reduceMotion && shown && "will-change-transform",
+                !reduceMotion && isActive && (i % 2 === 0 ? "kb-in" : "kb-out"),
+                !reduceMotion && isActive && "will-change-transform",
               )}
               style={{ "--kb-dur": `${ZOOM_MS}ms` } as CSSProperties}
             />
           </div>
         );
       })}
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden bg-paper will-change-[opacity]"
+        style={{
+          opacity: !reduceMotion && phase === "cover" ? 1 : 0,
+          transition: reduceMotion
+            ? undefined
+            : `opacity ${phase === "cover" ? FADE_MS : REVEAL_MS}ms ${
+                phase === "cover" ? VEIL_IN : VEIL_OUT
+              }`,
+        }}
+      >
+        {/* Фотографии мороза на стекле: едва заметная текстура на бумаге */}
+        {FROST_BACKINGS.map((backing, i) => {
+          const isShown = i === frostBacking;
+
+          return (
+            <img
+              key={backing}
+              src={backing}
+              alt=""
+              draggable={false}
+              decoding="async"
+              className={cn(
+                "absolute inset-0 h-full w-full object-cover",
+                isShown ? "opacity-45" : "opacity-0",
+              )}
+              style={{
+                transform: `translate(${frostView.x}%, ${frostView.y}%) rotate(${
+                  frostView.rotate * (frostView.flip ? -1 : 1)
+                }deg) scale(${frostView.zoom * (frostView.flip ? -1 : 1)}, ${frostView.zoom})`,
+              }}
+            />
+          );
+        })}
+      </div>
     </div>
   );
 });
