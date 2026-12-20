@@ -109,6 +109,7 @@ export const IllustrationSlideshow = memo(({ className }: IllustrationSlideshowP
   });
   const index = deck.current;
   const [phase, setPhase] = useState<Phase>("hold");
+  const [revealId, setRevealId] = useState(0);
   const [frostBacking, setFrostBacking] = useState(0);
   const [frostView, setFrostView] = useState<FrostView>({
     flip: false,
@@ -150,6 +151,7 @@ export const IllustrationSlideshow = memo(({ className }: IllustrationSlideshowP
         } else {
           // Под морозным стеклом подменяем слайд и медленно проявляем новый кадр.
           setDeck(nextDeck);
+          setRevealId((current) => current + 1);
           setPhase("hold");
         }
       },
@@ -168,7 +170,11 @@ export const IllustrationSlideshow = memo(({ className }: IllustrationSlideshowP
           <div
             key={slide.src}
             aria-hidden={!isActive}
-            className="absolute inset-0"
+            className={cn(
+              "absolute inset-0",
+              // Новый кадр «садится» на место: лёгкий доворот и мягкая яркость в начале
+              !reduceMotion && isActive && "slide-settle",
+            )}
             style={{
               opacity: isActive ? 1 : 0,
               // Спрятанные кадры не участвуют в отрисовке: их не нужно держать на экране
@@ -194,16 +200,29 @@ export const IllustrationSlideshow = memo(({ className }: IllustrationSlideshowP
 
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden bg-paper will-change-[opacity]"
+        className="pointer-events-none absolute inset-0 overflow-hidden bg-paper will-change-[opacity,transform]"
         style={{
           opacity: !reduceMotion && phase === "cover" ? 1 : 0,
+          // Стекло не просто проявляется — оно слегка надвигается и поворачивается,
+          // а пока тает, продолжает медленно плыть
+          transform: reduceMotion
+            ? undefined
+            : phase === "cover"
+              ? "scale(1.05) rotate(0.5deg)"
+              : "scale(1.12) rotate(-0.8deg)",
           transition: reduceMotion
             ? undefined
             : `opacity ${phase === "cover" ? FADE_MS : REVEAL_MS}ms ${
                 phase === "cover" ? VEIL_IN : VEIL_OUT
+              }, transform ${phase === "cover" ? FADE_MS : REVEAL_MS}ms ${
+                phase === "cover" ? VEIL_IN : VEIL_OUT
               }`,
         }}
       >
+        {/* Блик, пробегающий по тающему стеклу */}
+        {!reduceMotion && phase === "hold" && revealId > 0 && (
+          <span key={revealId} className="frost-glare" />
+        )}
         {/* Фотографии мороза на стекле: едва заметная текстура на бумаге */}
         {FROST_BACKINGS.map((backing, i) => {
           const isShown = i === frostBacking;
