@@ -140,19 +140,19 @@
   }
 }
 
-/* Медленный «наезд» камеры для слайдов: с запасом по краям, чтобы открытка не обрезалась */
+/* Медленный «наезд» камеры для слайдов: заметный, но с запасом по краям */
 @keyframes dyad-kb-in {
   from {
     transform: scale(1);
   }
   to {
-    transform: scale(1.09);
+    transform: scale(1.14);
   }
 }
 
 @keyframes dyad-kb-out {
   from {
-    transform: scale(1.08);
+    transform: scale(1.13);
   }
   to {
     transform: scale(1);
