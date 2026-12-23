@@ -4,7 +4,9 @@ import frostBackdrop from "@/assets/frost-backdrop.jpg";
 
 type GreetingVideoProps = {
   src: string;
-  /** Видео готово к показу: кадр разобран, картинка вписана, воспроизведение запущено. */
+  /** Пора запускать показ: белое уже начало таять. */
+  play: boolean;
+  /** Видео готово к показу: кадр разобран, картинка вписана. */
   onReady: () => void;
   /** Видео доиграло до конца. */
   onEnded: () => void;
@@ -80,7 +82,7 @@ const findContentBox = (video: HTMLVideoElement): Crop | null => {
 };
 
 /** Полноэкранное видео поздравления. Если браузер не пустил звук сам — просит одно касание. */
-export const GreetingVideo = ({ src, onReady, onEnded }: GreetingVideoProps) => {
+export const GreetingVideo = ({ src, play, onReady, onEnded }: GreetingVideoProps) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [blocked, setBlocked] = useState(false);
@@ -155,7 +157,6 @@ export const GreetingVideo = ({ src, onReady, onEnded }: GreetingVideoProps) => 
       }
 
       setReady(true);
-      start();
 
       if (!notifiedRef.current) {
         notifiedRef.current = true;
@@ -174,6 +175,13 @@ export const GreetingVideo = ({ src, onReady, onEnded }: GreetingVideoProps) => 
       video.removeEventListener("seeked", onSeeked);
     };
   }, []);
+
+  // Показ стартует ровно тогда, когда белое начинает таять — звук не звучит раньше картинки
+  useEffect(() => {
+    if (!ready || !play) return;
+    start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, play]);
 
   // Вписываем найденную картинку в экран целиком, без обрезки
   const layout = (() => {

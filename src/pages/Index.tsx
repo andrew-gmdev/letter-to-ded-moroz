@@ -85,6 +85,7 @@ const Index = () => {
   const replayGreeting = () => {
     if (!GREETING_VIDEO) return;
 
+    fadeOut();
     setPlayKey((current) => current + 1);
     setPhase("cover");
   };
@@ -208,6 +209,7 @@ const Index = () => {
         <GreetingVideo
           key={playKey}
           src={GREETING_VIDEO as string}
+          play={phase === "video"}
           onReady={() => setPhase("video")}
           onEnded={() => setPhase("cover-end")}
         />
