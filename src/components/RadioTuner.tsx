@@ -19,8 +19,8 @@ export const RadioDial = ({ active, position, travelMs, inside, needleRef }: Rad
   <span
     aria-hidden="true"
     className={cn(
-      "pointer-events-none absolute inset-x-0 block transition-opacity duration-500 ease-out",
-      inside ? "bottom-1 top-1" : "-bottom-2 -top-3",
+      "pointer-events-none absolute block transition-opacity duration-500 ease-out",
+      inside ? "bottom-1 left-4 right-4 top-1" : "-bottom-2 -top-3 inset-x-0",
       active ? "opacity-100" : "opacity-0",
     )}
   >
