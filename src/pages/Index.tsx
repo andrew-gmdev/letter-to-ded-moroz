@@ -34,6 +34,9 @@ const Index = () => {
   const [phase, setPhase] = useState<Phase>("idle");
   const { fadeOut } = radio;
   const frostRef = useRef<HTMLImageElement | null>(null);
+  const radioAutoDoneRef = useRef(false);
+  const radioEnabledRef = useRef(radio.enabled);
+  radioEnabledRef.current = radio.enabled;
 
   // Морозные узоры держим уже раскодированными, чтобы появлялись сразу рисунком, а не синим пятном
   useEffect(() => {
@@ -48,14 +51,23 @@ const Index = () => {
     if (clockActive) fadeOut();
   }, [clockActive, fadeOut]);
 
-  // Поздравление закончилось — радио включается само, когда белое уже растаяло
+  // Поздравление закончилось — радио включается само ровно один раз, когда белое растаяло
   useEffect(() => {
-    if (phase !== "after" || radio.enabled) return;
+    if (phase !== "after") {
+      radioAutoDoneRef.current = false;
+      return;
+    }
 
-    const id = window.setTimeout(() => radio.toggleRadio(), RADIO_ON_DELAY_MS);
+    if (radioAutoDoneRef.current) return;
+
+    const id = window.setTimeout(() => {
+      radioAutoDoneRef.current = true;
+      if (!radioEnabledRef.current) radio.toggleRadio();
+    }, RADIO_ON_DELAY_MS);
+
     return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase, radio.enabled]);
+  }, [phase]);
 
   // Надпись «С Новым Годом!» проступает уже поверх часов, медленно
   useEffect(() => {
