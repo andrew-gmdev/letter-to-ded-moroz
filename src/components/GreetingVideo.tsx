@@ -17,7 +17,7 @@ let cachedCrop: Crop | null = null;
 
 /** Мягкие края видео: одинаковая ширина растворения со всех сторон, в пикселях. */
 const FEATHER_MASK =
-  "linear-gradient(to right, transparent 0px, black 80px, black calc(100% - 80px), transparent 100%), linear-gradient(to bottom, transparent 0px, black 80px, black calc(100% - 80px), transparent 100%)";
+  "linear-gradient(to right, transparent 0px, black 50px, black calc(100% - 50px), transparent 100%), linear-gradient(to bottom, transparent 0px, black 50px, black calc(100% - 50px), transparent 100%)";
 
 const FEATHER_STYLE: CSSProperties = {
   WebkitMaskImage: FEATHER_MASK,
