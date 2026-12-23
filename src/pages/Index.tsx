@@ -133,7 +133,7 @@ const Index = () => {
         <div
           className={cn(
             "mt-10 transition-opacity sm:mt-16",
-            titleVisible ? "opacity-100 duration-[4200ms] ease-out" : "opacity-0 duration-300",
+            titleVisible ? "opacity-100 duration-[3000ms] ease-out" : "opacity-0 duration-300",
           )}
         >
           <div className="rise flex flex-col items-center gap-1 sm:gap-2">
@@ -196,7 +196,7 @@ const Index = () => {
 
       {/* На финальной открытке год переезжает вниз, к подножию картинки */}
       {clockActive && titleVisible && (
-        <p className="rise pointer-events-none absolute inset-x-0 bottom-[calc(2.6rem+env(safe-area-inset-bottom,0px))] z-40 text-center font-display text-[clamp(3.6rem,15vw,8rem)] leading-none text-crimson [text-shadow:0_0_22px_hsl(39_63%_94%_/_0.95),0_0_54px_hsl(42_85%_80%_/_0.75),0_6px_20px_hsl(20_40%_20%_/_0.3)]">
+        <p className="fade-in-slow pointer-events-none absolute inset-x-0 bottom-[calc(2.6rem+env(safe-area-inset-bottom,0px))] z-40 text-center font-display text-[clamp(3.6rem,15vw,8rem)] leading-none text-crimson [text-shadow:0_0_22px_hsl(39_63%_94%_/_0.95),0_0_54px_hsl(42_85%_80%_/_0.75),0_6px_20px_hsl(20_40%_20%_/_0.3)]">
         {countdown.targetYear}
       </p>
       )}

@@ -187,6 +187,15 @@
   }
 }
 
+@keyframes dyad-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 /* Кнопка питания просто проявляется на своём месте — без сдвигов */
 @keyframes dyad-lamp-fade {
   from {
@@ -602,6 +611,10 @@
     animation: dyad-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
+  .fade-in-slow {
+    animation: dyad-fade-in 3s ease-out both;
+  }
+
   .lamp-in {
     animation: dyad-lamp-fade 0.4s ease-out 700ms both;
   }
@@ -884,6 +897,7 @@
   .kb-in,
   .kb-out,
   .rise,
+  .fade-in-slow,
   .lamp-in,
   .screen-warm,
   .lamp-face--warm,
