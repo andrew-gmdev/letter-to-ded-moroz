@@ -3,6 +3,8 @@ import { Play } from "lucide-react";
 
 type GreetingVideoProps = {
   src: string;
+  /** Показывать ли видео: оно всегда наготове и стартует с первого кадра. */
+  visible: boolean;
   /** Видео доиграло до конца. */
   onEnded: () => void;
 };
@@ -80,7 +82,7 @@ const findContentBox = (video: HTMLVideoElement): Crop | null => {
 };
 
 /** Полноэкранное видео поздравления. Если браузер не пустил звук сам — просит одно касание. */
-export const GreetingVideo = ({ src, onEnded }: GreetingVideoProps) => {
+export const GreetingVideo = ({ src, visible, onEnded }: GreetingVideoProps) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [blocked, setBlocked] = useState(false);
@@ -102,12 +104,10 @@ export const GreetingVideo = ({ src, onEnded }: GreetingVideoProps) => {
     }
   };
 
-  // Запускаем сразу, без перемоток и ожиданий
+  // Видео всегда загружено заранее; показ стартует с первого кадра, как только его показали
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-
-    start();
 
     const onMeta = () => {
       if (!video.videoWidth || !video.videoHeight) return;
@@ -149,6 +149,26 @@ export const GreetingVideo = ({ src, onEnded }: GreetingVideoProps) => {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Показ с самого начала, когда видео вышло на экран; в остальное время — пауза
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    if (!visible) {
+      video.pause();
+      return;
+    }
+
+    try {
+      video.currentTime = 0;
+    } catch {
+      // перемотать не вышло — играем как есть
+    }
+
+    start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible]);
 
   // Размер экрана — чтобы вписать в него саму картинку из видео
   useEffect(() => {
@@ -208,14 +228,17 @@ export const GreetingVideo = ({ src, onEnded }: GreetingVideoProps) => {
   })();
 
   return (
-    <div ref={containerRef} className="absolute inset-0 z-[60] overflow-hidden">
+    <div
+      ref={containerRef}
+      className={`absolute inset-0 z-[60] overflow-hidden ${visible ? "visible" : "invisible"}`}
+    >
       {/* Само видео с мягкими, растворёнными краями */}
       <div style={{ ...layout.frame, ...FEATHER_STYLE }}>
         <video
           ref={videoRef}
           src={src}
           playsInline
-          autoPlay
+          preload="auto"
           style={layout.video}
           onEnded={onEnded}
           onError={onEnded}

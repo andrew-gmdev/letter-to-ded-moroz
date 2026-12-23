@@ -34,7 +34,6 @@ const Index = () => {
   const [clockActive, setClockActive] = useState(false);
   const [titleVisible, setTitleVisible] = useState(true);
   const [phase, setPhase] = useState<Phase>("idle");
-  const [playKey, setPlayKey] = useState(0);
   const { fadeOut } = radio;
   const frostRef = useRef<HTMLImageElement | null>(null);
 
@@ -108,13 +107,12 @@ const Index = () => {
 
     // Повтор — радио затихает быстро, чтобы не мешать звуку видео
     fadeOut(600);
-    setPlayKey((current) => current + 1);
     setPhase("video");
   };
 
   const celebrate = phase === "after";
   const clockMounted = phase === "idle" || phase === "pause" || phase === "cover";
-  const videoMounted = (phase === "video" || phase === "cover-end") && GREETING_VIDEO;
+  const videoMounted = Boolean(GREETING_VIDEO) && (phase === "video" || phase === "cover-end");
 
   const whiteClass =
     phase === "cover"
@@ -248,11 +246,11 @@ const Index = () => {
         )}
       />
 
-      {/* Видео поздравления: появляется из белого и уходит в белое */}
-      {videoMounted && (
+      {/* Видео поздравления: всегда наготове, появляется из белого и уходит в белое */}
+      {GREETING_VIDEO && (
         <GreetingVideo
-          key={playKey}
-          src={GREETING_VIDEO as string}
+          src={GREETING_VIDEO}
+          visible={videoMounted}
           onEnded={() => setPhase("cover-end")}
         />
       )}
