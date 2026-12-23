@@ -14,9 +14,9 @@ type Crop = { x: number; y: number; w: number; h: number };
 
 const FULL_FRAME: Crop = { x: 0, y: 0, w: 1, h: 1 };
 
-/** Мягкие края видео: по краям растворяется, чтобы перейти в морозный фон. */
+/** Мягкие края видео: одинаковая ширина растворения со всех сторон, в пикселях. */
 const FEATHER_MASK =
-  "linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 7%, black 93%, transparent 100%)";
+  "linear-gradient(to right, transparent 0px, black 56px, black calc(100% - 56px), transparent 100%), linear-gradient(to bottom, transparent 0px, black 56px, black calc(100% - 56px), transparent 100%)";
 
 const FEATHER_STYLE: CSSProperties = {
   WebkitMaskImage: FEATHER_MASK,
