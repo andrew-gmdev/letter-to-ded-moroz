@@ -62,14 +62,14 @@ export const RadioIdle = ({ enabled, onEnable }: RadioIdleProps) => {
   }, [enabled]);
 
   return (
-    <section className="flex min-w-0 w-full max-w-3xl flex-1 flex-col items-center gap-3 sm:gap-5">
+    <section className="flex min-w-0 w-full max-w-3xl flex-1 flex-col items-center gap-3 font-counter opacity-90 sm:gap-5">
       <span className="sr-only">Радио</span>
 
       <button
         type="button"
         onClick={tune}
         aria-label="Переключить радиостанцию"
-        className="relative block h-[clamp(4.4rem,17.5vw,6.8rem)] w-full cursor-pointer select-none rounded-2xl border border-gold-soft/30 [-webkit-tap-highlight-color:transparent] focus:outline-none"
+        className="relative block h-[clamp(5.2rem,20vw,7.6rem)] w-full cursor-pointer select-none rounded-2xl border border-gold-soft/30 [-webkit-tap-highlight-color:transparent] focus:outline-none"
       >
         {/* Экран: горизонтальные полоски */}
         <span aria-hidden="true" className="absolute inset-x-5 inset-y-4 flex flex-col justify-between sm:inset-x-8">
@@ -81,10 +81,10 @@ export const RadioIdle = ({ enabled, onEnable }: RadioIdleProps) => {
 
         {/* Частота станции */}
         <span className="text-glow relative flex h-full w-full items-center justify-center gap-1.5">
-          <span className="dial-digit text-[clamp(1.9rem,7.4vw,3.1rem)] font-light leading-none tabular-nums">
+          <span className="dial-digit text-[clamp(2rem,8.4vw,3.4rem)] font-light leading-none tabular-nums">
             {STATIONS[station].freq}
           </span>
-          <span className="text-[0.6rem] leading-none tracking-[0.28em] text-gold-soft/80 sm:text-[0.72rem]">
+          <span className="text-[0.62rem] leading-none tracking-[0.28em] text-gold-soft/80 sm:text-[0.78rem]">
             УКВ
           </span>
         </span>

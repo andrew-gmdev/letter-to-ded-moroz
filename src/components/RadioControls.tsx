@@ -19,10 +19,16 @@ const glassHighlight =
 type RadioPowerButtonProps = {
   enabled: boolean;
   onToggle: () => void;
+  /** Ставить ли кнопку по верхней границе цифр отсчёта (для экрана без отсчёта — по центру). */
+  withCounterOffset?: boolean;
 };
 
 /** Кнопка питания радио: узкая пластина с ребристой красной лампой во всю лицевую сторону. */
-export const RadioPowerButton = ({ enabled, onToggle }: RadioPowerButtonProps) => {
+export const RadioPowerButton = ({
+  enabled,
+  onToggle,
+  withCounterOffset = true,
+}: RadioPowerButtonProps) => {
   // При запуске приложения лампа один раз «прогревается» красным и гаснет
   const [warming, setWarming] = useState(true);
 
@@ -40,7 +46,7 @@ export const RadioPowerButton = ({ enabled, onToggle }: RadioPowerButtonProps) =
       onClick={onToggle}
       aria-pressed={enabled}
       aria-label={enabled ? "Выключить радио" : "Включить радио"}
-      className={cn(plate, "lamp-in", topOffset)}
+      className={cn(plate, "lamp-in", withCounterOffset && topOffset)}
     >
       {/* Невидимое поле вокруг пластины: сама лампа маленькая, а попасть по ней пальцем легко */}
       <span aria-hidden="true" className="absolute -inset-x-1 -inset-y-2" />
