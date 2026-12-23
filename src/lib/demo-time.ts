@@ -1,18 +1,19 @@
 /**
- * Сдвиг часов для проверки новогодних сценариев без ожидания полуночи.
- * По умолчанию время «за 2 минуты до Нового года», чтобы часы можно было увидеть сразу:
+ * Тестовый сдвиг часов, чтобы проверять новогодние сценарии без ожидания полуночи:
  *   ?demo        — за 10 секунд до Нового года
  *   ?at=23:59:30 — за указанное владивостокское время до полуночи
- *   ?real        — настоящее время, без сдвига
+ * Без этих пометок время настоящее.
  */
 export const getDemoOffset = (newYearTarget: number) => {
   if (typeof window === "undefined") return 0;
 
   const params = new URLSearchParams(window.location.search);
+  let secondsBeforeMidnight: number | null = null;
 
-  if (params.has("real")) return 0;
+  if (params.has("demo")) {
+    secondsBeforeMidnight = 10;
+  }
 
-  let secondsBeforeMidnight = params.has("demo") ? 10 : 120;
   const at = params.get("at");
 
   if (at) {
@@ -28,6 +29,8 @@ export const getDemoOffset = (newYearTarget: number) => {
       }
     }
   }
+
+  if (secondsBeforeMidnight === null) return 0;
 
   return newYearTarget - secondsBeforeMidnight * 1000 - Date.now();
 };

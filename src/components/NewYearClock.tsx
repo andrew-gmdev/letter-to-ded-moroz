@@ -64,14 +64,14 @@ export const NewYearClock = ({ targetEpoch, msLeft, onActiveChange }: NewYearClo
   const [armed, setArmed] = useState(false);
   const [angles, setAngles] = useState({ hour: 0, minute: 0, second: 0 });
   const anglesRef = useRef({ hour: 0, minute: 0, second: 0 });
-  const startRef = useRef<{ targetEpoch: number; remaining: number; at: number } | null>(null);
+  const startRef = useRef<{ targetEpoch: number; targetRealEpoch: number } | null>(null);
   const chimeRef = useRef<HTMLAudioElement | null>(null);
 
   // Всплываем ровно за минуту до Нового года
   useEffect(() => {
     if (startRef.current || msLeft <= 0 || msLeft > REVEAL_MS) return;
 
-    startRef.current = { targetEpoch, remaining: msLeft, at: performance.now() };
+    startRef.current = { targetEpoch, targetRealEpoch: Date.now() + msLeft };
     const initial = anglesAt(targetEpoch - msLeft);
     anglesRef.current = initial;
     setAngles(initial);
@@ -114,7 +114,7 @@ export const NewYearClock = ({ targetEpoch, msLeft, onActiveChange }: NewYearClo
     let chimeStarted = false;
 
     const step = () => {
-      const toMidnight = start.remaining - (performance.now() - start.at);
+      const toMidnight = start.targetRealEpoch - Date.now();
 
       if (toMidnight <= -LINGER_MS) {
         chimeRef.current?.pause();
