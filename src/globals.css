@@ -442,6 +442,18 @@
   }
 }
 
+/* Полоски на экране выключенного отсчёта: дышат, пока играет радио */
+@keyframes dyad-eq {
+  0% {
+    transform: scaleY(0.35);
+    opacity: 0.5;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 0.95;
+  }
+}
+
 /* Свечи дышат медленно и плавно, как настоящее пламя */
 @keyframes dyad-candle-glow {
   0%,
@@ -837,6 +849,12 @@
     animation: dyad-title-flicker 4.5s ease-in-out infinite;
   }
 
+  /* Вертикальные полосы на экране радио */
+  .eq-bar {
+    transform-origin: 50% 100%;
+    animation: dyad-eq var(--eq-dur, 0.9s) ease-in-out var(--eq-delay, 0s) infinite alternate;
+  }
+
   /* Свечи и бенгальские огни на открытке */
   .candle-glow {
     mix-blend-mode: screen;
@@ -910,6 +928,10 @@
   .sparkler-glow {
     animation: none;
     opacity: 0.7;
+  }
+
+  .eq-bar {
+    animation: none;
   }
 
   .clock-veil {
