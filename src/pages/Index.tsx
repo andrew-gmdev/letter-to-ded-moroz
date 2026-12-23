@@ -171,7 +171,11 @@ const Index = () => {
           <div className="flex w-full items-center justify-center gap-3 sm:gap-5">
             {/* Пустое место слева — ровно под ширину кнопки питания, чтобы экран стоял по центру */}
             <span aria-hidden="true" className="w-5 shrink-0 sm:w-6" />
-            <RadioIdle enabled={radio.enabled} onEnable={radio.playSwitch} />
+            <RadioIdle
+              enabled={radio.enabled}
+              onEnable={radio.playSwitch}
+              onToggle={radio.toggleRadio}
+            />
             <RadioPowerButton
               enabled={radio.enabled}
               onToggle={radio.toggleRadio}

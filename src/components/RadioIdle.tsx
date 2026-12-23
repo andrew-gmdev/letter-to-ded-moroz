@@ -29,6 +29,8 @@ type RadioIdleProps = {
   enabled: boolean;
   /** Запуск эфира и шума настройки. */
   onEnable: (travelMs: number) => void;
+  /** Включение радио, если оно выключено. */
+  onToggle: () => void;
 };
 
 /**
@@ -36,7 +38,7 @@ type RadioIdleProps = {
  * радиолах: сверху УКВ, снизу длинные волны, между ними полоса настройки и наша стрелка.
  * Тап по экрану переключает станцию.
  */
-export const RadioIdle = ({ enabled, onEnable }: RadioIdleProps) => {
+export const RadioIdle = ({ enabled, onEnable, onToggle }: RadioIdleProps) => {
   const [station, setStation] = useState(3);
   const [travelMs, setTravelMs] = useState(1100);
 
@@ -57,7 +59,7 @@ export const RadioIdle = ({ enabled, onEnable }: RadioIdleProps) => {
     onEnable(nextTravel);
   };
 
-  // Включили радио — стрелка переезжает на новую станцию, начинается эфир
+  // Включили радио — стрелка один раз переезжает на новую станцию, начинается эфир
   useEffect(() => {
     if (!enabled) return;
 
@@ -65,14 +67,24 @@ export const RadioIdle = ({ enabled, onEnable }: RadioIdleProps) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled]);
 
+  /** Тап по выключенному экрану просто включает радио; включённый — переключает станцию. */
+  const handleTap = () => {
+    if (!enabled) {
+      onToggle();
+      return;
+    }
+
+    tune();
+  };
+
   return (
     <section className="flex min-w-0 w-full max-w-3xl flex-1 flex-col items-center gap-3 font-counter opacity-90 sm:gap-5">
       <span className="sr-only">Радио</span>
 
       <button
         type="button"
-        onClick={tune}
-        aria-label="Переключить радиостанцию"
+        onClick={handleTap}
+        aria-label={enabled ? "Переключить радиостанцию" : "Включить радио"}
         className="relative block h-[clamp(5.6rem,21vw,8rem)] w-full cursor-pointer select-none rounded-2xl border border-gold-soft/30 [-webkit-tap-highlight-color:transparent] focus:outline-none"
       >
         {/* Шкала приёмника: УКВ сверху, длинные волны снизу, меж ними полоса настройки */}
