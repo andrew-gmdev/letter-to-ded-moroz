@@ -3,13 +3,14 @@ import { RadioDial } from "@/components/RadioTuner";
 import { useFlicker } from "@/hooks/use-flicker";
 import { cn } from "@/lib/utils";
 
+/** Ретро-шкала УКВ: частоты советского диапазона. */
 const STATIONS = [
-  { pos: 0.09, freq: "87.9" },
-  { pos: 0.23, freq: "90.4" },
-  { pos: 0.38, freq: "92.8" },
-  { pos: 0.54, freq: "96.2" },
-  { pos: 0.7, freq: "101.5" },
-  { pos: 0.86, freq: "104.7" },
+  { pos: 0.09, freq: "66.2" },
+  { pos: 0.23, freq: "67.4" },
+  { pos: 0.38, freq: "68.8" },
+  { pos: 0.54, freq: "70.1" },
+  { pos: 0.7, freq: "71.5" },
+  { pos: 0.86, freq: "73.0" },
 ];
 
 /** Высоты вертикальных полос экрана (в процентах). */
@@ -104,7 +105,7 @@ export const RadioIdle = ({ enabled, onEnable }: RadioIdleProps) => {
               {STATIONS[station].freq}
             </span>
             <span className="text-[0.6rem] leading-none tracking-[0.28em] text-gold-soft/80 sm:text-[0.72rem]">
-              FM
+              УКВ
             </span>
           </span>
         </span>
