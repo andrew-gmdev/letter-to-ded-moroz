@@ -8,16 +8,19 @@ type RadioDialProps = {
   position: number;
   /** Сколько миллисекунд стрелка едет до нового положения. */
   travelMs: number;
+  /** Держать шкалу и стрелку внутри экрана, а не над ним. */
+  inside?: boolean;
   /** Ссылка на стрелку — по ней считаются «искры» на цифрах. */
   needleRef?: Ref<HTMLSpanElement>;
 };
 
 /** Шкала настройки и тонкая светящаяся стрелка позади счётчика. */
-export const RadioDial = ({ active, position, travelMs, needleRef }: RadioDialProps) => (
+export const RadioDial = ({ active, position, travelMs, inside, needleRef }: RadioDialProps) => (
   <span
     aria-hidden="true"
     className={cn(
-      "pointer-events-none absolute inset-x-0 -bottom-2 -top-3 block transition-opacity duration-500 ease-out",
+      "pointer-events-none absolute inset-x-0 block transition-opacity duration-500 ease-out",
+      inside ? "bottom-1 top-1" : "-bottom-2 -top-3",
       active ? "opacity-100" : "opacity-0",
     )}
   >

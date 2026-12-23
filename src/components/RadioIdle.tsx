@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 import { RadioDial } from "@/components/RadioTuner";
 import { useFlicker } from "@/hooks/use-flicker";
 import { cn } from "@/lib/utils";
@@ -12,9 +12,6 @@ const STATIONS = [
   { pos: 0.7, freq: "71.5" },
   { pos: 0.86, freq: "73.0" },
 ];
-
-/** Высоты вертикальных полос экрана (в процентах). */
-const BARS = [38, 62, 46, 78, 54, 92, 64, 74, 48, 84, 58, 70, 42, 88, 50, 66, 40, 60];
 
 /** Случайная станция: не текущая и не соседняя, чтобы ход стрелки не угадывался. */
 const pickStation = (current: number) => {
@@ -32,8 +29,8 @@ type RadioIdleProps = {
 };
 
 /**
- * Радио после праздника: вместо отсчёта — экран с вертикальными полосками и частотой
- * станции, шкала и стрелка настройки всегда на месте. Тап по экрану переключает станцию.
+ * Радио после праздника: вместо отсчёта — экран с горизонтальными полосками и частотой
+ * станции. Шкала настройки и стрелка живут внутри экрана. Тап по экрану меняет станцию.
  */
 export const RadioIdle = ({ enabled, onEnable }: RadioIdleProps) => {
   const [station, setStation] = useState(3);
@@ -65,7 +62,7 @@ export const RadioIdle = ({ enabled, onEnable }: RadioIdleProps) => {
   }, [enabled]);
 
   return (
-    <section className="flex min-w-0 w-full max-w-3xl flex-1 flex-col items-center font-counter opacity-90">
+    <section className="flex min-w-0 w-full max-w-3xl flex-1 flex-col items-center gap-3 sm:gap-5">
       <span className="sr-only">Радио</span>
 
       <button
@@ -74,41 +71,26 @@ export const RadioIdle = ({ enabled, onEnable }: RadioIdleProps) => {
         aria-label="Переключить радиостанцию"
         className="relative block h-[clamp(4.4rem,17.5vw,6.8rem)] w-full cursor-pointer select-none rounded-2xl border border-gold-soft/30 [-webkit-tap-highlight-color:transparent] focus:outline-none"
       >
-        <RadioDial active position={STATIONS[station].pos} travelMs={travelMs} />
+        {/* Экран: горизонтальные полоски */}
+        <span aria-hidden="true" className="absolute inset-x-5 inset-y-4 flex flex-col justify-between sm:inset-x-8">
+          <span className="block h-px w-full bg-gold-soft/25" />
+          <span className="block h-px w-[88%] self-center bg-gold-soft/20" />
+          <span className="block h-px w-[88%] self-center bg-gold-soft/20" />
+          <span className="block h-px w-full bg-gold-soft/25" />
+        </span>
 
-        {/* Экран: вертикальные полосы и частота станции */}
-        <span className="relative z-10 flex h-full w-full items-center justify-center overflow-hidden rounded-2xl px-5 sm:px-8">
-          <span
-            aria-hidden="true"
-            className="absolute inset-x-5 bottom-0 top-6 flex items-end justify-between sm:inset-x-8"
-          >
-            {BARS.map((height, index) => (
-              <span
-                key={index}
-                className={cn(
-                  "block w-px rounded-full bg-gold-soft/45",
-                  enabled && "eq-bar",
-                )}
-                style={
-                  {
-                    height: `${height}%`,
-                    "--eq-delay": `${(index % 7) * 90}ms`,
-                    "--eq-dur": `${700 + (index % 5) * 90}ms`,
-                  } as CSSProperties
-                }
-              />
-            ))}
+        {/* Частота станции */}
+        <span className="text-glow relative flex h-full w-full items-center justify-center gap-1.5">
+          <span className="dial-digit text-[clamp(1.9rem,7.4vw,3.1rem)] font-light leading-none tabular-nums">
+            {STATIONS[station].freq}
           </span>
-
-          <span className="text-glow relative z-10 flex items-baseline gap-1.5">
-            <span className="dial-digit text-[clamp(1.9rem,7.4vw,3.1rem)] font-light leading-none tabular-nums">
-              {STATIONS[station].freq}
-            </span>
-            <span className="text-[0.6rem] leading-none tracking-[0.28em] text-gold-soft/80 sm:text-[0.72rem]">
-              УКВ
-            </span>
+          <span className="text-[0.6rem] leading-none tracking-[0.28em] text-gold-soft/80 sm:text-[0.72rem]">
+            УКВ
           </span>
         </span>
+
+        {/* Шкала с делениями и стрелка внутри экрана */}
+        <RadioDial active inside position={STATIONS[station].pos} travelMs={travelMs} />
 
         {/* Янтарное свечение экрана, когда радио включено */}
         <span
