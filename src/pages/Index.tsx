@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 /** Что происходит на экране: отсчёт → часы → видео → белая пелена → радио без отсчёта. */
 type Phase = "idle" | "video" | "fade" | "after";
 
-const WHITE_IN_MS = 1500;
+const WHITE_IN_MS = 2000;
 
 const Index = () => {
   const countdown = useCountdown();
@@ -180,8 +180,8 @@ const Index = () => {
         className={cn(
           "pointer-events-none absolute inset-0 z-[70] bg-paper transition-opacity",
           phase === "fade"
-            ? "opacity-100 duration-[1500ms] ease-in"
-            : "opacity-0 duration-[1600ms] ease-out",
+            ? "opacity-100 duration-[2000ms] ease-in"
+            : "opacity-0 duration-[2200ms] ease-out",
         )}
       />
     </div>
