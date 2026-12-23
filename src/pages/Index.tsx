@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { RotateCcw } from "lucide-react";
 import frostBackdrop from "@/assets/frost-backdrop.jpg";
 import { CountdownTimer } from "@/components/CountdownTimer";
@@ -36,6 +36,15 @@ const Index = () => {
   const [phase, setPhase] = useState<Phase>("idle");
   const [playKey, setPlayKey] = useState(0);
   const { fadeOut } = radio;
+  const frostRef = useRef<HTMLImageElement | null>(null);
+
+  // Морозные узоры держим уже раскодированными, чтобы появлялись сразу рисунком, а не синим пятном
+  useEffect(() => {
+    const image = frostRef.current;
+    if (!image) return;
+
+    void image.decode?.().catch(() => undefined);
+  }, []);
 
   // Выходит финальная открытка — радио плавно затихает
   useEffect(() => {
@@ -225,15 +234,17 @@ const Index = () => {
       </p>
       )}
 
-      {/* Морозная подложка под видео: лежит наготове и проявляется заранее */}
+      {/* Морозная подложка под видео: всегда наготове, появляется сразу узорами */}
       <img
+        ref={frostRef}
         src={frostBackdrop}
         alt=""
         aria-hidden="true"
         draggable={false}
+        decoding="sync"
         className={cn(
-          "pointer-events-none absolute inset-0 z-[55] h-full w-full object-cover transition-opacity duration-700",
-          videoMounted ? "opacity-100" : "opacity-0",
+          "pointer-events-none absolute inset-0 z-[55] h-full w-full object-cover",
+          videoMounted ? "visible" : "invisible",
         )}
       />
 
