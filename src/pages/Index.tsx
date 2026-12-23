@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { RotateCcw } from "lucide-react";
+import frostBackdrop from "@/assets/frost-backdrop.jpg";
 import { CountdownTimer } from "@/components/CountdownTimer";
 import { GreetingVideo } from "@/components/GreetingVideo";
 import { IllustrationSlideshow } from "@/components/IllustrationSlideshow";
@@ -145,8 +146,12 @@ const Index = () => {
         <div
           className={cn(
             "mt-10 transition-opacity sm:mt-16",
-            titleVisible ? "opacity-100 duration-[3000ms] ease-out" : "opacity-0 duration-300",
+            titleVisible ? "opacity-100" : "opacity-0",
           )}
+          style={{
+            transitionDuration: titleVisible ? "3000ms" : "300ms",
+            transitionTimingFunction: "ease-out",
+          }}
         >
           <div className="rise flex flex-col items-center gap-1 sm:gap-2">
             <h1
@@ -212,10 +217,25 @@ const Index = () => {
 
       {/* На финальной открытке год переезжает вниз, к подножию картинки */}
       {clockActive && titleVisible && (
-        <p className="fade-in-slow pointer-events-none absolute inset-x-0 bottom-[calc(2.6rem+env(safe-area-inset-bottom,0px))] z-40 text-center font-display text-[clamp(3.6rem,15vw,8rem)] leading-none text-crimson [text-shadow:0_0_22px_hsl(39_63%_94%_/_0.95),0_0_54px_hsl(42_85%_80%_/_0.75),0_6px_20px_hsl(20_40%_20%_/_0.3)]">
+        <p
+          className="pointer-events-none absolute inset-x-0 bottom-[calc(2.6rem+env(safe-area-inset-bottom,0px))] z-40 text-center font-display text-[clamp(3.6rem,15vw,8rem)] leading-none text-crimson [text-shadow:0_0_22px_hsl(39_63%_94%_/_0.95),0_0_54px_hsl(42_85%_80%_/_0.75),0_6px_20px_hsl(20_40%_20%_/_0.3)]"
+          style={{ animation: "dyad-fade-in 3s ease-out both" }}
+        >
         {countdown.targetYear}
       </p>
       )}
+
+      {/* Морозная подложка под видео: лежит наготове и проявляется заранее */}
+      <img
+        src={frostBackdrop}
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        className={cn(
+          "pointer-events-none absolute inset-0 z-[55] h-full w-full object-cover transition-opacity duration-700",
+          videoMounted ? "opacity-100" : "opacity-0",
+        )}
+      />
 
       {/* Видео поздравления: появляется из белого и уходит в белое */}
       {videoMounted && (

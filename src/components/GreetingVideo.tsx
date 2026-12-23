@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Play } from "lucide-react";
-import frostBackdrop from "@/assets/frost-backdrop.jpg";
 
 type GreetingVideoProps = {
   src: string;
@@ -209,15 +208,7 @@ export const GreetingVideo = ({ src, onEnded }: GreetingVideoProps) => {
   })();
 
   return (
-    <div ref={containerRef} className="absolute inset-0 z-[60] overflow-hidden bg-[hsl(210_40%_82%)]">
-      {/* Морозные узоры вместо чёрных полей */}
-      <img
-        src={frostBackdrop}
-        alt=""
-        draggable={false}
-        className="absolute inset-0 h-full w-full object-cover"
-      />
-
+    <div ref={containerRef} className="absolute inset-0 z-[60] overflow-hidden">
       {/* Само видео с мягкими, растворёнными краями */}
       <div style={{ ...layout.frame, ...FEATHER_STYLE }}>
         <video
