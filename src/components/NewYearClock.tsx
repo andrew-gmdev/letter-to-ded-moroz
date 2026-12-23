@@ -134,6 +134,17 @@ export const NewYearClock = ({ targetEpoch, msLeft, onActiveChange }: NewYearClo
 
       if (!fired && toMidnight <= 0) {
         fired = true;
+
+        // Стрелки доходят ровно до 12 и замирают
+        const current = anglesRef.current;
+        const final = {
+          hour: turnForward(current.hour, 0),
+          minute: turnForward(current.minute, 0),
+          second: turnForward(current.second, 0),
+        };
+        anglesRef.current = final;
+        setAngles(final);
+
         setStruck(true);
         window.dispatchEvent(new CustomEvent("midnight"));
       }
@@ -141,7 +152,8 @@ export const NewYearClock = ({ targetEpoch, msLeft, onActiveChange }: NewYearClo
       const epochNow = start.targetEpoch - toMidnight;
       const second = Math.floor(epochNow / 1000);
 
-      if (second !== lastSecond) {
+      // После полуночи часы стоят: стрелки уже на 12
+      if (!fired && second !== lastSecond) {
         lastSecond = second;
         const target = anglesAt(epochNow);
         const current = anglesRef.current;
