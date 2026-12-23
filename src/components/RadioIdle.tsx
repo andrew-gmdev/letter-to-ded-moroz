@@ -3,15 +3,18 @@ import { RadioDial } from "@/components/RadioTuner";
 import { useFlicker } from "@/hooks/use-flicker";
 import { cn } from "@/lib/utils";
 
-/** Ретро-шкала УКВ: частоты советского диапазона. */
-const STATIONS = [
-  { pos: 0.09, freq: "66.2" },
-  { pos: 0.23, freq: "67.4" },
-  { pos: 0.38, freq: "68.8" },
-  { pos: 0.54, freq: "70.1" },
-  { pos: 0.7, freq: "71.5" },
-  { pos: 0.86, freq: "73.0" },
-];
+const UKV_MIN = 65.6;
+const UKV_MAX = 74.4;
+
+/** Станции УКВ: частота и её место на шкале. */
+const STATIONS = [66.2, 67.4, 68.8, 70.1, 71.5, 73.0].map((freq) => ({
+  freq,
+  pos: (freq - UKV_MIN) / (UKV_MAX - UKV_MIN),
+}));
+
+/** Цифры верхней шкалы (УКВ, МГц) и нижней (длинные волны, кГц). */
+const UKV_LABELS = ["66", "67", "68", "69", "70", "71", "72", "73", "74"];
+const DV_LABELS = ["150", "180", "210", "240", "270", "300", "330", "360", "400"];
 
 /** Случайная станция: не текущая и не соседняя, чтобы ход стрелки не угадывался. */
 const pickStation = (current: number) => {
@@ -29,8 +32,9 @@ type RadioIdleProps = {
 };
 
 /**
- * Радио после праздника: вместо отсчёта — экран с горизонтальными полосками и частотой
- * станции. Шкала настройки и стрелка живут внутри экрана. Тап по экрану меняет станцию.
+ * Радио после праздника: вместо отсчёта — шкала приёмника в две полосы, как на старых
+ * радиолах: сверху УКВ, снизу длинные волны, между ними полоса настройки и наша стрелка.
+ * Тап по экрану переключает станцию.
  */
 export const RadioIdle = ({ enabled, onEnable }: RadioIdleProps) => {
   const [station, setStation] = useState(3);
@@ -69,27 +73,32 @@ export const RadioIdle = ({ enabled, onEnable }: RadioIdleProps) => {
         type="button"
         onClick={tune}
         aria-label="Переключить радиостанцию"
-        className="relative block h-[clamp(5.2rem,20vw,7.6rem)] w-full cursor-pointer select-none rounded-2xl border border-gold-soft/30 [-webkit-tap-highlight-color:transparent] focus:outline-none"
+        className="relative block h-[clamp(5.6rem,21vw,8rem)] w-full cursor-pointer select-none rounded-2xl border border-gold-soft/30 [-webkit-tap-highlight-color:transparent] focus:outline-none"
       >
-        {/* Экран: горизонтальные полоски */}
-        <span aria-hidden="true" className="absolute inset-x-5 inset-y-4 flex flex-col justify-between sm:inset-x-8">
-          <span className="block h-px w-full bg-gold-soft/25" />
-          <span className="block h-px w-[88%] self-center bg-gold-soft/20" />
-          <span className="block h-px w-[88%] self-center bg-gold-soft/20" />
-          <span className="block h-px w-full bg-gold-soft/25" />
+        {/* Шкала приёмника: УКВ сверху, длинные волны снизу, меж ними полоса настройки */}
+        <span
+          aria-hidden="true"
+          className="absolute inset-x-5 bottom-3 top-4 flex flex-col justify-between sm:inset-x-8"
+        >
+          <span className="grid grid-cols-9 text-center text-[clamp(0.6rem,2.5vw,0.86rem)] font-light leading-none text-gold-soft/85">
+            {UKV_LABELS.map((label) => (
+              <span key={label}>{label}</span>
+            ))}
+          </span>
+
+          <span className="flex flex-col gap-1">
+            <span className="block h-[2px] w-full rounded-full bg-gold-soft/45 shadow-[0_0_8px_hsl(40_72%_76%_/_0.35)]" />
+            <span className="block h-px w-full bg-gold-soft/25" />
+          </span>
+
+          <span className="grid grid-cols-9 text-center text-[clamp(0.58rem,2.4vw,0.82rem)] font-light leading-none text-gold-soft/75">
+            {DV_LABELS.map((label) => (
+              <span key={label}>{label}</span>
+            ))}
+          </span>
         </span>
 
-        {/* Частота станции */}
-        <span className="text-glow relative flex h-full w-full items-center justify-center gap-1.5">
-          <span className="dial-digit text-[clamp(2rem,8.4vw,3.4rem)] font-light leading-none tabular-nums">
-            {STATIONS[station].freq}
-          </span>
-          <span className="text-[0.62rem] leading-none tracking-[0.28em] text-gold-soft/80 sm:text-[0.78rem]">
-            УКВ
-          </span>
-        </span>
-
-        {/* Шкала с делениями и стрелка внутри экрана */}
+        {/* Шкала с делениями и наша стрелка внутри экрана */}
         <RadioDial active inside position={STATIONS[station].pos} travelMs={travelMs} />
 
         {/* Янтарное свечение экрана, когда радио включено */}
