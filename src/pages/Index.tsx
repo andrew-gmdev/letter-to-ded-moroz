@@ -12,10 +12,18 @@ import { useRadioSound } from "@/hooks/use-radio-sound";
 import { GREETING_VIDEO } from "@/lib/greeting-video";
 import { cn } from "@/lib/utils";
 
-/** Что происходит на экране: отсчёт → часы → видео → белая пелена → радио без отсчёта. */
-type Phase = "idle" | "video" | "fade" | "after";
+/**
+ * Что происходит на экране:
+ * отсчёт → часы → пауза после боя → белое → видео из белого → белое → радио без отсчёта.
+ */
+type Phase = "idle" | "pause" | "cover" | "video" | "cover-end" | "after";
 
-const WHITE_IN_MS = 2000;
+/** Пауза после удара полуночи, прежде чем экран уйдёт в белое. */
+const PAUSE_MS = 1600;
+/** Экран уходит в белое перед видео. */
+const COVER_MS = 1000;
+/** Видео закончилось — экран уходит в белое 2 секунды. */
+const COVER_END_MS = 2000;
 
 const Index = () => {
   const countdown = useCountdown();
@@ -44,33 +52,57 @@ const Index = () => {
     return () => window.clearTimeout(id);
   }, [clockActive]);
 
-  // Полночь: часы отбили — запускаем видео поздравления (или сразу растворяемся в белый)
+  // Полночь: часы отбили — короткая пауза, потом уходим в белое
   useEffect(() => {
-    const onMidnight = () => {
-      setClockActive(false);
-      setPhase(GREETING_VIDEO ? "video" : "fade");
-    };
+    const onMidnight = () => setPhase("pause");
 
     window.addEventListener("midnight", onMidnight);
     return () => window.removeEventListener("midnight", onMidnight);
   }, []);
 
-  // Белая пелена накрыла экран — возвращаемся к радио без отсчёта
+  // Переходы между состояниями по таймерам
   useEffect(() => {
-    if (phase !== "fade") return;
+    if (phase === "pause") {
+      const id = window.setTimeout(
+        () => setPhase(GREETING_VIDEO ? "cover" : "cover-end"),
+        PAUSE_MS,
+      );
+      return () => window.clearTimeout(id);
+    }
 
-    const id = window.setTimeout(() => setPhase("after"), WHITE_IN_MS);
-    return () => window.clearTimeout(id);
+    if (phase === "cover") {
+      setClockActive(false);
+      const id = window.setTimeout(() => setPhase("video"), COVER_MS);
+      return () => window.clearTimeout(id);
+    }
+
+    if (phase === "cover-end") {
+      const id = window.setTimeout(() => setPhase("after"), COVER_END_MS);
+      return () => window.clearTimeout(id);
+    }
   }, [phase]);
 
   const replayGreeting = () => {
     if (!GREETING_VIDEO) return;
 
     setPlayKey((current) => current + 1);
-    setPhase("video");
+    setPhase("cover");
   };
 
   const celebrate = phase === "after";
+  const clockMounted = phase === "idle" || phase === "pause" || phase === "cover";
+  const videoMounted = (phase === "video" || phase === "cover-end") && GREETING_VIDEO;
+
+  const whiteClass =
+    phase === "cover"
+      ? "opacity-100 duration-[1000ms] ease-in"
+      : phase === "video"
+        ? "opacity-0 duration-[1200ms] ease-out"
+        : phase === "cover-end"
+          ? "opacity-100 duration-[2000ms] ease-in"
+          : phase === "after"
+            ? "opacity-0 duration-[1800ms] ease-out"
+            : "opacity-0 duration-700";
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-ink font-display antialiased">
@@ -88,7 +120,7 @@ const Index = () => {
       <div aria-hidden="true" className="paper-grain pointer-events-none absolute inset-0 z-20" />
 
       {/* Часы, отбивающие Новый год */}
-      {phase === "idle" && (
+      {clockMounted && (
         <NewYearClock
           targetEpoch={countdown.targetEpoch}
           msLeft={countdown.msLeft}
@@ -164,23 +196,21 @@ const Index = () => {
       </p>
       )}
 
-      {/* Видео поздравления после полуночи */}
-      {phase === "video" && GREETING_VIDEO && (
+      {/* Видео поздравления: появляется из белого и уходит в белое */}
+      {videoMounted && (
         <GreetingVideo
           key={playKey}
-          src={GREETING_VIDEO}
-          onEnded={() => setPhase("fade")}
+          src={GREETING_VIDEO as string}
+          onEnded={() => setPhase("cover-end")}
         />
       )}
 
-      {/* Растворение в белый и возвращение из него */}
+      {/* Чистое белое полотно для переходов */}
       <div
         aria-hidden="true"
         className={cn(
-          "pointer-events-none absolute inset-0 z-[70] bg-paper transition-opacity",
-          phase === "fade"
-            ? "opacity-100 duration-[2000ms] ease-in"
-            : "opacity-0 duration-[2200ms] ease-out",
+          "pointer-events-none absolute inset-0 z-[70] bg-white transition-opacity",
+          whiteClass,
         )}
       />
     </div>
