@@ -1,6 +1,6 @@
 /**
  * Тестовый сдвиг часов, чтобы проверять новогодние сценарии без ожидания полуночи.
- * Пока идёт подготовка, по умолчанию время «за 5 секунд до Нового года»:
+ * Пока идёт подготовка, по умолчанию время «за полторы минуты до Нового года»:
  *   ?at=23:59:30 — за указанное владивостокское время до полуночи
  *   ?demo        — за 10 секунд до Нового года
  *   ?real        — настоящее время, без сдвига
@@ -13,7 +13,7 @@ export const getDemoOffset = (newYearTarget: number) => {
 
   if (params.has("real")) return 0;
 
-  let secondsBeforeMidnight = params.has("demo") ? 10 : 5;
+  let secondsBeforeMidnight = params.has("demo") ? 10 : 90;
   const at = params.get("at");
 
   if (at) {
