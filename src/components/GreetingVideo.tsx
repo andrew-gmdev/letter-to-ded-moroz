@@ -4,10 +4,6 @@ import frostBackdrop from "@/assets/frost-backdrop.jpg";
 
 type GreetingVideoProps = {
   src: string;
-  /** Пора запускать показ: белое уже начало таять. */
-  play: boolean;
-  /** Видео готово к показу: кадр разобран, картинка вписана. */
-  onReady: () => void;
   /** Видео доиграло до конца. */
   onEnded: () => void;
 };
@@ -15,6 +11,9 @@ type GreetingVideoProps = {
 type Crop = { x: number; y: number; w: number; h: number };
 
 const FULL_FRAME: Crop = { x: 0, y: 0, w: 1, h: 1 };
+
+/** Найденные однажды границы картинки — при повторе искать заново не нужно. */
+let cachedCrop: Crop | null = null;
 
 /** Мягкие края видео: одинаковая ширина растворения со всех сторон, в пикселях. */
 const FEATHER_MASK =
@@ -82,15 +81,14 @@ const findContentBox = (video: HTMLVideoElement): Crop | null => {
 };
 
 /** Полноэкранное видео поздравления. Если браузер не пустил звук сам — просит одно касание. */
-export const GreetingVideo = ({ src, play, onReady, onEnded }: GreetingVideoProps) => {
+export const GreetingVideo = ({ src, onEnded }: GreetingVideoProps) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [blocked, setBlocked] = useState(false);
-  const [ready, setReady] = useState(false);
   const [natural, setNatural] = useState({ w: 0, h: 0 });
-  const [crop, setCrop] = useState<Crop>(FULL_FRAME);
+  const [crop, setCrop] = useState<Crop>(cachedCrop ?? FULL_FRAME);
   const [box, setBox] = useState({ w: 0, h: 0 });
-  const notifiedRef = useRef(false);
+  const detectedRef = useRef(cachedCrop !== null);
 
   const start = () => {
     const video = videoRef.current;
@@ -105,6 +103,54 @@ export const GreetingVideo = ({ src, play, onReady, onEnded }: GreetingVideoProp
     }
   };
 
+  // Запускаем сразу, без перемоток и ожиданий
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    start();
+
+    const onMeta = () => {
+      if (!video.videoWidth || !video.videoHeight) return;
+      setNatural({ w: video.videoWidth, h: video.videoHeight });
+    };
+
+    const tryDetect = () => {
+      if (detectedRef.current || !video.videoWidth) return;
+
+      const found = findContentBox(video);
+      if (!found) return;
+
+      detectedRef.current = true;
+      cachedCrop = found;
+      setCrop(found);
+    };
+
+    const onData = () => {
+      onMeta();
+      tryDetect();
+    };
+
+    // Если первый кадр ещё тёмный — пробуем ещё раз чуть позже, уже на ходу
+    const onTime = () => {
+      if (video.currentTime >= 0.3) tryDetect();
+    };
+
+    if (video.readyState >= 1) onMeta();
+    if (video.readyState >= 2) tryDetect();
+
+    video.addEventListener("loadedmetadata", onMeta);
+    video.addEventListener("loadeddata", onData);
+    video.addEventListener("timeupdate", onTime);
+
+    return () => {
+      video.removeEventListener("loadedmetadata", onMeta);
+      video.removeEventListener("loadeddata", onData);
+      video.removeEventListener("timeupdate", onTime);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Размер экрана — чтобы вписать в него саму картинку из видео
   useEffect(() => {
     const element = containerRef.current;
@@ -117,71 +163,6 @@ export const GreetingVideo = ({ src, play, onReady, onEnded }: GreetingVideoProp
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
-
-  // Разбираем кадр: определяем, есть ли у видео чёрные поля, и запускаем показ
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-
-    let prepared = false;
-
-    const prepare = () => {
-      if (prepared || !video.videoWidth) return;
-      prepared = true;
-      setNatural({ w: video.videoWidth, h: video.videoHeight });
-
-      // Смотрим кадр чуть дальше начала — вдруг первый кадр ещё чёрный
-      const sampleAt = Number.isFinite(video.duration)
-        ? Math.min(0.4, video.duration * 0.2)
-        : 0;
-
-      if (sampleAt > 0.05) {
-        try {
-          video.currentTime = sampleAt;
-          return;
-        } catch {
-          // не получилось перемотать — смотрим текущий кадр
-        }
-      }
-
-      finish();
-    };
-
-    const finish = () => {
-      const found = findContentBox(video);
-      if (found) setCrop(found);
-      try {
-        if (video.currentTime !== 0) video.currentTime = 0;
-      } catch {
-        // остаёмся на месте
-      }
-
-      setReady(true);
-
-      if (!notifiedRef.current) {
-        notifiedRef.current = true;
-        onReady();
-      }
-    };
-
-    const onSeeked = () => finish();
-
-    if (video.readyState >= 1) prepare();
-    video.addEventListener("loadedmetadata", prepare);
-    video.addEventListener("seeked", onSeeked);
-
-    return () => {
-      video.removeEventListener("loadedmetadata", prepare);
-      video.removeEventListener("seeked", onSeeked);
-    };
-  }, []);
-
-  // Показ стартует ровно тогда, когда белое начинает таять — звук не звучит раньше картинки
-  useEffect(() => {
-    if (!ready || !play) return;
-    start();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, play]);
 
   // Вписываем найденную картинку в экран целиком, без обрезки
   const layout = (() => {
@@ -243,8 +224,8 @@ export const GreetingVideo = ({ src, play, onReady, onEnded }: GreetingVideoProp
           ref={videoRef}
           src={src}
           playsInline
-          preload="auto"
-          style={{ ...layout.video, opacity: ready ? 1 : 0 }}
+          autoPlay
+          style={layout.video}
           onEnded={onEnded}
           onError={onEnded}
         />
