@@ -4,6 +4,8 @@ import frostBackdrop from "@/assets/frost-backdrop.jpg";
 
 type GreetingVideoProps = {
   src: string;
+  /** Видео готово к показу: кадр разобран, картинка вписана, воспроизведение запущено. */
+  onReady: () => void;
   /** Видео доиграло до конца. */
   onEnded: () => void;
 };
@@ -78,13 +80,15 @@ const findContentBox = (video: HTMLVideoElement): Crop | null => {
 };
 
 /** Полноэкранное видео поздравления. Если браузер не пустил звук сам — просит одно касание. */
-export const GreetingVideo = ({ src, onEnded }: GreetingVideoProps) => {
+export const GreetingVideo = ({ src, onReady, onEnded }: GreetingVideoProps) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [blocked, setBlocked] = useState(false);
+  const [ready, setReady] = useState(false);
   const [natural, setNatural] = useState({ w: 0, h: 0 });
   const [crop, setCrop] = useState<Crop>(FULL_FRAME);
   const [box, setBox] = useState({ w: 0, h: 0 });
+  const notifiedRef = useRef(false);
 
   const start = () => {
     const video = videoRef.current;
@@ -149,7 +153,14 @@ export const GreetingVideo = ({ src, onEnded }: GreetingVideoProps) => {
       } catch {
         // остаёмся на месте
       }
+
+      setReady(true);
       start();
+
+      if (!notifiedRef.current) {
+        notifiedRef.current = true;
+        onReady();
+      }
     };
 
     const onSeeked = () => finish();
@@ -224,8 +235,8 @@ export const GreetingVideo = ({ src, onEnded }: GreetingVideoProps) => {
           ref={videoRef}
           src={src}
           playsInline
-          autoPlay
-          style={layout.video}
+          preload="auto"
+          style={{ ...layout.video, opacity: ready ? 1 : 0 }}
           onEnded={onEnded}
           onError={onEnded}
         />

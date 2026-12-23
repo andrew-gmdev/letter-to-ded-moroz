@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
  * Что происходит на экране:
  * отсчёт → часы → пауза после боя → белое → видео из белого → белое → радио без отсчёта.
  */
-type Phase = "idle" | "pause" | "cover" | "video" | "cover-end" | "after";
+type Phase = "idle" | "pause" | "cover" | "video-load" | "video" | "cover-end" | "after";
 
 /** Пауза после удара полуночи, прежде чем экран уйдёт в белое. */
 const PAUSE_MS = 1600;
@@ -72,7 +72,7 @@ const Index = () => {
 
     if (phase === "cover") {
       setClockActive(false);
-      const id = window.setTimeout(() => setPhase("video"), COVER_MS);
+      const id = window.setTimeout(() => setPhase("video-load"), COVER_MS);
       return () => window.clearTimeout(id);
     }
 
@@ -91,18 +91,21 @@ const Index = () => {
 
   const celebrate = phase === "after";
   const clockMounted = phase === "idle" || phase === "pause" || phase === "cover";
-  const videoMounted = (phase === "video" || phase === "cover-end") && GREETING_VIDEO;
+  const videoMounted =
+    (phase === "video-load" || phase === "video" || phase === "cover-end") && GREETING_VIDEO;
 
   const whiteClass =
     phase === "cover"
       ? "opacity-100 duration-[1000ms] ease-in"
-      : phase === "video"
-        ? "opacity-0 duration-[1200ms] ease-out"
-        : phase === "cover-end"
-          ? "opacity-100 duration-[2000ms] ease-in"
-          : phase === "after"
-            ? "opacity-0 duration-[1800ms] ease-out"
-            : "opacity-0 duration-700";
+      : phase === "video-load"
+        ? "opacity-100 duration-500 ease-out"
+        : phase === "video"
+          ? "opacity-0 duration-[1200ms] ease-out"
+          : phase === "cover-end"
+            ? "opacity-100 duration-[2000ms] ease-in"
+            : phase === "after"
+              ? "opacity-0 duration-[1800ms] ease-out"
+              : "opacity-0 duration-700";
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-ink font-display antialiased">
@@ -205,6 +208,7 @@ const Index = () => {
         <GreetingVideo
           key={playKey}
           src={GREETING_VIDEO as string}
+          onReady={() => setPhase("video")}
           onEnded={() => setPhase("cover-end")}
         />
       )}
