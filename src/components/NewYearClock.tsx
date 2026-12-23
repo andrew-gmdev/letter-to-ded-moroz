@@ -196,6 +196,13 @@ export const NewYearClock = ({ targetEpoch, msLeft, onActiveChange }: NewYearClo
     return () => {
       window.cancelAnimationFrame(raf);
       window.clearTimeout(fireworksTimer);
+      // Часы ушли (например, началось видео) — звук не должен оставаться
+      chimeRef.current?.pause();
+      const fireworksAudio = fireworksRef.current;
+      if (fireworksAudio) {
+        fireworksAudio.pause();
+        fireworksAudio.volume = FIREWORKS_VOLUME;
+      }
     };
   }, [visible]);
 
