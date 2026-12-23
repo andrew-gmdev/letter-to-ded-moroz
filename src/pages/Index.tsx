@@ -39,6 +39,14 @@ const Index = () => {
     if (clockActive) fadeOut();
   }, [clockActive, fadeOut]);
 
+  // Поздравление закончилось — радио включается само
+  useEffect(() => {
+    if (phase !== "after" || radio.enabled) return;
+
+    radio.toggleRadio();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, radio.enabled]);
+
   // Надпись «С Новым Годом!» проступает уже поверх часов, медленно
   useEffect(() => {
     if (!clockActive) {
@@ -85,7 +93,8 @@ const Index = () => {
   const replayGreeting = () => {
     if (!GREETING_VIDEO) return;
 
-    fadeOut();
+    // Повтор — радио затихает быстро, чтобы не мешать звуку видео
+    fadeOut(600);
     setPlayKey((current) => current + 1);
     setPhase("video");
   };
