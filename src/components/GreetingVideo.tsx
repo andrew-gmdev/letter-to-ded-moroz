@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Play } from "lucide-react";
+import frostBackdrop from "@/assets/frost-backdrop.jpg";
 
 type GreetingVideoProps = {
   src: string;
@@ -10,6 +11,17 @@ type GreetingVideoProps = {
 type Crop = { x: number; y: number; w: number; h: number };
 
 const FULL_FRAME: Crop = { x: 0, y: 0, w: 1, h: 1 };
+
+/** Мягкие края видео: по краям растворяется, чтобы перейти в морозный фон. */
+const FEATHER_MASK =
+  "linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 7%, black 93%, transparent 100%)";
+
+const FEATHER_STYLE: CSSProperties = {
+  WebkitMaskImage: FEATHER_MASK,
+  WebkitMaskComposite: "source-in",
+  maskImage: FEATHER_MASK,
+  maskComposite: "intersect",
+};
 
 /** Ищет на кадре саму картинку: если видео с чёрными полями, находит их границы. */
 const findContentBox = (video: HTMLVideoElement): Crop | null => {
@@ -153,44 +165,77 @@ export const GreetingVideo = ({ src, onEnded }: GreetingVideoProps) => {
   }, []);
 
   // Вписываем найденную картинку в экран целиком, без обрезки
-  const videoStyle: CSSProperties = (() => {
+  const layout = (() => {
     if (!natural.w || !natural.h || !box.w || !box.h) {
-      return { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain" };
+      return {
+        frame: {
+          position: "absolute",
+          inset: 0,
+          width: "100%",
+          height: "100%",
+        } as CSSProperties,
+        video: {
+          position: "absolute",
+          inset: 0,
+          width: "100%",
+          height: "100%",
+          objectFit: "contain",
+        } as CSSProperties,
+      };
     }
 
     const scale = Math.min(box.w / (crop.w * natural.w), box.h / (crop.h * natural.h));
-    const displayW = natural.w * scale;
-    const displayH = natural.h * scale;
-    const centerX = (crop.x + crop.w / 2) * natural.w * scale;
-    const centerY = (crop.y + crop.h / 2) * natural.h * scale;
+    const contentW = crop.w * natural.w * scale;
+    const contentH = crop.h * natural.h * scale;
 
     return {
-      position: "absolute",
-      width: `${displayW}px`,
-      height: `${displayH}px`,
-      maxWidth: "none",
-      left: `${box.w / 2 - centerX}px`,
-      top: `${box.h / 2 - centerY}px`,
+      frame: {
+        position: "absolute",
+        left: `${(box.w - contentW) / 2}px`,
+        top: `${(box.h - contentH) / 2}px`,
+        width: `${contentW}px`,
+        height: `${contentH}px`,
+        overflow: "hidden",
+      } as CSSProperties,
+      video: {
+        position: "absolute",
+        width: `${natural.w * scale}px`,
+        height: `${natural.h * scale}px`,
+        maxWidth: "none",
+        left: `${-crop.x * natural.w * scale}px`,
+        top: `${-crop.y * natural.h * scale}px`,
+      } as CSSProperties,
     };
   })();
 
   return (
-    <div ref={containerRef} className="absolute inset-0 z-[60] overflow-hidden bg-black">
-      <video
-        ref={videoRef}
-        src={src}
-        playsInline
-        autoPlay
-        style={videoStyle}
-        onEnded={onEnded}
-        onError={onEnded}
+    <div ref={containerRef} className="absolute inset-0 z-[60] overflow-hidden bg-[hsl(210_40%_82%)]">
+      {/* Морозные узоры вместо чёрных полей */}
+      <img
+        src={frostBackdrop}
+        alt=""
+        draggable={false}
+        className="absolute inset-0 h-full w-full object-cover"
       />
+
+      {/* Само видео с мягкими, растворёнными краями */}
+      <div style={{ ...layout.frame, ...FEATHER_STYLE }}>
+        <video
+          ref={videoRef}
+          src={src}
+          playsInline
+          autoPlay
+          style={layout.video}
+          onEnded={onEnded}
+          onError={onEnded}
+        />
+      </div>
 
       {blocked && (
         <button
           type="button"
           onClick={start}
-          className="absolute inset-0 flex flex-col items-center justify-center gap-5 bg-black/60 text-paper [-webkit-tap-highlight-color:transparent]"
+          className="absolute inset-0 flex flex-col items-center justify-center gap-5 bg-[hsl(210_35%_18%_/_0.55)] text-paper [-webkit-tap-highlight-color:transparent]"
         >
           <span className="flex h-20 w-20 items-center justify-center rounded-full bg-crimson shadow-[0_0_30px_hsl(355_62%_38%_/_0.6)]">
             <Play className="h-8 w-8 translate-x-[2px] fill-current" />
