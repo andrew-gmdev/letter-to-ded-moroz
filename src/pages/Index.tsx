@@ -24,6 +24,8 @@ const PAUSE_MS = 1600;
 const COVER_MS = 1000;
 /** Видео закончилось — экран уходит в белое 2 секунды. */
 const COVER_END_MS = 2000;
+/** Сколько ждать, пока белое растает, прежде чем включить радио. */
+const RADIO_ON_DELAY_MS = 1600;
 
 const Index = () => {
   const countdown = useCountdown();
@@ -39,11 +41,12 @@ const Index = () => {
     if (clockActive) fadeOut();
   }, [clockActive, fadeOut]);
 
-  // Поздравление закончилось — радио включается само
+  // Поздравление закончилось — радио включается само, когда белое уже растаяло
   useEffect(() => {
     if (phase !== "after" || radio.enabled) return;
 
-    radio.toggleRadio();
+    const id = window.setTimeout(() => radio.toggleRadio(), RADIO_ON_DELAY_MS);
+    return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, radio.enabled]);
 
