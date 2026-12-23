@@ -17,14 +17,12 @@ import { cn } from "@/lib/utils";
  * Что происходит на экране:
  * отсчёт → часы → пауза после боя → белое → видео из белого → белое → радио без отсчёта.
  */
-type Phase = "idle" | "pause" | "cover" | "video" | "cover-end" | "after";
+type Phase = "idle" | "pause" | "cover" | "video" | "after-cover" | "after";
 
 /** Пауза после удара полуночи, прежде чем экран уйдёт в белое. */
 const PAUSE_MS = 1600;
 /** Экран уходит в белое перед видео. */
 const COVER_MS = 1000;
-/** Видео закончилось — экран уходит в белое 2 секунды. */
-const COVER_END_MS = 2000;
 /** Сколько ждать, пока белое растает, прежде чем включить радио. */
 const RADIO_ON_DELAY_MS = 1600;
 
@@ -84,7 +82,7 @@ const Index = () => {
   useEffect(() => {
     if (phase === "pause") {
       const id = window.setTimeout(
-        () => setPhase(GREETING_VIDEO ? "cover" : "cover-end"),
+        () => setPhase(GREETING_VIDEO ? "cover" : "after-cover"),
         PAUSE_MS,
       );
       return () => window.clearTimeout(id);
@@ -96,8 +94,9 @@ const Index = () => {
       return () => window.clearTimeout(id);
     }
 
-    if (phase === "cover-end") {
-      const id = window.setTimeout(() => setPhase("after"), COVER_END_MS);
+    // Видео само уходит в белое — сразу подхватываем этот белый и плавно его растворяем
+    if (phase === "after-cover") {
+      const id = window.setTimeout(() => setPhase("after"), 120);
       return () => window.clearTimeout(id);
     }
   }, [phase]);
@@ -112,15 +111,15 @@ const Index = () => {
 
   const celebrate = phase === "after";
   const clockMounted = phase === "idle" || phase === "pause" || phase === "cover";
-  const videoMounted = Boolean(GREETING_VIDEO) && (phase === "video" || phase === "cover-end");
+  const videoMounted = Boolean(GREETING_VIDEO) && phase === "video";
 
   const whiteClass =
     phase === "cover"
       ? "opacity-100 duration-[1000ms] ease-in"
       : phase === "video"
         ? "opacity-0 duration-[1200ms] ease-out"
-        : phase === "cover-end"
-          ? "opacity-100 duration-[2000ms] ease-in"
+        : phase === "after-cover"
+          ? "opacity-100 duration-0"
           : phase === "after"
             ? "opacity-0 duration-[1800ms] ease-out"
             : "opacity-0 duration-700";
@@ -251,7 +250,7 @@ const Index = () => {
         <GreetingVideo
           src={GREETING_VIDEO}
           visible={videoMounted}
-          onEnded={() => setPhase("cover-end")}
+          onEnded={() => setPhase("after-cover")}
         />
       )}
 
