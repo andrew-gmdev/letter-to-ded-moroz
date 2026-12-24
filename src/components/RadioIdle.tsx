@@ -14,10 +14,10 @@ const STATIONS = [66.2, 67.4, 68.8, 70.1, 71.5, 73.0].map((freq) => ({
 /** Цифры верхней шкалы (УКВ, МГц). */
 const UKV_LABELS = ["66", "67", "68", "69", "70", "71", "72", "73", "74"];
 
-/** Верхние деления шкалы: 17 штрихов, каждый четвёртый — высокий. */
+/** Деления на центральной линии: высокие под цифрами и короткие между ними. */
 const SCALE_TICKS = Array.from({ length: 17 }, (_, index) => ({
   x: 110 + index * 47.5,
-  major: index % 4 === 0,
+  major: index % 2 === 0,
 }));
 
 const GOLD = "#e6cf96";
@@ -136,55 +136,36 @@ export const RadioIdle = ({ enabled, onEnable, onToggle }: RadioIdleProps) => {
             strokeWidth="2"
           />
 
-          {/* Верхние деления шкалы */}
-          {SCALE_TICKS.map((tick) => (
-            <line
-              key={tick.x}
-              x1={tick.x}
-              y1="34"
-              x2={tick.x}
-              y2={tick.major ? 60 : 52}
-              stroke={GOLD}
-              strokeOpacity="0.8"
-              strokeWidth={tick.major ? 2.4 : 1.6}
-            />
-          ))}
+          {/* Центральная линия с делениями: высокие под цифрами, короткие между ними */}
+          <g filter="url(#ny-radio-glow)">
+            {SCALE_TICKS.map((tick) => (
+              <line
+                key={tick.x}
+                x1={tick.x}
+                y1={tick.major ? 112 : 138}
+                x2={tick.x}
+                y2={tick.major ? 196 : 162}
+                stroke={GOLD}
+                strokeOpacity={tick.major ? 0.9 : 0.7}
+                strokeWidth={tick.major ? 3 : 1.8}
+              />
+            ))}
+            <rect x="65" y="147.5" width="850" height="5" rx="2.5" fill={GOLD} />
+          </g>
 
-          {/* Частоты УКВ */}
+          {/* Частоты УКВ над высокими делениями */}
           <g
             fill={GOLD}
-            fontSize="30"
+            fontSize="44"
             fontWeight="500"
             textAnchor="middle"
             className="font-counter"
           >
             {UKV_LABELS.map((label, index) => (
-              <text key={label} x={110 + index * 95} y="100">
+              <text key={label} x={110 + index * 95} y="94">
                 {label}
               </text>
             ))}
-
-          </g>
-
-          {/* Нижние деления шкалы — такие же, как сверху */}
-          {SCALE_TICKS.map((tick) => (
-            <line
-              key={`bottom-${tick.x}`}
-              x1={tick.x}
-              y1="266"
-              x2={tick.x}
-              y2={tick.major ? 242 : 250}
-              stroke={GOLD}
-              strokeOpacity="0.8"
-              strokeWidth={tick.major ? 2.4 : 1.6}
-            />
-          ))}
-
-          {/* Полоса настройки: тонкая центральная линия и две линии покороче над и под ней */}
-          <g filter="url(#ny-radio-glow)">
-            <rect x="95" y="130" width="790" height="2.2" rx="1.1" fill={GOLD} opacity="0.8" />
-            <rect x="95" y="167.8" width="790" height="2.2" rx="1.1" fill={GOLD} opacity="0.8" />
-            <rect x="65" y="148" width="850" height="4" rx="2" fill={GOLD} />
           </g>
         </svg>
 
