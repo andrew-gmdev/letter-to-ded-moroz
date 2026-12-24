@@ -164,7 +164,7 @@ export const RadioIdle = ({ enabled, onEnable, onToggle }: RadioIdleProps) => {
             <rect x="65" y="148.2" width="850" height="3.6" rx="1.8" fill={GOLD} />
 
             {/* Тонкая линия у нижнего края табло, чтобы низ не пустовал */}
-            <rect x="65" y="260" width="850" height="1.6" rx="0.8" fill={GOLD} opacity="0.45" />
+            <rect x="120" y="260" width="760" height="1.6" rx="0.8" fill={GOLD} opacity="0.45" />
           </g>
 
           {/* Частоты УКВ над высокими делениями */}
