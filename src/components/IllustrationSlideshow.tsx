@@ -16,7 +16,7 @@ const SLIDE_ALTS: Record<string, string> = {
 };
 
 /** Все открытки из папки: новый файл new-year-13.png попадёт в слайдшоу сам. */
-const SLIDE_MODULES = import.meta.glob<string>("../assets/cards/new-year-*.{png,jpg,jpeg,webp}", {
+const SLIDE_MODULES = import.meta.glob<string>("../assets/cards/*.{png,jpg,jpeg,webp}", {
   eager: true,
   query: "?url",
   import: "default",
