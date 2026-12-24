@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import clockBg from "@/assets/clock-bg.png";
-import frostGlass from "@/assets/frost-glass-3.jpg";
-import kuranty from "@/assets/kuranty.ogg";
+import clockBg from "@/assets/clock/clock-bg.png";
+import frostGlass from "@/assets/frost/frost-glass-3.jpg";
+import kuranty from "@/assets/audio/kuranty.ogg";
 import { VLADIVOSTOK_OFFSET_MS } from "@/hooks/use-countdown";
 import { cn } from "@/lib/utils";
 

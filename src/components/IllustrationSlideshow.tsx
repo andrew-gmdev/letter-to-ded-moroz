@@ -1,8 +1,8 @@
 import { memo, useEffect, useState, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
-import frostGlassFirst from "@/assets/frost-glass.jpg";
-import frostGlassSecond from "@/assets/frost-glass-2.jpg";
-import frostGlassThird from "@/assets/frost-glass-3.jpg";
+import frostGlassFirst from "@/assets/frost/frost-glass.jpg";
+import frostGlassSecond from "@/assets/frost/frost-glass-2.jpg";
+import frostGlassThird from "@/assets/frost/frost-glass-3.jpg";
 /** Подписи к знакомым открыткам; новые файлы из папки подхватываются сами. */
 const SLIDE_ALTS: Record<string, string> = {
   "new-year-1.png": "Новогодняя иллюстрация в стиле советской открытки",
@@ -16,7 +16,7 @@ const SLIDE_ALTS: Record<string, string> = {
 };
 
 /** Все открытки из папки: новый файл new-year-13.png попадёт в слайдшоу сам. */
-const SLIDE_MODULES = import.meta.glob<string>("../assets/new-year-*.{png,jpg,jpeg,webp}", {
+const SLIDE_MODULES = import.meta.glob<string>("../assets/cards/new-year-*.{png,jpg,jpeg,webp}", {
   eager: true,
   query: "?url",
   import: "default",

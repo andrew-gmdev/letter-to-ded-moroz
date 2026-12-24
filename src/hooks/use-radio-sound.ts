@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import switchSound from "@/assets/radio-switch.aac";
+import switchSound from "@/assets/audio/radio-switch.aac";
 import { RADIO_MEDIA, isStory } from "@/lib/radio-media";
 
 type Voice = { source: AudioBufferSourceNode; gain: GainNode };

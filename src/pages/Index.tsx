@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { RotateCcw } from "lucide-react";
-import frostBackdrop from "@/assets/frost-backdrop.jpg";
+import frostBackdrop from "@/assets/frost/frost-backdrop.jpg";
 import { CountdownTimer } from "@/components/CountdownTimer";
 import { GreetingVideo } from "@/components/GreetingVideo";
 import { IllustrationSlideshow } from "@/components/IllustrationSlideshow";
