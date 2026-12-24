@@ -69,14 +69,15 @@ export const GreetingVideo = ({ src, visible, onEnded }: GreetingVideoProps) => 
         visible ? "visible" : "invisible"
       }`}
     >
-      {/* Видео во всю ширину экрана; высота — по его пропорциям, остальное закрывают узоры */}
-      <div className="relative w-full" style={FEATHER_STYLE}>
+      {/* Видео во всю ширину экрана; высота — по его пропорциям, остальное закрывают узоры.
+          Лёгкое увеличение прячет тонкие чёрные полоски по краям самого видео */}
+      <div className="relative w-full overflow-hidden" style={FEATHER_STYLE}>
         <video
           ref={videoRef}
           src={src}
           playsInline
           preload="auto"
-          className="block h-auto w-full"
+          className="block h-auto w-full scale-[1.03] origin-center"
           onEnded={onEnded}
           onError={onEnded}
         />
