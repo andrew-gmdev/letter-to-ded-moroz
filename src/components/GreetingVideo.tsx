@@ -157,11 +157,18 @@ export const GreetingVideo = ({ src, visible, onEnded }: GreetingVideoProps) => 
 
     if (!visible) {
       video.pause();
+      // Пока видео скрыто, возвращаем его на самый первый кадр, чтобы при повторе
+      // не мелькнул последний кадр прошлого показа
+      try {
+        if (video.currentTime > 0) video.currentTime = 0;
+      } catch {
+        // перемотать не вышло — не страшно
+      }
       return;
     }
 
     try {
-      video.currentTime = 0;
+      if (video.currentTime > 0.05) video.currentTime = 0;
     } catch {
       // перемотать не вышло — играем как есть
     }
