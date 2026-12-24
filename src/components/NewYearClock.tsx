@@ -79,6 +79,16 @@ export const NewYearClock = ({ targetEpoch, msLeft, onActiveChange }: NewYearClo
   const startRef = useRef<{ targetEpoch: number; targetRealEpoch: number } | null>(null);
   const chimeRef = useRef<HTMLAudioElement | null>(null);
 
+  // Открытку и морозную вуаль держим уже загруженными и раскодированными:
+  // иначе на медленном устройстве картинка может появиться позже надписи
+  useEffect(() => {
+    [clockBg, frostGlass].forEach((source) => {
+      const image = new Image();
+      image.src = source;
+      void image.decode?.().catch(() => undefined);
+    });
+  }, []);
+
   // Всплываем ровно за минуту до Нового года
   useEffect(() => {
     if (startRef.current || msLeft <= 0 || msLeft > REVEAL_MS) return;
