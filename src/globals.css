@@ -755,20 +755,12 @@
     opacity: 1;
   }
 
-  /* Лампа прогревается при запуске приложения: вспыхивает красным во всю лицевую
-     сторону, как экран приёмника, и в конце гаснет */
+  /* Лампа прогревается при запуске приложения: мигает тем же матовым красным светом,
+     что и во включённом состоянии, и в конце гаснет */
   .lamp-face--warm {
-    animation: dyad-lamp-warm-halo 0.5s linear 750ms both;
-  }
-
-  /* Стеклянный белый блик в прогрев не входит — мигает только красный свет лампы */
-  .lamp-face--warm .lamp-glow,
-  .lamp-face--warm .lamp-core {
-    animation: dyad-lamp-warm 0.5s linear 750ms both;
-  }
-
-  .lamp-face--warm .lamp-icon {
-    animation: dyad-lamp-warm-icon 0.5s linear 750ms both;
+    animation:
+      dyad-lamp-warm-halo 0.5s linear 750ms both,
+      dyad-lamp-warm 0.5s linear 750ms both;
   }
 
   /* Деления радиошкалы: высокие через 64px, короткие через 16px */

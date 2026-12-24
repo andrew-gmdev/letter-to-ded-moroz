@@ -55,7 +55,8 @@ export const RadioPowerButton = ({
         ref={lampRef}
         className={cn(
           "lamp-face lamp-face--power absolute inset-[3px] flex items-center justify-center rounded-[0.25rem] sm:inset-1 sm:rounded-[0.3rem]",
-          enabled ? "lamp-face--on" : warming && "lamp-face--warm",
+          enabled || warming ? "lamp-face--on" : "",
+          warming && "lamp-face--warm",
         )}
       >
         <span aria-hidden="true" className="lamp-glow" />
