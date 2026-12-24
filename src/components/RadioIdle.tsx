@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { RadioDial } from "@/components/RadioTuner";
 import { useFlicker } from "@/hooks/use-flicker";
 import { cn } from "@/lib/utils";
 
@@ -15,6 +14,17 @@ const STATIONS = [66.2, 67.4, 68.8, 70.1, 71.5, 73.0].map((freq) => ({
 /** Цифры верхней шкалы (УКВ, МГц) и нижней (длинные волны, кГц). */
 const UKV_LABELS = ["66", "67", "68", "69", "70", "71", "72", "73", "74"];
 const DV_LABELS = ["150", "180", "210", "240", "270", "300", "330", "360", "400"];
+
+/** Верхние деления шкалы: 17 штрихов, каждый четвёртый — высокий. */
+const SCALE_TICKS = Array.from({ length: 17 }, (_, index) => ({
+  x: 110 + index * 47.5,
+  major: index % 4 === 0,
+}));
+
+/** Полосы настройки в середине панели. */
+const BAND_DASHES = Array.from({ length: 9 }, (_, index) => 78 + index * 95);
+
+const GOLD = "#e6cf96";
 
 /** Случайная станция: не текущая и не соседняя, чтобы ход стрелки не угадывался. */
 const pickStation = (current: number) => {
@@ -34,9 +44,8 @@ type RadioIdleProps = {
 };
 
 /**
- * Радио после праздника: вместо отсчёта — шкала приёмника в две полосы, как на старых
- * радиолах: сверху УКВ, снизу длинные волны, между ними полоса настройки и наша стрелка.
- * Тап по экрану переключает станцию.
+ * Радио после праздника: лицевая панель приёмника — сверху УКВ, снизу длинные волны,
+ * посередине полоса настройки и наша светящаяся стрелка. Тап переключает станцию.
  */
 export const RadioIdle = ({ enabled, onEnable, onToggle }: RadioIdleProps) => {
   const [station, setStation] = useState(3);
@@ -67,7 +76,7 @@ export const RadioIdle = ({ enabled, onEnable, onToggle }: RadioIdleProps) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled]);
 
-  /** Тап по выключенному экрану просто включает радио; включённый — переключает станцию. */
+  /** Тап по выключенной панели просто включает радио; включённая — переключает станцию. */
   const handleTap = () => {
     if (!enabled) {
       onToggle();
@@ -78,42 +87,16 @@ export const RadioIdle = ({ enabled, onEnable, onToggle }: RadioIdleProps) => {
   };
 
   return (
-    <section className="flex min-w-0 w-full max-w-3xl flex-1 flex-col items-center gap-3 font-counter opacity-90 sm:gap-5">
+    <section className="flex min-w-0 w-full max-w-3xl flex-1 flex-col items-center font-counter opacity-90">
       <span className="sr-only">Радио</span>
 
       <button
         type="button"
         onClick={handleTap}
         aria-label={enabled ? "Переключить радиостанцию" : "Включить радио"}
-        className="relative block h-[clamp(5.6rem,21vw,8rem)] w-full cursor-pointer select-none rounded-2xl border border-gold-soft/30 [-webkit-tap-highlight-color:transparent] focus:outline-none"
+        className="relative mx-auto block aspect-[10/3] w-full max-w-[620px] cursor-pointer select-none [-webkit-tap-highlight-color:transparent] focus:outline-none"
       >
-        {/* Шкала приёмника: УКВ сверху, длинные волны снизу, меж ними полоса настройки */}
-        <span
-          aria-hidden="true"
-          className="absolute inset-x-5 bottom-3 top-4 flex flex-col justify-between sm:inset-x-8"
-        >
-          <span className="grid grid-cols-9 text-center text-[clamp(0.6rem,2.5vw,0.86rem)] font-light leading-none text-gold-soft/85">
-            {UKV_LABELS.map((label) => (
-              <span key={label}>{label}</span>
-            ))}
-          </span>
-
-          <span className="flex flex-col gap-1">
-            <span className="block h-[2px] w-full rounded-full bg-gold-soft/45 shadow-[0_0_8px_hsl(40_72%_76%_/_0.35)]" />
-            <span className="block h-px w-full bg-gold-soft/25" />
-          </span>
-
-          <span className="grid grid-cols-9 text-center text-[clamp(0.58rem,2.4vw,0.82rem)] font-light leading-none text-gold-soft/75">
-            {DV_LABELS.map((label) => (
-              <span key={label}>{label}</span>
-            ))}
-          </span>
-        </span>
-
-        {/* Шкала с делениями и наша стрелка внутри экрана */}
-        <RadioDial active inside position={STATIONS[station].pos} travelMs={travelMs} />
-
-        {/* Янтарное свечение экрана, когда радио включено */}
+        {/* Янтарное свечение панели, когда радио включено */}
         <span
           aria-hidden="true"
           className={cn(
@@ -123,6 +106,101 @@ export const RadioIdle = ({ enabled, onEnable, onToggle }: RadioIdleProps) => {
         >
           <span ref={screenRef} className="screen-panel absolute inset-0 rounded-[1.2rem]" />
         </span>
+
+        <svg
+          viewBox="0 0 1000 300"
+          className="absolute inset-0 h-full w-full"
+          aria-hidden="true"
+        >
+          <defs>
+            <filter id="ny-radio-glow" x="-20%" y="-200%" width="140%" height="500%">
+              <feGaussianBlur stdDeviation="3" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          {/* Панель приёмника */}
+          <rect
+            x="8"
+            y="8"
+            width="984"
+            height="284"
+            rx="38"
+            fill="rgba(25,18,12,0.38)"
+            stroke={GOLD}
+            strokeOpacity="0.55"
+            strokeWidth="2"
+          />
+
+          {/* Верхние деления шкалы */}
+          {SCALE_TICKS.map((tick) => (
+            <line
+              key={tick.x}
+              x1={tick.x}
+              y1="34"
+              x2={tick.x}
+              y2={tick.major ? 60 : 52}
+              stroke={GOLD}
+              strokeOpacity="0.8"
+              strokeWidth={tick.major ? 2.4 : 1.6}
+            />
+          ))}
+
+          {/* Частоты УКВ */}
+          <g
+            fill={GOLD}
+            fontSize="30"
+            fontWeight="500"
+            textAnchor="middle"
+            className="font-counter"
+          >
+            {UKV_LABELS.map((label, index) => (
+              <text key={label} x={110 + index * 95} y="100">
+                {label}
+              </text>
+            ))}
+
+            {/* Длинные волны */}
+            {DV_LABELS.map((label, index) => (
+              <text key={label} x={110 + index * 95} y="236">
+                {label}
+              </text>
+            ))}
+          </g>
+
+          {/* Полоса настройки */}
+          <g filter="url(#ny-radio-glow)">
+            {BAND_DASHES.map((x) => (
+              <g key={x}>
+                <rect x={x} y="130.5" width="64" height="4" rx="2" fill={GOLD} opacity="0.85" />
+                <rect x={x} y="164.5" width="64" height="4" rx="2" fill={GOLD} opacity="0.85" />
+              </g>
+            ))}
+            <rect x="65" y="145" width="850" height="9" rx="4.5" fill={GOLD} />
+          </g>
+        </svg>
+
+        {/* Наша светящаяся стрелка настройки */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-[8%] left-[6.5%] right-[8.5%] top-[8%]"
+        >
+          <span
+            className="absolute inset-0 block transition-transform ease-[cubic-bezier(0.34,1.35,0.64,1)] will-change-transform"
+            style={{
+              transform: `translate3d(${STATIONS[station].pos * 100}%, 0, 0)`,
+              transitionDuration: `${travelMs}ms`,
+            }}
+          >
+            <span className="absolute bottom-0 left-0 top-0 block w-[3px] -translate-x-1/2 rounded-full bg-[#ff4a2e] shadow-[0_0_6px_rgba(255,96,72,0.9),0_0_20px_rgba(255,64,44,0.65),0_0_44px_rgba(255,64,44,0.35)]">
+              <span className="absolute bottom-0 left-1/2 top-0 block w-px -translate-x-1/2 bg-[#ffd2b8]/80" />
+            </span>
+          </span>
+        </span>
+
       </button>
     </section>
   );
