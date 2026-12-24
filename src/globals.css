@@ -761,9 +761,9 @@
     animation: dyad-lamp-warm-halo 0.5s linear 750ms both;
   }
 
+  /* Стеклянный белый блик в прогрев не входит — мигает только красный свет лампы */
   .lamp-face--warm .lamp-glow,
-  .lamp-face--warm .lamp-core,
-  .lamp-face--warm .lamp-glass {
+  .lamp-face--warm .lamp-core {
     animation: dyad-lamp-warm 0.5s linear 750ms both;
   }
 

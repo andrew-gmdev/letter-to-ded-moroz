@@ -1,6 +1,10 @@
+import { useEffect, useState } from "react";
 import { Power } from "lucide-react";
 import { useFlicker } from "@/hooks/use-flicker";
 import { cn } from "@/lib/utils";
+
+/** Сколько длится прогрев лампы при запуске приложения (задержка + вспышки). */
+const WARM_MS = 1350;
 
 const plate =
   "relative h-[3.5rem] w-5 shrink-0 rounded-[0.35rem] bg-paper/[0.07] backdrop-blur-md [-webkit-tap-highlight-color:transparent] focus:outline-none sm:h-[6.5rem] sm:w-6 sm:rounded-[0.4rem]";
@@ -25,8 +29,16 @@ export const RadioPowerButton = ({
   onToggle,
   withCounterOffset = true,
 }: RadioPowerButtonProps) => {
+  // При запуске приложения лампа один раз «прогревается» красным и гаснет
+  const [warming, setWarming] = useState(true);
+
   // Лампа изредка «дрожит»: яркость на миг проседает и возвращается
   const lampRef = useFlicker<HTMLSpanElement>({ min: 0.78, max: 0.93, gapMin: 1600, gapMax: 6800 });
+
+  useEffect(() => {
+    const id = window.setTimeout(() => setWarming(false), WARM_MS);
+    return () => window.clearTimeout(id);
+  }, []);
 
   return (
     <button
@@ -43,7 +55,7 @@ export const RadioPowerButton = ({
         ref={lampRef}
         className={cn(
           "lamp-face lamp-face--power absolute inset-[3px] flex items-center justify-center rounded-[0.25rem] sm:inset-1 sm:rounded-[0.3rem]",
-          enabled && "lamp-face--on",
+          enabled ? "lamp-face--on" : warming && "lamp-face--warm",
         )}
       >
         <span aria-hidden="true" className="lamp-glow" />
