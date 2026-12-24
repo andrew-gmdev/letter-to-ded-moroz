@@ -11,9 +11,8 @@ const STATIONS = [66.2, 67.4, 68.8, 70.1, 71.5, 73.0].map((freq) => ({
   pos: (freq - UKV_MIN) / (UKV_MAX - UKV_MIN),
 }));
 
-/** Цифры верхней шкалы (УКВ, МГц) и нижней (длинные волны, кГц). */
+/** Цифры верхней шкалы (УКВ, МГц). */
 const UKV_LABELS = ["66", "67", "68", "69", "70", "71", "72", "73", "74"];
-const DV_LABELS = ["150", "180", "210", "240", "270", "300", "330", "360", "400"];
 
 /** Верхние деления шкалы: 17 штрихов, каждый четвёртый — высокий. */
 const SCALE_TICKS = Array.from({ length: 17 }, (_, index) => ({
@@ -165,12 +164,6 @@ export const RadioIdle = ({ enabled, onEnable, onToggle }: RadioIdleProps) => {
               </text>
             ))}
 
-            {/* Длинные волны */}
-            {DV_LABELS.map((label, index) => (
-              <text key={label} x={110 + index * 95} y="226">
-                {label}
-              </text>
-            ))}
           </g>
 
           {/* Нижние деления шкалы — такие же, как сверху */}
@@ -187,9 +180,11 @@ export const RadioIdle = ({ enabled, onEnable, onToggle }: RadioIdleProps) => {
             />
           ))}
 
-          {/* Полоса настройки */}
+          {/* Полоса настройки: тонкая центральная линия и две линии покороче над и под ней */}
           <g filter="url(#ny-radio-glow)">
-            <rect x="65" y="145" width="850" height="9" rx="4.5" fill={GOLD} />
+            <rect x="95" y="130" width="790" height="2.2" rx="1.1" fill={GOLD} opacity="0.8" />
+            <rect x="95" y="167.8" width="790" height="2.2" rx="1.1" fill={GOLD} opacity="0.8" />
+            <rect x="65" y="148" width="850" height="4" rx="2" fill={GOLD} />
           </g>
         </svg>
 
