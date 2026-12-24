@@ -858,10 +858,10 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 1.25rem;
-  height: 3.5rem;
+  width: 1.1rem;
+  height: 3.1rem;
   border: 0;
-  border-radius: 0.35rem;
+  border-radius: 0.32rem;
   padding: 0;
   cursor: pointer;
   isolation: isolate;
@@ -902,8 +902,8 @@
 .glass-power svg {
   position: relative;
   z-index: 1;
-  width: 0.9rem;
-  height: 0.9rem;
+  width: 0.8rem;
+  height: 0.8rem;
   fill: none;
   stroke: #fff3ea;
   stroke-width: 2.2;
@@ -915,33 +915,16 @@
   transform: scale(0.97);
 }
 
-/* Выключено: тёмное стекло, блики остаются */
-.glass-power--off {
-  background:
-    radial-gradient(ellipse 70% 10% at 50% 94%, rgba(255, 200, 190, 0.25), rgba(255, 200, 190, 0)),
-    linear-gradient(180deg, rgba(70, 12, 12, 0.55), rgba(30, 4, 6, 0.65));
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 190, 175, 0.3),
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.5),
-    inset 0 -8px 12px -4px rgba(255, 120, 100, 0.15),
-    0 4px 8px rgba(0, 0, 0, 0.45);
-}
-
-.glass-power--off svg {
-  stroke: rgba(255, 150, 130, 0.55);
-  filter: none;
-}
-
 @media (min-width: 640px) {
   .glass-power {
-    width: 1.5rem;
-    height: 6.5rem;
-    border-radius: 0.4rem;
+    width: 1.3rem;
+    height: 5.8rem;
+    border-radius: 0.36rem;
   }
 
   .glass-power svg {
-    width: 1.1rem;
-    height: 1.1rem;
+    width: 0.95rem;
+    height: 0.95rem;
   }
 }
 
