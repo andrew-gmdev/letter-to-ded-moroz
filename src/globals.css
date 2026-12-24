@@ -451,20 +451,36 @@
   }
 }
 
-/* Свечи дышат медленно и плавно, как настоящее пламя */
+/* Свечи дышат медленно и плавно, как настоящее пламя: заметные подъёмы и спадения жара */
 @keyframes dyad-candle-glow {
   0%,
   100% {
-    opacity: 0.5;
+    opacity: 0.4;
+    transform: scale(0.96);
   }
-  35% {
-    opacity: 0.74;
+  18% {
+    opacity: 0.78;
+    transform: scale(1.02);
   }
-  62% {
+  32% {
+    opacity: 0.54;
+    transform: scale(0.985);
+  }
+  48% {
+    opacity: 0.92;
+    transform: scale(1.04);
+  }
+  63% {
     opacity: 0.58;
+    transform: scale(0.99);
   }
-  82% {
-    opacity: 0.8;
+  78% {
+    opacity: 0.84;
+    transform: scale(1.03);
+  }
+  90% {
+    opacity: 0.48;
+    transform: scale(0.975);
   }
 }
 
@@ -852,8 +868,10 @@
 
   /* Свечи и бенгальские огни на открытке */
   .candle-glow {
+    transform-box: fill-box;
+    transform-origin: center;
     mix-blend-mode: screen;
-    animation: dyad-candle-glow 8s ease-in-out infinite;
+    animation: dyad-candle-glow 6s ease-in-out infinite;
   }
 
   .sparkler-glow {

@@ -16,10 +16,10 @@ const CHIME_VOLUME = 0.6;
 
 /** Свечение у свечей и бенгальских огней на открытке (координаты картинки 1088×1920). */
 const CANDLE_GLOWS = [
-  { x: 382, y: 452, r: 150, duration: 7.5, delay: 0 },
-  { x: 866, y: 588, r: 150, duration: 9, delay: 1.8 },
-  { x: 166, y: 1064, r: 140, duration: 8.2, delay: 3.2 },
-  { x: 858, y: 1140, r: 145, duration: 10, delay: 0.9 },
+  { x: 382, y: 452, r: 150, duration: 5.6, delay: 0 },
+  { x: 866, y: 588, r: 150, duration: 6.6, delay: 1.6 },
+  { x: 166, y: 1064, r: 140, duration: 6.1, delay: 2.8 },
+  { x: 858, y: 1140, r: 145, duration: 7.2, delay: 0.8 },
 ];
 
 const SPARKLER_GLOWS = [
