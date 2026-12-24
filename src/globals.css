@@ -857,40 +857,34 @@
    Размеры и форма прежние: меняются только цвета, блики и свечение. */
 .lamp-face--power.lamp-face--on {
   background:
-    radial-gradient(ellipse 70% 10% at 50% 94%, rgba(255, 210, 190, 0.6), rgba(255, 210, 190, 0) 100%),
     radial-gradient(
-      ellipse 80% 48% at 50% 50%,
-      rgba(255, 120, 90, 0.95) 0%,
-      rgba(240, 45, 28, 0.75) 40%,
-      rgba(190, 15, 12, 0.15) 100%
+      ellipse 82% 52% at 50% 52%,
+      rgba(255, 110, 80, 0.92) 0%,
+      rgba(238, 44, 27, 0.72) 42%,
+      rgba(186, 14, 12, 0.18) 100%
     ),
-    linear-gradient(180deg, rgba(150, 12, 14, 0.55) 0%, rgba(220, 30, 22, 0.4) 50%, rgba(150, 12, 14, 0.6) 100%);
+    linear-gradient(180deg, rgba(150, 12, 14, 0.58) 0%, rgba(214, 28, 20, 0.44) 50%, rgba(150, 12, 14, 0.62) 100%);
   -webkit-backdrop-filter: blur(4px) saturate(1.6);
   backdrop-filter: blur(4px) saturate(1.6);
   box-shadow:
-    inset 0 0 0 1px rgba(255, 190, 175, 0.55),
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.75),
-    inset 0 -10px 14px -4px rgba(255, 140, 110, 0.55),
-    inset 0 10px 12px -6px rgba(40, 0, 0, 0.45),
+    inset 0 0 0 1px rgba(255, 170, 150, 0.28),
+    inset 0 10px 14px -6px rgba(40, 0, 0, 0.45),
     0 0 14px 3px rgba(255, 40, 20, 0.45),
     0 0 34px 6px rgba(255, 40, 20, 0.22),
     0 4px 8px rgba(0, 0, 0, 0.45);
 }
 
-/* В стеклянной колбе свет уже нарисован фоном — прежние слои лампы прячем */
+/* В матовой колбе свет уже нарисован фоном — прежние слои лампы и блики прячем */
 .lamp-face--power.lamp-face--on .lamp-glow,
 .lamp-face--power.lamp-face--on .lamp-core {
   opacity: 0;
+  transition: none;
 }
 
-/* Блик купола сверху */
 .lamp-face--power.lamp-face--on .lamp-glass {
-  opacity: 1;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.38) 0%,
-    rgba(255, 255, 255, 0) 30%
-  );
+  opacity: 0;
+  background: none;
+  transition: none;
 }
 
 /* Значок питания светится тёплым светом */
