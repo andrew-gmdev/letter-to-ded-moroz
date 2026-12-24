@@ -87,7 +87,12 @@ export const RadioIdle = ({ enabled, onEnable, onToggle }: RadioIdleProps) => {
   };
 
   return (
-    <section className="flex min-w-0 w-full max-w-3xl flex-1 flex-col items-center font-counter opacity-90">
+    <section
+      className={cn(
+        "flex min-w-0 w-full max-w-3xl flex-1 flex-col items-center font-counter transition-opacity duration-700 ease-out motion-reduce:transition-none",
+        enabled ? "opacity-90" : "opacity-45",
+      )}
+    >
       <span className="sr-only">Радио</span>
 
       <button
@@ -195,9 +200,8 @@ export const RadioIdle = ({ enabled, onEnable, onToggle }: RadioIdleProps) => {
               transitionDuration: `${travelMs}ms`,
             }}
           >
-            <span className="absolute bottom-0 left-0 top-0 block w-[3px] -translate-x-1/2 rounded-full bg-[#ff4a2e] shadow-[0_0_6px_rgba(255,96,72,0.9),0_0_20px_rgba(255,64,44,0.65),0_0_44px_rgba(255,64,44,0.35)]">
-              <span className="absolute bottom-0 left-1/2 top-0 block w-px -translate-x-1/2 bg-[#ffd2b8]/80" />
-            </span>
+            <span className="absolute bottom-0 left-0 top-0 block w-[2px] -translate-x-1/2 rounded-full bg-[linear-gradient(to_bottom,transparent_0%,rgba(255,86,64,0.85)_14%,rgba(255,136,106,0.98)_50%,rgba(255,86,64,0.85)_86%,transparent_100%)] shadow-[0_0_6px_rgba(255,96,72,0.85),0_0_20px_rgba(255,64,44,0.6),0_0_44px_rgba(255,64,44,0.35)]" />
+            <span className="absolute bottom-[8%] left-0 top-[8%] block w-[3px] -translate-x-1/2 rounded-full bg-[linear-gradient(to_bottom,rgba(255,170,140,0)_0%,rgba(255,196,170,0.75)_18%,rgba(255,236,220,0.9)_50%,rgba(255,196,170,0.75)_82%,rgba(255,170,140,0)_100%)] blur-[1px]" />
           </span>
         </span>
 
