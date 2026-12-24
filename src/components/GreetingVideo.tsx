@@ -57,15 +57,17 @@ const findContentBox = (video: HTMLVideoElement): Crop | null => {
         const i = (y * width + x) * 4;
         const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
 
-        if (data[i + 3] > 8 && lum > 26) {
+        if (data[i + 3] > 8 && lum > 24) {
           colBright[x]++;
           rowBright[y]++;
         }
       }
     }
 
-    const colFloor = height * 0.12;
-    const rowFloor = width * 0.12;
+    // Порог совсем низкий: тёмные, но живые края картинки (деревья, посох) не обрезаем,
+    // а настоящие чёрные поля не содержат почти ничего светлого
+    const colFloor = height * 0.025;
+    const rowFloor = width * 0.025;
 
     let minX = 0;
     while (minX < width && colBright[minX] < colFloor) minX++;
