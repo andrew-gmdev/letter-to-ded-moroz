@@ -21,9 +21,6 @@ const SCALE_TICKS = Array.from({ length: 17 }, (_, index) => ({
   major: index % 4 === 0,
 }));
 
-/** Полосы настройки в середине панели. */
-const BAND_DASHES = Array.from({ length: 9 }, (_, index) => 78 + index * 95);
-
 const GOLD = "#e6cf96";
 
 /** Случайная станция: не текущая и не соседняя, чтобы ход стрелки не угадывался. */
@@ -170,20 +167,28 @@ export const RadioIdle = ({ enabled, onEnable, onToggle }: RadioIdleProps) => {
 
             {/* Длинные волны */}
             {DV_LABELS.map((label, index) => (
-              <text key={label} x={110 + index * 95} y="236">
+              <text key={label} x={110 + index * 95} y="226">
                 {label}
               </text>
             ))}
           </g>
 
+          {/* Нижние деления шкалы — такие же, как сверху */}
+          {SCALE_TICKS.map((tick) => (
+            <line
+              key={`bottom-${tick.x}`}
+              x1={tick.x}
+              y1="266"
+              x2={tick.x}
+              y2={tick.major ? 242 : 250}
+              stroke={GOLD}
+              strokeOpacity="0.8"
+              strokeWidth={tick.major ? 2.4 : 1.6}
+            />
+          ))}
+
           {/* Полоса настройки */}
           <g filter="url(#ny-radio-glow)">
-            {BAND_DASHES.map((x) => (
-              <g key={x}>
-                <rect x={x} y="130.5" width="64" height="4" rx="2" fill={GOLD} opacity="0.85" />
-                <rect x={x} y="164.5" width="64" height="4" rx="2" fill={GOLD} opacity="0.85" />
-              </g>
-            ))}
             <rect x="65" y="145" width="850" height="9" rx="4.5" fill={GOLD} />
           </g>
         </svg>
