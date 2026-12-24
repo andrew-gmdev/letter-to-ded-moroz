@@ -233,9 +233,9 @@ const Index = () => {
           type="button"
           onClick={replayGreeting}
           aria-label="Показать поздравление ещё раз"
-          className="absolute right-5 top-[calc(1.25rem+env(safe-area-inset-top,0px))] z-40 flex h-11 w-11 items-center justify-center rounded-full border border-gold-soft/40 bg-paper/[0.07] text-gold-soft backdrop-blur-md transition active:scale-95 [-webkit-tap-highlight-color:transparent] sm:right-8 sm:top-[calc(1.75rem+env(safe-area-inset-top,0px))] sm:h-12 sm:w-12"
+          className="absolute right-3.5 top-[calc(0.85rem+env(safe-area-inset-top,0px))] z-40 flex h-9 w-9 items-center justify-center rounded-full border border-gold-soft/30 bg-paper/[0.05] text-gold-soft/70 backdrop-blur-md transition active:scale-95 [-webkit-tap-highlight-color:transparent] sm:right-5 sm:top-[calc(1.1rem+env(safe-area-inset-top,0px))] sm:h-10 sm:w-10"
         >
-          <RotateCcw className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={1.8} />
+          <RotateCcw className="h-4 w-4 sm:h-[1.1rem] sm:w-[1.1rem]" strokeWidth={1.8} />
         </button>
       )}
 
