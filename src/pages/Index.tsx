@@ -10,6 +10,11 @@ import { RadioPowerButton } from "@/components/RadioControls";
 import { Snowfall } from "@/components/Snowfall";
 import { useCountdown } from "@/hooks/use-countdown";
 import { useRadioSound } from "@/hooks/use-radio-sound";
+import {
+  TEST_SECONDS,
+  getStoredTestSeconds,
+  setStoredTestSeconds,
+} from "@/lib/demo-time";
 import { GREETING_VIDEO } from "@/lib/greeting-video";
 import { cn } from "@/lib/utils";
 
@@ -32,11 +37,43 @@ const Index = () => {
   const [clockActive, setClockActive] = useState(false);
   const [titleVisible, setTitleVisible] = useState(true);
   const [phase, setPhase] = useState<Phase>("idle");
+  const [testOpen, setTestOpen] = useState(false);
+  const [testActive, setTestActive] = useState(() => getStoredTestSeconds() !== null);
+  const yearTapsRef = useRef(0);
+  const yearTapTimerRef = useRef<number | null>(null);
   const { fadeOut } = radio;
   const frostRef = useRef<HTMLImageElement | null>(null);
   const radioAutoDoneRef = useRef(false);
   const radioEnabledRef = useRef(radio.enabled);
   radioEnabledRef.current = radio.enabled;
+
+  // Потайной вход в тестовый режим: семь быстрых тапов по году
+  const handleYearTap = () => {
+    yearTapsRef.current += 1;
+
+    if (yearTapTimerRef.current) window.clearTimeout(yearTapTimerRef.current);
+
+    if (yearTapsRef.current >= 7) {
+      yearTapsRef.current = 0;
+      setTestActive(getStoredTestSeconds() !== null);
+      setTestOpen(true);
+      return;
+    }
+
+    yearTapTimerRef.current = window.setTimeout(() => {
+      yearTapsRef.current = 0;
+    }, 1500);
+  };
+
+  const enableTestMode = () => {
+    setStoredTestSeconds(TEST_SECONDS);
+    window.location.reload();
+  };
+
+  const disableTestMode = () => {
+    setStoredTestSeconds(null);
+    window.location.reload();
+  };
 
   // Морозные узоры держим уже раскодированными, чтобы появлялись сразу рисунком, а не синим пятном
   useEffect(() => {
@@ -189,7 +226,10 @@ const Index = () => {
               С Новым Годом!
             </h1>
             {!clockActive && (
-              <p className="text-glow text-[clamp(2.15rem,6.2vw,3.8rem)] leading-none text-gold-soft">
+              <p
+                onClick={handleYearTap}
+                className="text-glow select-none text-[clamp(2.15rem,6.2vw,3.8rem)] leading-none text-gold-soft [-webkit-tap-highlight-color:transparent]"
+              >
                 {countdown.targetYear}
               </p>
             )}
@@ -242,7 +282,8 @@ const Index = () => {
       {/* На финальной открытке год переезжает вниз, к подножию картинки */}
       {clockActive && titleVisible && (
         <p
-          className="pointer-events-none absolute inset-x-0 bottom-[calc(2.6rem+env(safe-area-inset-bottom,0px))] z-40 text-center font-display text-[clamp(3.6rem,15vw,8rem)] leading-none text-crimson [text-shadow:0_0_22px_hsl(39_63%_94%_/_0.95),0_0_54px_hsl(42_85%_80%_/_0.75),0_6px_20px_hsl(20_40%_20%_/_0.3)]"
+          onClick={handleYearTap}
+          className="absolute inset-x-0 bottom-[calc(2.6rem+env(safe-area-inset-bottom,0px))] z-40 select-none text-center font-display text-[clamp(3.6rem,15vw,8rem)] leading-none text-crimson [-webkit-tap-highlight-color:transparent] [text-shadow:0_0_22px_hsl(39_63%_94%_/_0.95),0_0_54px_hsl(42_85%_80%_/_0.75),0_6px_20px_hsl(20_40%_20%_/_0.3)]"
           style={{ animation: "dyad-fade-in 3s ease-out both" }}
         >
         {countdown.targetYear}
@@ -280,6 +321,54 @@ const Index = () => {
           whiteClass,
         )}
       />
+
+      {/* Потайная панель тестового режима */}
+      {testOpen && (
+        <div
+          className="absolute inset-0 z-[90] flex items-center justify-center bg-black/60 p-6 backdrop-blur-sm"
+          onClick={() => setTestOpen(false)}
+        >
+          <div
+            className="w-full max-w-xs rounded-2xl border border-gold-soft/40 bg-[hsl(20_35%_12%)] p-5 text-center font-counter text-paper shadow-2xl"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <p className="text-[0.7rem] uppercase tracking-[0.25em] text-gold-soft/80">
+              Тестовый режим
+            </p>
+            <p className="mt-2 text-sm text-paper/80">
+              {testActive
+                ? "Включён: за 3 минуты до Нового года"
+                : "Выключен: идёт настоящее время"}
+            </p>
+            <div className="mt-4 flex flex-col gap-2">
+              {testActive ? (
+                <button
+                  type="button"
+                  onClick={disableTestMode}
+                  className="rounded-xl bg-crimson px-4 py-3 text-sm text-paper transition active:scale-[0.98]"
+                >
+                  Выключить тестовый режим
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={enableTestMode}
+                  className="rounded-xl bg-crimson px-4 py-3 text-sm text-paper transition active:scale-[0.98]"
+                >
+                  Включить: за 3 минуты до Нового года
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setTestOpen(false)}
+                className="rounded-xl border border-gold-soft/30 px-4 py-2.5 text-sm text-gold-soft transition active:scale-[0.98]"
+              >
+                Закрыть
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
