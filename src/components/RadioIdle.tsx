@@ -14,10 +14,10 @@ const STATIONS = [66.2, 67.4, 68.8, 70.1, 71.5, 73.0].map((freq) => ({
 /** Цифры верхней шкалы (УКВ, МГц). */
 const UKV_LABELS = ["66", "67", "68", "69", "70", "71", "72", "73", "74"];
 
-/** Деления на центральной линии: высокие под цифрами и короткие между ними. */
-const SCALE_TICKS = Array.from({ length: 17 }, (_, index) => ({
-  x: 110 + index * 47.5,
-  major: index % 2 === 0,
+/** Деления на центральной линии: высокие под цифрами и частые короткие между ними. */
+const SCALE_TICKS = Array.from({ length: 33 }, (_, index) => ({
+  x: 110 + index * 23.75,
+  major: index % 4 === 0,
 }));
 
 const GOLD = "#e6cf96";
@@ -142,15 +142,15 @@ export const RadioIdle = ({ enabled, onEnable, onToggle }: RadioIdleProps) => {
               <line
                 key={tick.x}
                 x1={tick.x}
-                y1={tick.major ? 112 : 138}
+                y1={tick.major ? 110 : 134}
                 x2={tick.x}
-                y2={tick.major ? 196 : 162}
+                y2={tick.major ? 197 : 166}
                 stroke={GOLD}
-                strokeOpacity={tick.major ? 0.9 : 0.7}
-                strokeWidth={tick.major ? 3 : 1.8}
+                strokeOpacity={tick.major ? 0.9 : 0.68}
+                strokeWidth={tick.major ? 2.2 : 1.1}
               />
             ))}
-            <rect x="65" y="147.5" width="850" height="5" rx="2.5" fill={GOLD} />
+            <rect x="65" y="148.2" width="850" height="3.6" rx="1.8" fill={GOLD} />
           </g>
 
           {/* Частоты УКВ над высокими делениями */}
