@@ -47,34 +47,41 @@ const findContentBox = (video: HTMLVideoElement): Crop | null => {
     ctx.drawImage(video, 0, 0, width, height);
     const { data } = ctx.getImageData(0, 0, width, height);
 
-    let minX = width;
-    let minY = height;
-    let maxX = -1;
-    let maxY = -1;
+    // Считаем, сколько светлых пикселей в каждом столбце и каждой строке:
+    // так границы картинки находятся надёжно, без тёмных краёв полей
+    const colBright = new Array<number>(width).fill(0);
+    const rowBright = new Array<number>(height).fill(0);
 
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
         const i = (y * width + x) * 4;
         const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
 
-        if (data[i + 3] > 8 && lum > 20) {
-          if (x < minX) minX = x;
-          if (x > maxX) maxX = x;
-          if (y < minY) minY = y;
-          if (y > maxY) maxY = y;
+        if (data[i + 3] > 8 && lum > 26) {
+          colBright[x]++;
+          rowBright[y]++;
         }
       }
     }
 
-    if (maxX < 0) return null;
+    const colFloor = height * 0.12;
+    const rowFloor = width * 0.12;
 
-    const padX = width * 0.012;
-    const padY = height * 0.012;
+    let minX = 0;
+    while (minX < width && colBright[minX] < colFloor) minX++;
+    let maxX = width - 1;
+    while (maxX > minX && colBright[maxX] < colFloor) maxX--;
+    let minY = 0;
+    while (minY < height && rowBright[minY] < rowFloor) minY++;
+    let maxY = height - 1;
+    while (maxY > minY && rowBright[maxY] < rowFloor) maxY--;
 
-    const x = Math.max(0, minX - padX) / width;
-    const y = Math.max(0, minY - padY) / height;
-    const right = Math.min(width, maxX + 1 + padX) / width;
-    const bottom = Math.min(height, maxY + 1 + padY) / height;
+    if (minX >= width || maxX <= minX || minY >= height || maxY <= minY) return null;
+
+    const x = minX / width;
+    const y = minY / height;
+    const right = (maxX + 1) / width;
+    const bottom = (maxY + 1) / height;
 
     return { x, y, w: right - x, h: bottom - y };
   } catch {
