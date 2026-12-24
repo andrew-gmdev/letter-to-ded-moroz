@@ -101,13 +101,19 @@ const Index = () => {
     }
 
     if (phase === "cover") {
-      setClockActive(false);
       const id = window.setTimeout(() => setPhase("video"), COVER_MS);
       return () => window.clearTimeout(id);
     }
 
+    // Экран уже закрыт видео или белым — только теперь возвращаем обычный вид надписи
+    if (phase === "video") {
+      setClockActive(false);
+      return;
+    }
+
     // Видео само уходит в белое — сразу подхватываем этот белый и плавно его растворяем
     if (phase === "after-cover") {
+      setClockActive(false);
       const id = window.setTimeout(() => setPhase("after"), 120);
       return () => window.clearTimeout(id);
     }
