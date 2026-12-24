@@ -24,11 +24,8 @@ const writeStoryProgress = (seconds: number) => {
   }
 };
 
-/** Общий средний уровень эфира: все записи звучат одинаково при одной громкости телефона. */
-const TARGET_RMS = 0.085;
-
-/** Как часто подстраиваем громкость играющей песни. */
-const LEVEL_TICK_MS = 250;
+/** Как часто проверяем, не подходит ли песня к концу. */
+const TAIL_TICK_MS = 250;
 
 /** Сколько секунд длится плавное появление песни. */
 const FADE_IN = 0.4;
@@ -36,38 +33,9 @@ const FADE_IN = 0.4;
 /** Сколько секунд гаснет эфир при выключении или переключении. */
 const STOP_FADE = 0.15;
 
-/** Во сколько раз нужно подкрутить запись, чтобы её средний уровень стал TARGET_RMS. */
-const measureGain = (buffer: AudioBuffer) => {
-  const channels = Math.min(buffer.numberOfChannels, 2);
-  let sum = 0;
-  let peak = 0;
-  let count = 0;
-
-  // Каждый 8-й отсчёт: для оценки громкости этого достаточно
-  const stride = 8;
-
-  for (let channel = 0; channel < channels; channel++) {
-    const data = buffer.getChannelData(channel);
-    for (let i = 0; i < data.length; i += stride) {
-      const value = data[i];
-      sum += value * value;
-      const abs = Math.abs(value);
-      if (abs > peak) peak = abs;
-      count++;
-    }
-  }
-
-  const rms = count > 0 ? Math.sqrt(sum / count) : 0;
-  if (rms === 0 || peak === 0) return 1;
-
-  // Не даём пикам уйти в перегруз (с запасом на всплески между отсчётами)
-  const headroom = 0.7 / peak;
-
-  return Math.min(Math.max(Math.min(TARGET_RMS / rms, headroom), 0.25), 4);
-};
-
-/** Запись с выровненной громкостью. */
-type Clip = { buffer: AudioBuffer; gain: number };
+/** Постоянная громкость эфира и шума настройки: записи уже выровнены заранее. */
+const SONG_VOLUME = 0.85;
+const SWITCH_VOLUME = 0.6;
 
 /** Короткая тишина в data-URI: ею «будим» звук в ответ на нажатие. */
 let silentWavUrl: string | null = null;
@@ -125,8 +93,8 @@ const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(re
 /**
  * Звук радио: шум настройки при переключении (отдельный файл) и эфир — случайная
  * песня из медиатеки со случайного места, которая играет, пока не доиграет или
- * пока не переключат станцию. Песни не декодируются целиком: их потоково отдаёт
- * один аудиоэлемент, а громкость подстраивается на ходу по замеру уровня.
+ * пока не переключат станцию. Громкость записей уже выровнена заранее, поэтому
+ * по ходу песни она не подстраивается.
  */
 export const useRadioSound = () => {
   const [enabled, setEnabled] = useState(false);
@@ -137,20 +105,17 @@ export const useRadioSound = () => {
   const voicesRef = useRef<Voice[]>([]);
   const generationRef = useRef(0);
 
-  const switchBufferRef = useRef<Clip | null>(null);
-  const switchDecodingRef = useRef<Promise<Clip | null> | null>(null);
+  const switchBufferRef = useRef<AudioBuffer | null>(null);
+  const switchDecodingRef = useRef<Promise<AudioBuffer | null> | null>(null);
   const lastSwitchOffsetRef = useRef(0);
 
   const elementRef = useRef<HTMLAudioElement | null>(null);
-  const compressorRef = useRef<DynamicsCompressorNode | null>(null);
   const songGainRef = useRef<GainNode | null>(null);
   const routingFailedRef = useRef(false);
 
   const songTokenRef = useRef(0);
-  const levelTimerRef = useRef<number | null>(null);
+  const tailTimerRef = useRef<number | null>(null);
   const fadingTailRef = useRef(false);
-  const songGainsRef = useRef(new Map<string, number>());
-  const songGainJobsRef = useRef(new Map<string, Promise<number | null>>());
   const lastSongRef = useRef<string | null>(null);
   const cancelLoadRef = useRef<(() => void) | null>(null);
   const playingSongRef = useRef(false);
@@ -175,7 +140,7 @@ export const useRadioSound = () => {
 
   useEffect(
     () => () => {
-      stopLeveling();
+      stopTailTimer();
       stopStoryTimer();
       cancelLoadRef.current?.();
       saveStoryProgress();
@@ -226,7 +191,7 @@ export const useRadioSound = () => {
     }
   };
 
-  /** Один аудиоэлемент для песен: он же врезан в анализатор и общий регулятор громкости. */
+  /** Один аудиоэлемент для песен: он же врезан в общий регулятор громкости. */
   const ensureAudio = () => {
     const ctx = ensureContext();
     if (!ctx) return null;
@@ -255,27 +220,15 @@ export const useRadioSound = () => {
 
     try {
       const source = ctx.createMediaElementSource(element);
-
-      // Мягко поджимаем громкие пики: у голосовых записей они намного выше
-      // среднего уровня, и без этого тихую сказку не поднять до уровня музыки
-      const compressor = ctx.createDynamicsCompressor();
-      compressor.threshold.value = -12;
-      compressor.knee.value = 12;
-      compressor.ratio.value = 3;
-      compressor.attack.value = 0.005;
-      compressor.release.value = 0.25;
-
       const gain = ctx.createGain();
       gain.gain.value = 0;
 
-      source.connect(compressor);
-      compressor.connect(gain);
+      source.connect(gain);
       gain.connect(ctx.destination);
 
-      compressorRef.current = compressor;
       songGainRef.current = gain;
     } catch {
-      // Браузер не дал врезаться в звук элемента — играем напрямую, без выравнивания
+      // Браузер не дал врезаться в звук элемента — играем напрямую
       routingFailedRef.current = true;
     }
 
@@ -347,7 +300,7 @@ export const useRadioSound = () => {
           const data = await response.arrayBuffer();
           const buffer = await ctx.decodeAudioData(data);
 
-          switchBufferRef.current = { buffer, gain: measureGain(buffer) };
+          switchBufferRef.current = buffer;
         } catch {
           switchBufferRef.current = null;
         }
@@ -371,11 +324,11 @@ export const useRadioSound = () => {
     return url;
   };
 
-  const stopLeveling = () => {
-    if (levelTimerRef.current === null) return;
+  const stopTailTimer = () => {
+    if (tailTimerRef.current === null) return;
 
-    window.clearInterval(levelTimerRef.current);
-    levelTimerRef.current = null;
+    window.clearInterval(tailTimerRef.current);
+    tailTimerRef.current = null;
   };
 
   const stopStoryTimer = () => {
@@ -394,7 +347,7 @@ export const useRadioSound = () => {
     writeStoryProgress(element.currentTime);
   };
 
-  /** Пока сказка играет, раз в пару секунд записываем её место. */
+  /** Пока сказка играет, раз в секунду записываем её место. */
   const startStoryTimer = (element: HTMLAudioElement) => {
     stopStoryTimer();
 
@@ -403,46 +356,16 @@ export const useRadioSound = () => {
     }, 1000);
   };
 
-  /** Меряет запись целиком (один раз на файл) и возвращает постоянную поправку громкости. */
-  const getSongGain = (url: string): Promise<number | null> => {
-    const cached = songGainsRef.current.get(url);
-    if (cached !== undefined) return Promise.resolve(cached);
-
-    const existing = songGainJobsRef.current.get(url);
-    if (existing) return existing;
-
-    const ctx = ensureContext();
-    if (!ctx) return Promise.resolve(null);
-
-    const job = (async () => {
-      try {
-        const response = await fetch(url);
-        const data = await response.arrayBuffer();
-        const buffer = await ctx.decodeAudioData(data);
-        const gain = measureGain(buffer);
-        songGainsRef.current.set(url, gain);
-        return gain;
-      } catch {
-        return null;
-      } finally {
-        songGainJobsRef.current.delete(url);
-      }
-    })();
-
-    songGainJobsRef.current.set(url, job);
-    return job;
-  };
-
   /** Плавно гасит песню только к самому концу записи; громкость по ходу не трогаем. */
-  const startLeveling = (ctx: AudioContext, element: HTMLAudioElement, token: number) => {
-    stopLeveling();
+  const startTailFade = (ctx: AudioContext, element: HTMLAudioElement, token: number) => {
+    stopTailTimer();
 
     const gain = songGainRef.current;
     if (!gain) return;
 
     fadingTailRef.current = false;
 
-    levelTimerRef.current = window.setInterval(() => {
+    tailTimerRef.current = window.setInterval(() => {
       if (token !== songTokenRef.current || fadingTailRef.current) return;
 
       const duration = element.duration;
@@ -457,7 +380,7 @@ export const useRadioSound = () => {
         gain.gain.linearRampToValueAtTime(0, now + remaining);
         fadingTailRef.current = true;
       }
-    }, LEVEL_TICK_MS);
+    }, TAIL_TICK_MS);
   };
 
   /** Ставит запись на нужное место и ждёт, пока перемотка действительно случится. */
@@ -531,7 +454,7 @@ export const useRadioSound = () => {
     const token = ++songTokenRef.current;
     playingSongRef.current = false;
     currentUrlRef.current = null;
-    stopLeveling();
+    stopTailTimer();
     stopStoryTimer();
 
     // Файл может не читаться (битый или экзотический формат) — молча пробуем следующий
@@ -544,15 +467,6 @@ export const useRadioSound = () => {
       const story = isStory(url);
       const duration = element.duration;
       let startAt: number;
-
-      // У сказки (запись голоса) пики намного выше среднего уровня, поэтому
-      // поджимаем их плотнее — иначе она звучит тише музыки
-      const compressor = compressorRef.current;
-      if (compressor) {
-        compressor.threshold.value = story ? -18 : -12;
-        compressor.knee.value = 10;
-        compressor.ratio.value = story ? 4 : 3;
-      }
 
       if (story) {
         // Сказка играет с продолжения: с места, где остановилась в прошлый раз
@@ -599,31 +513,14 @@ export const useRadioSound = () => {
       else stopStoryTimer();
 
       const gain = songGainRef.current;
-      const known = songGainsRef.current.get(url);
-
       if (gain) {
         const now = ctx.currentTime;
         holdParam(gain.gain, now);
         gain.gain.setValueAtTime(0, now);
-        // Пока запись меряется — играем на среднем уровне, потом ставим её постоянную громкость
-        gain.gain.linearRampToValueAtTime(known ?? 0.7, now + FADE_IN);
+        gain.gain.linearRampToValueAtTime(SONG_VOLUME, now + FADE_IN);
       }
 
-      if (known === undefined) {
-        void getSongGain(url).then((measured) => {
-          if (measured === null || token !== songTokenRef.current) return;
-
-          const songGain = songGainRef.current;
-          const activeCtx = ctxRef.current;
-          if (!songGain || !activeCtx) return;
-
-          const now = activeCtx.currentTime;
-          holdParam(songGain.gain, now);
-          songGain.gain.setTargetAtTime(measured, now, 0.25);
-        });
-      }
-
-      startLeveling(ctx, element, token);
+      startTailFade(ctx, element, token);
 
       return;
     }
@@ -634,7 +531,7 @@ export const useRadioSound = () => {
     const token = ++songTokenRef.current;
 
     cancelLoadRef.current?.();
-    stopLeveling();
+    stopTailTimer();
     stopStoryTimer();
     saveStoryProgress();
     playingSongRef.current = false;
@@ -682,10 +579,9 @@ export const useRadioSound = () => {
       void startSong(ctx, startedAt + travel);
 
       // 2. Шум настройки — отдельный файл переключения, со случайного места
-      const switchClip = await loadSwitchBuffer();
-      if (!switchClip) return;
+      const switchBuffer = await loadSwitchBuffer();
+      if (!switchBuffer) return;
 
-      const switchBuffer = switchClip.buffer;
       let offset = 0;
       let rate = 1;
 
@@ -712,7 +608,7 @@ export const useRadioSound = () => {
         fadeIn: offset > 0 ? 0.05 : 0.004,
         fadeOut: Math.min(0.25, travel * 0.35),
         rate,
-        volume: switchClip.gain * 0.7,
+        volume: SWITCH_VOLUME,
       });
     })();
   };
@@ -726,7 +622,7 @@ export const useRadioSound = () => {
 
     const token = ++songTokenRef.current;
     cancelLoadRef.current?.();
-    stopLeveling();
+    stopTailTimer();
     stopStoryTimer();
     saveStoryProgress();
     playingSongRef.current = false;
