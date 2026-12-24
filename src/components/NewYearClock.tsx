@@ -28,6 +28,18 @@ const SPARKLER_GLOWS = [
   { x: 846, y: 1010, r: 135, duration: 0.75, delay: 0.6 },
 ];
 
+/** Блики на ёлочных игрушках: красный шар, синие шары и ледяная подвеска. */
+const ORNAMENT_GLINTS = [
+  { x: 198, y: 738, rx: 26, ry: 12, rot: -38, duration: 5.2, delay: 0.4 },
+  { x: 230, y: 772, rx: 8, ry: 8, rot: 0, duration: 6.4, delay: 2.1 },
+  { x: 900, y: 862, rx: 22, ry: 10, rot: -32, duration: 5.8, delay: 1.6 },
+  { x: 930, y: 898, rx: 7, ry: 7, rot: 0, duration: 6.8, delay: 3.4 },
+  { x: 386, y: 1428, rx: 18, ry: 9, rot: -42, duration: 6.2, delay: 2.6 },
+  { x: 410, y: 1462, rx: 7, ry: 7, rot: 0, duration: 5.4, delay: 0.9 },
+  { x: 678, y: 1456, rx: 30, ry: 14, rot: -34, duration: 5.5, delay: 1.1 },
+  { x: 722, y: 1500, rx: 9, ry: 9, rot: 0, duration: 6.6, delay: 3 },
+];
+
 /** Положение стрелок на циферблате (0–360°) для момента времени. */
 const anglesAt = (epochMs: number) => {
   const total = Math.floor((epochMs + VLADIVOSTOK_OFFSET_MS) / 1000);
@@ -223,7 +235,30 @@ export const NewYearClock = ({ targetEpoch, msLeft, onActiveChange }: NewYearClo
               <stop offset="34%" stopColor="hsl(42 100% 76%)" stopOpacity="0.44" />
               <stop offset="100%" stopColor="hsl(38 100% 66%)" stopOpacity="0" />
             </radialGradient>
+            <radialGradient id="ny-glint">
+              <stop offset="0%" stopColor="hsl(0 0% 100%)" stopOpacity="0.95" />
+              <stop offset="45%" stopColor="hsl(45 100% 92%)" stopOpacity="0.5" />
+              <stop offset="100%" stopColor="hsl(45 100% 85%)" stopOpacity="0" />
+            </radialGradient>
           </defs>
+
+          {/* Блики на ёлочных игрушках: пробегают и гаснут */}
+          {ORNAMENT_GLINTS.map((glint, index) => (
+            <g key={`glint-${index}`} transform={`rotate(${glint.rot} ${glint.x} ${glint.y})`}>
+              <ellipse
+                cx={glint.x}
+                cy={glint.y}
+                rx={glint.rx}
+                ry={glint.ry}
+                fill="url(#ny-glint)"
+                className="ornament-glint"
+                style={{
+                  animationDuration: `${glint.duration}s`,
+                  animationDelay: `${glint.delay}s`,
+                }}
+              />
+            </g>
+          ))}
 
           {/* Тёплое свечение у свечей */}
           {CANDLE_GLOWS.map((glow, index) => (

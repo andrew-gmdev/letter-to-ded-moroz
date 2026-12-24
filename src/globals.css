@@ -451,6 +451,27 @@
   }
 }
 
+/* Отблески на ёлочных игрушках: короткий блик пробегает и гаснет */
+@keyframes dyad-ornament-glint {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.6) rotate(-12deg);
+  }
+  6% {
+    opacity: 0.95;
+    transform: scale(1) rotate(0deg);
+  }
+  14% {
+    opacity: 0.55;
+    transform: scale(1.04) rotate(4deg);
+  }
+  24% {
+    opacity: 0;
+    transform: scale(1.08) rotate(8deg);
+  }
+}
+
 /* Свечи дышат медленно и плавно, как настоящее пламя: заметные подъёмы и спадения жара */
 @keyframes dyad-candle-glow {
   0%,
@@ -800,6 +821,14 @@
     transition: transform 0.35s cubic-bezier(0.4, 2.2, 0.55, 0.8);
   }
 
+  /* Блики на ёлочных игрушках */
+  .ornament-glint {
+    transform-box: fill-box;
+    transform-origin: center;
+    mix-blend-mode: screen;
+    animation: dyad-ornament-glint 6s ease-in-out infinite;
+  }
+
   /* Свечи и бенгальские огни на открытке */
   .candle-glow {
     transform-box: fill-box;
@@ -912,6 +941,11 @@
   .sparkler-glow {
     animation: none;
     opacity: 0.7;
+  }
+
+  .ornament-glint {
+    animation: none;
+    opacity: 0;
   }
 
 
