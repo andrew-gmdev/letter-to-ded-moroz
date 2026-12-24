@@ -853,19 +853,9 @@
   }
 }
 
-/* Стеклянная кнопка питания радио: прозрачная колба, красный свет изнутри */
-.glass-power {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 1.1rem;
-  height: 3.1rem;
-  border: 0;
-  border-radius: 0.32rem;
-  padding: 0;
-  cursor: pointer;
-  isolation: isolate;
-  -webkit-tap-highlight-color: transparent;
+/* Включённая кнопка питания — стеклянная колба с красным светом изнутри.
+   Размеры и форма прежние: меняются только цвета, блики и свечение. */
+.lamp-face--power.lamp-face--on {
   background:
     radial-gradient(ellipse 70% 10% at 50% 94%, rgba(255, 210, 190, 0.6), rgba(255, 210, 190, 0) 100%),
     radial-gradient(
@@ -885,47 +875,28 @@
     0 0 14px 3px rgba(255, 40, 20, 0.45),
     0 0 34px 6px rgba(255, 40, 20, 0.22),
     0 4px 8px rgba(0, 0, 0, 0.45);
-  transition: transform 0.12s ease;
 }
 
-.glass-power::after {
-  content: "";
-  position: absolute;
-  inset: 2px 3px auto 3px;
-  height: 30%;
-  border-radius: 0.25rem 0.25rem 0.15rem 0.15rem;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0));
-  pointer-events: none;
-  z-index: 2;
+/* В стеклянной колбе свет уже нарисован фоном — прежние слои лампы прячем */
+.lamp-face--power.lamp-face--on .lamp-glow,
+.lamp-face--power.lamp-face--on .lamp-core {
+  opacity: 0;
 }
 
-.glass-power svg {
-  position: relative;
-  z-index: 1;
-  width: 0.8rem;
-  height: 0.8rem;
-  fill: none;
-  stroke: #fff3ea;
-  stroke-width: 2.2;
-  stroke-linecap: round;
+/* Блик купола сверху */
+.lamp-face--power.lamp-face--on .lamp-glass {
+  opacity: 1;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.38) 0%,
+    rgba(255, 255, 255, 0) 30%
+  );
+}
+
+/* Значок питания светится тёплым светом */
+.lamp-face--power.lamp-face--on .lamp-icon {
+  color: #fff3ea;
   filter: drop-shadow(0 0 2px #ff6a4a) drop-shadow(0 0 6px rgba(255, 60, 30, 0.9));
-}
-
-.glass-power:active {
-  transform: scale(0.97);
-}
-
-@media (min-width: 640px) {
-  .glass-power {
-    width: 1.3rem;
-    height: 5.8rem;
-    border-radius: 0.36rem;
-  }
-
-  .glass-power svg {
-    width: 0.95rem;
-    height: 0.95rem;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
