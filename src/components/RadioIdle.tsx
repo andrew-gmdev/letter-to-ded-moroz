@@ -114,7 +114,7 @@ export const RadioIdle = ({ enabled, onEnable, onToggle }: RadioIdleProps) => {
 
         <svg
           viewBox="0 0 1000 300"
-          className="absolute inset-0 h-full w-full"
+          className="absolute inset-0 h-full w-full drop-shadow-[0_0_7px_rgba(230,207,150,0.35)]"
           aria-hidden="true"
         >
           <defs>
@@ -134,7 +134,7 @@ export const RadioIdle = ({ enabled, onEnable, onToggle }: RadioIdleProps) => {
             width="984"
             height="284"
             rx="38"
-            fill="rgba(25,18,12,0.38)"
+            fill="rgba(25,18,12,0.22)"
             stroke={GOLD}
             strokeOpacity="0.55"
             strokeWidth="2"
@@ -191,7 +191,7 @@ export const RadioIdle = ({ enabled, onEnable, onToggle }: RadioIdleProps) => {
         {/* Наша светящаяся стрелка настройки */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-2 -top-2 left-[6.5%] right-[8.5%]"
+          className="pointer-events-none absolute bottom-[4.5%] left-[6.5%] right-[8.5%] top-[4.5%]"
         >
           <span
             className="absolute inset-0 block transition-transform ease-[cubic-bezier(0.34,1.35,0.64,1)] will-change-transform"
