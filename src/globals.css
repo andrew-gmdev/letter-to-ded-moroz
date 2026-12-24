@@ -533,53 +533,6 @@
   }
 }
 
-/* Отсвет за надписью «С Новым Годом» после полуночи */
-@keyframes dyad-title-flicker {
-  0%,
-  100% {
-    opacity: 0;
-  }
-  4% {
-    opacity: 0.95;
-  }
-  9% {
-    opacity: 0.32;
-  }
-  14% {
-    opacity: 0.85;
-  }
-  21% {
-    opacity: 0.18;
-  }
-  27% {
-    opacity: 1;
-  }
-  36% {
-    opacity: 0.45;
-  }
-  44% {
-    opacity: 0.88;
-  }
-  52% {
-    opacity: 0.22;
-  }
-  60% {
-    opacity: 0.92;
-  }
-  68% {
-    opacity: 0.4;
-  }
-  76% {
-    opacity: 1;
-  }
-  86% {
-    opacity: 0.35;
-  }
-  93% {
-    opacity: 0.8;
-  }
-}
-
 /* Золотое сияние часов в полночь: четыре неровные вспышки, как от удара в колокол */
 @keyframes dyad-chime-glow {
   0% {
@@ -855,17 +808,6 @@
     transition: transform 0.35s cubic-bezier(0.4, 2.2, 0.55, 0.8);
   }
 
-  /* Тёплый отсвет за надписью после полуночи: неровно мигает, как экран радио */
-  .clock-title-flicker {
-    background: radial-gradient(
-      62% 58% at 50% 26%,
-      hsl(34 100% 62% / 0.62),
-      hsl(28 100% 56% / 0.3) 46%,
-      transparent 78%
-    );
-    animation: dyad-title-flicker 4.5s ease-in-out infinite;
-  }
-
   /* Свечи и бенгальские огни на открытке */
   .candle-glow {
     transform-box: fill-box;
@@ -934,9 +876,6 @@
     animation: none;
   }
 
-  .clock-title-flicker {
-    animation: none;
-  }
 
   .candle-glow,
   .sparkler-glow {

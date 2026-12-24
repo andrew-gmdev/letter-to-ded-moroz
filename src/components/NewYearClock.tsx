@@ -306,14 +306,6 @@ export const NewYearClock = ({ targetEpoch, msLeft, onActiveChange }: NewYearClo
         </div>
       </div>
 
-      {/* Тёплый мигающий отсвет в верхней части экрана — за надписью «С Новым Годом» */}
-      <div
-        className={cn(
-          "pointer-events-none absolute inset-x-0 top-0 h-[46%] opacity-0",
-          struck && "clock-title-flicker",
-        )}
-      />
-
       {/* Морозное стекло: экран сначала затягивает вуаль, затем она тает, открывая часы */}
       {visible && (
         <div aria-hidden="true" className="clock-veil absolute inset-0 overflow-hidden bg-paper">
