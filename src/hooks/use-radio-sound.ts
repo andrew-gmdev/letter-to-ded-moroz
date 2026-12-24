@@ -37,6 +37,9 @@ const STOP_FADE = 0.15;
 const SONG_VOLUME = 0.85;
 const SWITCH_VOLUME = 0.6;
 
+/** Сказку (голос) поднимаем отдельно: она звучит тише музыки даже после выравнивания. */
+const STORY_BOOST = 2.1;
+
 /** Короткая тишина в data-URI: ею «будим» звук в ответ на нажатие. */
 let silentWavUrl: string | null = null;
 
@@ -515,9 +518,11 @@ export const useRadioSound = () => {
       const gain = songGainRef.current;
       if (gain) {
         const now = ctx.currentTime;
+        const targetVolume = story ? SONG_VOLUME * STORY_BOOST : SONG_VOLUME;
+
         holdParam(gain.gain, now);
         gain.gain.setValueAtTime(0, now);
-        gain.gain.linearRampToValueAtTime(SONG_VOLUME, now + FADE_IN);
+        gain.gain.linearRampToValueAtTime(targetVolume, now + FADE_IN);
       }
 
       startTailFade(ctx, element, token);
