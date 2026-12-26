@@ -32,6 +32,12 @@ export const useFlicker = <T extends HTMLElement>({
     let animation: Animation | undefined;
 
     const flick = () => {
+      // Свёрнутое приложение не тратит силы на мерцание
+      if (document.hidden) {
+        timer = window.setTimeout(flick, 2000);
+        return;
+      }
+
       const element = ref.current;
 
       if (element) {

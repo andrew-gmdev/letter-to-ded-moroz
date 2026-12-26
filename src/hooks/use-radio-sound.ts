@@ -155,18 +155,27 @@ export const useRadioSound = () => {
     [],
   );
 
-  // Свернули приложение или закрыли страницу — запоминаем, где остановилась сказка
+  // Свернули приложение или закрыли страницу — запоминаем сказку и выключаем радио,
+  // чтобы музыка не играла в фоне после выхода из приложения
   useEffect(() => {
+    const fadeOnLeave = () => {
+      if (document.visibilityState === "hidden" && enabledRef.current) {
+        fadeOut(300);
+      }
+    };
+
     const saveOnLeave = () => {
       if (document.visibilityState === "hidden") saveStoryProgress();
     };
 
     window.addEventListener("pagehide", saveStoryProgress);
     document.addEventListener("visibilitychange", saveOnLeave);
+    document.addEventListener("visibilitychange", fadeOnLeave);
 
     return () => {
       window.removeEventListener("pagehide", saveStoryProgress);
       document.removeEventListener("visibilitychange", saveOnLeave);
+      document.removeEventListener("visibilitychange", fadeOnLeave);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

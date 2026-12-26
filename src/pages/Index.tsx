@@ -16,6 +16,7 @@ import {
   setStoredTestSeconds,
 } from "@/lib/demo-time";
 import { GREETING_VIDEO } from "@/lib/greeting-video";
+import { isGreetingSeen, markGreetingSeen } from "@/lib/greeting-seen";
 import { scheduleNewYearNotification } from "@/lib/notify-new-year";
 import { cn } from "@/lib/utils";
 
@@ -37,12 +38,14 @@ const Index = () => {
   const radio = useRadioSound();
   const [clockActive, setClockActive] = useState(false);
   const [titleVisible, setTitleVisible] = useState(true);
-  // Если Новый год уже наступил, приложение сразу показывает поздравление,
-  // а после него — радио; отсчёта до следующего года нет
+  // Если Новый год уже наступил, приложение показывает поздравление — но только
+  // при первом запуске: дальше сразу открытка с радио. Отсчёта до следующего года нет
   const [phase, setPhase] = useState<Phase>(() => {
     if (countdown.msLeft > 0) return "idle";
 
-    return GREETING_VIDEO ? "video" : "after";
+    if (GREETING_VIDEO && !isGreetingSeen(countdown.targetYear)) return "video";
+
+    return "after";
   });
   const [testOpen, setTestOpen] = useState(false);
   const [testActive, setTestActive] = useState(() => getStoredTestSeconds() !== null);
@@ -81,6 +84,63 @@ const Index = () => {
     setStoredTestSeconds(null);
     window.location.reload();
   };
+
+  // Только книжная ориентация: на всякий случай просим систему не поворачивать экран
+  useEffect(() => {
+    const orientation = screen.orientation as ScreenOrientation & {
+      lock?: (value: string) => Promise<void>;
+    };
+
+    void orientation?.lock?.("portrait").catch(() => undefined);
+  }, []);
+
+  // Пока приложение открыто, экран не гаснет
+  useEffect(() => {
+    type WakeLock = { release: () => Promise<void> };
+    const nav = navigator as Navigator & {
+      wakeLock?: { request: (type: "screen") => Promise<WakeLock> };
+    };
+
+    let sentinel: WakeLock | null = null;
+
+    const request = async () => {
+      try {
+        if (!nav.wakeLock || document.hidden) return;
+        sentinel = await nav.wakeLock.request("screen");
+      } catch {
+        // Не получилось — не страшно
+      }
+    };
+
+    const onVisibility = () => {
+      if (document.hidden) {
+        void sentinel?.release().catch(() => undefined);
+        sentinel = null;
+      } else {
+        void request();
+      }
+    };
+
+    void request();
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      void sentinel?.release().catch(() => undefined);
+    };
+  }, []);
+
+  // Свернули приложение — замораживаем все анимации, вернулись — они продолжаются
+  useEffect(() => {
+    const sync = () => document.documentElement.classList.toggle("app-paused", document.hidden);
+    sync();
+    document.addEventListener("visibilitychange", sync);
+
+    return () => {
+      document.removeEventListener("visibilitychange", sync);
+      document.documentElement.classList.remove("app-paused");
+    };
+  }, []);
 
   // Уведомление в шторке за 2 минуты до Нового года
   useEffect(() => {
@@ -138,6 +198,13 @@ const Index = () => {
     window.addEventListener("midnight", onMidnight);
     return () => window.removeEventListener("midnight", onMidnight);
   }, []);
+
+  // Поздравление пошло — запоминаем, что оно уже показано (в тестовом режиме не запоминаем)
+  useEffect(() => {
+    if (phase !== "video" || !countdown.isLive) return;
+
+    markGreetingSeen(countdown.targetYear);
+  }, [phase, countdown.isLive, countdown.targetYear]);
 
   // Переходы между состояниями по таймерам
   useEffect(() => {

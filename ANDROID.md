@@ -3,26 +3,44 @@
 Приложение — статический сайт (Vite + React), упаковывается в APK через Capacitor.
 Всё, что нужно для офлайна, уже внутри: шрифты, картинки, музыка, видео.
 
-## Что уже подготовлено
+## Как собирается
 
-- `capacitor.config.json` — название «Письмо Деду Морозу», идентификатор `ru.pismodedumorozu.app`, `webDir: "dist"`.
-- `index.html` — иконка (`/icon.png`), manifest, `viewport-fit=cover`, `user-scalable=no`.
-- `public/icon.png` и `assets/icon-only.png` — картинка-ярлык (конверт с Дедом Морозом).
-- `@capacitor/core`, `@capacitor/android`, `@capacitor/local-notifications`, `@capacitor/assets` уже в зависимостях.
-- Уведомление за 2 минуты до Нового года — `src/lib/notify-new-year.ts` («До Нового Года осталось 2 минуты!»), в Android-сборке срабатывает даже при закрытом приложении.
+Сборку делает GitHub Actions — файл `.github/workflows/android.yml` запускается при каждом
+обновлении ветки `main` (и по кнопке из вкладки Actions).
 
-## Шаги в Dyad
+1. Ставит зависимости, собирает сайт (`npm run build`), готовит Android-проект Capacitor.
+2. Генерирует значки из `public/icon.png`.
+3. Прописывает в Android-проект то, что нельзя хранить в репозитории:
+   - картинку экрана запуска из `public/launch.jpg` (если файла нет — тёмный фон `#352118`);
+   - портретную ориентацию (`android:screenOrientation="portrait"`);
+   - полноэкранный режим и постоянную подсветку экрана (`FLAG_KEEP_SCREEN_ON`);
+   - разрешение на точные будильники (`USE_EXACT_ALARM`) — чтобы уведомление приходило
+     за 2 минуты до Нового года даже при закрытом приложении.
+4. Собирает debug-APK и прикрепляет его к релизу `latest`
+   («Письмо Деду Морозу 2027»).
 
-1. Нажми **Sync & Open Android** — Dyad соберёт сайт, синхронизирует Capacitor и откроет Android Studio.
-2. При первом запуске проекта в Android Studio (если значки ещё стандартные) в терминале проекта выполни:
-   ```bash
-   npx capacitor-assets generate --android
-   ```
-3. В Android Studio: **Build → Build App Bundle(s) / APK(s) → Build APK(s)**.
-   Готовый файл: `android/app/build/outputs/apk/debug/` (или `release/`, если собираешь подписанный).
+Постоянная ссылка на свежий APK:
 
-## Важно перед сборкой
+```
+https://github.com/andrew-gmdev/letter-to-ded-moroz/releases/download/latest/letter-to-ded-moroz.apk
+```
 
-- Тестовый режим выключен: семь тапов по году «2027» → «Выключить тестовый режим».
-- Портретная ориентация: в `android/app/src/main/AndroidManifest.xml` у `MainActivity` должно быть `android:screenOrientation="portrait"` (если Sync не проставил — добавить).
-- После каждой правки сайта: снова Sync (или `npm run build && npx cap sync android`) и пересборка APK.
+Её можно открыть прямо на телефоне и установить сборку без компьютера.
+
+## Что подготовлено в проекте
+
+- `capacitor.config.json` — название «Письмо Деду Морозу», идентификатор `ru.pismodedumorozu.app`,
+  `webDir: "dist"`, прозрачный фон WebView (чтобы за картинкой запуска не мелькал цвет).
+- `index.html` — иконка, manifest, `viewport-fit=cover`, `user-scalable=no`, картинка запуска
+  в первом кадре страницы.
+- `src/assets/cards/` — открытки 9:20; первая показывается сразу после экрана запуска.
+- `src/lib/notify-new-year.ts` — уведомление за 2 минуты до Нового года
+  (учитывает тестовый сдвиг часов).
+
+## Заметки
+
+- В браузере ориентация дополнительно «запирается» CSS-поворотом на 90°, в APK достаточно
+  `android:screenOrientation="portrait"`.
+- Звук в приложении запускается только по касанию — иначе WebView заблокирует автоплей.
+- Локальная сборка при необходимости: `npm run build && npx cap sync android`, затем
+  `cd android && ./gradlew assembleDebug`.
