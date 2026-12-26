@@ -280,8 +280,8 @@ export const NewYearClock = ({ targetEpoch, msLeft, onActiveChange }: NewYearClo
             </radialGradient>
           </defs>
 
-          {/* Всё содержимое открытки сдвинуто вниз на высоту добавленного поля */}
-          <g transform="translate(0 249)">
+          {/* Всё содержимое открытки сдвинуто вниз на высоту добавленного поля (903 + 247 = 1150) */}
+          <g transform="translate(0 247)">
 
           {/* Блики на ёлочных игрушках: пробегают и гаснут */}
           {ORNAMENT_GLINTS.map((glint, index) => (
