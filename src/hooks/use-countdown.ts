@@ -68,5 +68,6 @@ export const useCountdown = () => {
     return () => window.clearInterval(id);
   }, [offset, target]);
 
-  return countdown;
+  // isLive — идёт настоящее время, а не тестовый сдвиг часов
+  return { ...countdown, isLive: offset === 0 };
 };
