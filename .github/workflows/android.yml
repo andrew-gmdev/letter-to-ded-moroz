@@ -122,6 +122,27 @@ jobs:
               raise SystemExit("Dark launch background was not applied")
           PY
 
+      - name: Exact alarm permission
+        run: |
+          python3 - <<'PY'
+          import pathlib
+
+          path = pathlib.Path("android/app/src/main/AndroidManifest.xml")
+          text = path.read_text(encoding="utf-8")
+
+          permission = "android.permission.USE_EXACT_ALARM"
+          if permission not in text:
+              text = text.replace(
+                  "<application",
+                  '    <uses-permission android:name="' + permission + '" />\n\n    <application',
+                  1,
+              )
+          path.write_text(text, encoding="utf-8")
+
+          if permission not in text:
+              raise SystemExit("Exact alarm permission was not added")
+          PY
+
       - name: Portrait orientation
         run: |
           python3 - <<'PY'

@@ -1,6 +1,7 @@
 import { Capacitor } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { getNewYearTarget } from "@/hooks/use-countdown";
+import { getDemoOffset } from "@/lib/demo-time";
 
 /** За сколько до полуночи показать уведомление. */
 const LEAD_MS = 2 * 60 * 1000;
@@ -16,7 +17,9 @@ const BODY = "До Нового Года осталось 2 минуты!";
  */
 export const scheduleNewYearNotification = async () => {
   try {
-    const at = getNewYearTarget() - LEAD_MS;
+    // В тестовом режиме полночь наступает раньше — уведомление идёт за ней
+    const target = getNewYearTarget();
+    const at = target - getDemoOffset(target) - LEAD_MS;
     if (at <= Date.now()) return;
 
     if (Capacitor.isNativePlatform()) {
