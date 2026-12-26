@@ -7,7 +7,16 @@
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="theme-color" content="#F4E9D3" />
+    <meta name="theme-color" content="#352118" />
+    <style>
+      /* Тёмный фон с самого первого кадра: до загрузки стилей и картинок экран не белеет */
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #352118;
+      }
+    </style>
     <link rel="icon" type="image/png" href="/icon.png" />
     <link rel="apple-touch-icon" href="/icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />

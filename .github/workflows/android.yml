@@ -45,6 +45,83 @@ jobs:
           # Убираем стандартный адаптивный значок Capacitor, чтобы везде бралась наша иконка
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
 
+      - name: Dark launch screen
+        run: |
+          python3 - <<'PY'
+          import re, pathlib
+
+          BG = "#352118"
+          res = pathlib.Path("android/app/src/main/res")
+
+          # Тёмный цвет окна запуска: чтобы при старте не мелькал белый
+          colors = res / "values/colors.xml"
+          text = (
+              colors.read_text(encoding="utf-8")
+              if colors.exists()
+              else '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n</resources>\n'
+          )
+          if 'name="launch_bg"' not in text:
+              text = text.replace(
+                  "</resources>",
+                  '    <color name="launch_bg">' + BG + "</color>\n</resources>",
+              )
+          colors.write_text(text, encoding="utf-8")
+
+          styles = res / "values/styles.xml"
+          text = styles.read_text(encoding="utf-8")
+
+          # Основное оформление окна — тот же тёмный фон
+          def darken(match):
+              block = match.group(0)
+              if "windowBackground" in block:
+                  return block
+              opening = block.split(">", 1)[0] + ">"
+              rest = block[len(opening):]
+              item = '\n        <item name="android:windowBackground">@color/launch_bg</item>'
+              return opening + item + rest
+
+          text = re.sub(
+              r'<style name="AppTheme\.NoActionBar"[^>]*>.*?</style>',
+              darken,
+              text,
+              count=1,
+              flags=re.S,
+          )
+
+          # Заставка приложения: тот же цвет, без стандартной светлой картинки
+          original = re.search(
+              r'<style name="AppTheme\.NoActionBarLaunch"[^>]*parent="([^"]+)"',
+              text,
+          )
+          parent = (
+              "AppTheme.NoActionBar"
+              if 'name="AppTheme.NoActionBar"' in text
+              else (original.group(1) if original else "AppTheme.NoActionBar")
+          )
+          launch = (
+              '<style name="AppTheme.NoActionBarLaunch" parent="' + parent + '">\n'
+              '        <item name="android:windowBackground">@color/launch_bg</item>\n'
+              '        <item name="android:background">@color/launch_bg</item>\n'
+              '        <item name="android:statusBarColor">@color/launch_bg</item>\n'
+              '        <item name="android:navigationBarColor">@color/launch_bg</item>\n'
+              '        <item name="android:windowLightStatusBar">false</item>\n'
+              "    </style>"
+          )
+          text, replaced = re.subn(
+              r'<style name="AppTheme\.NoActionBarLaunch".*?</style>',
+              lambda _match: launch,
+              text,
+              flags=re.S,
+          )
+          if replaced == 0:
+              text = text.replace("</resources>", "    " + launch + "\n</resources>")
+
+          styles.write_text(text, encoding="utf-8")
+
+          if "@color/launch_bg" not in text:
+              raise SystemExit("Dark launch background was not applied")
+          PY
+
       - name: Portrait orientation
         run: |
           python3 - <<'PY'
