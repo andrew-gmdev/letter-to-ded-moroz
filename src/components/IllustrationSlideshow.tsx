@@ -22,12 +22,21 @@ const SLIDE_MODULES = import.meta.glob<string>("../assets/cards/*.{png,jpg,jpeg,
   import: "default",
 });
 
-const SLIDES = Object.entries(SLIDE_MODULES)
-  .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
-  .map(([path, src]) => ({
-    src,
-    alt: SLIDE_ALTS[path.split("/").pop() ?? ""] ?? "Новогодняя открытка",
-  }));
+/** Первая открытка — та же картинка, что на экране запуска: старт идёт без подмены кадра. */
+const LAUNCH_SLIDE = {
+  src: "/launch.jpg",
+  alt: "Заяц поёт в микрофон, медвежонок играет на гитаре у новогодней ёлки",
+};
+
+const SLIDES = [
+  LAUNCH_SLIDE,
+  ...Object.entries(SLIDE_MODULES)
+    .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
+    .map(([path, src]) => ({
+      src,
+      alt: SLIDE_ALTS[path.split("/").pop() ?? ""] ?? "Новогодняя открытка",
+    })),
+];
 
 type Deck = {
   /** Номер открытки на экране. */
@@ -101,12 +110,11 @@ type IllustrationSlideshowProps = {
 
 /** Полноэкранные «обои»: слайдшоу с медленным зумом и сменой через морозное стекло. */
 export const IllustrationSlideshow = memo(({ className }: IllustrationSlideshowProps) => {
-  const [deck, setDeck] = useState<Deck>(() => {
-    const all = allSlideIndexes();
-    const first = randomOf(all);
-
-    return { current: first, pool: all.filter((i) => i !== first) };
-  });
+  // Первым показываем кадр с экрана запуска, дальше — случайные открытки
+  const [deck, setDeck] = useState<Deck>(() => ({
+    current: 0,
+    pool: allSlideIndexes().filter((i) => i !== 0),
+  }));
   const index = deck.current;
   const [phase, setPhase] = useState<Phase>("hold");
   const [frostBacking, setFrostBacking] = useState(0);

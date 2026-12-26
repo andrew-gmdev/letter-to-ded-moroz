@@ -9,12 +9,12 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="theme-color" content="#352118" />
     <style>
-      /* Тёмный фон с самого первого кадра: до загрузки стилей и картинок экран не белеет */
+      /* Первый кадр — та же картинка, что на экране запуска: старт идёт без подмены и без белого */
       html,
       body {
         margin: 0;
         height: 100%;
-        background: #352118;
+        background: #352118 url("/launch.jpg") center / cover no-repeat;
       }
     </style>
     <link rel="icon" type="image/png" href="/icon.png" />

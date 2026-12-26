@@ -69,12 +69,15 @@ jobs:
               )
           colors.write_text(text, encoding="utf-8")
 
-          # Картинка для экрана запуска: src/assets/launch.<расширение>, если файла нет — фон остаётся цветным
+          # Картинка для экрана запуска: public/launch.<расширение>, если файла нет — фон остаётся цветным
           picture = None
-          for suffix in ("jpg", "jpeg", "png", "webp"):
-              candidate = pathlib.Path("src/assets/launch." + suffix)
-              if candidate.exists():
-                  picture = candidate
+          for folder in ("public", "src/assets"):
+              for suffix in ("jpg", "jpeg", "png", "webp"):
+                  candidate = pathlib.Path(folder) / ("launch." + suffix)
+                  if candidate.exists():
+                      picture = candidate
+                      break
+              if picture is not None:
                   break
 
           if picture is not None:
