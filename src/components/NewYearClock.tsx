@@ -242,21 +242,13 @@ export const NewYearClock = ({ targetEpoch, msLeft, onActiveChange }: NewYearClo
       <div className={cn("absolute inset-0 bg-paper", visible && "clock-scene")}>
         {/* Всё содержимое кадра живёт в одном масштабе: стрелки и свечения не съезжают при зуме */}
         <div className={cn("absolute inset-0", visible && "clock-zoom")}>
-        {/* Размытая копия той же открытки: закрывает поля сверху и снизу,
-            которые остаются, когда экран не совпадает с пропорциями 9:20 */}
-        <img
-          src={clockBg}
-          alt=""
-          aria-hidden="true"
-          draggable={false}
-          className="absolute inset-0 h-full w-full scale-125 object-cover blur-2xl"
-        />
-
+        {/* Открытка всегда заполняет экран от края до края: никаких полос по бокам.
+            Кадрирование центровое, поэтому разметка ниже режется точно так же */}
         <img
           src={clockBg}
           alt=""
           draggable={false}
-          className="absolute inset-0 h-full w-full object-contain"
+          className="absolute inset-0 h-full w-full object-cover"
         />
 
         {/* Разметка открытки нарисована для кадра 1088×1920, а сама картинка — 9:20 (1088×2418).
@@ -264,7 +256,7 @@ export const NewYearClock = ({ targetEpoch, msLeft, onActiveChange }: NewYearClo
             центр циферблата 903 превращается в измеренный по картинке 1150 */}
         <svg
           viewBox="0 0 1088 2418"
-          preserveAspectRatio="xMidYMid meet"
+          preserveAspectRatio="xMidYMid slice"
           role="img"
           aria-label="Новогодние часы"
           className="absolute inset-0 h-full w-full"
