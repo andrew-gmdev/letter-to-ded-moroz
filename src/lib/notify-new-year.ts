@@ -10,6 +10,9 @@ const NOTIFY_ID = 20270101;
 const TITLE = "Письмо Деду Морозу";
 const BODY = "До Нового Года осталось 2 минуты!";
 
+/** Помним, что уже один раз показывали системное окно «Будильники и напоминания». */
+const EXACT_ASKED_KEY = "ny-exact-alarm-asked";
+
 /**
  * Ставит уведомление в шторку за 2 минуты до Нового года.
  * В Android-приложении оно сработает, даже если приложение закрыто;
@@ -30,6 +33,20 @@ export const scheduleNewYearNotification = async () => {
       }
 
       if (permission.display !== "granted") return;
+
+      // Точный будильник: без него система, когда приложение выгружено из памяти,
+      // откладывает напоминание. Если разрешения нет — один раз открываем системное
+      // окно «Будильники и напоминания», чтобы его выдали
+      try {
+        const exact = await LocalNotifications.checkExactNotificationSetting();
+
+        if (exact.exact_alarm !== "granted" && !localStorage.getItem(EXACT_ASKED_KEY)) {
+          localStorage.setItem(EXACT_ASKED_KEY, "1");
+          await LocalNotifications.changeExactNotificationSetting();
+        }
+      } catch {
+        // на этой версии Android такого разрешения нет — просто идём дальше
+      }
 
       await LocalNotifications.cancel({ notifications: [{ id: NOTIFY_ID }] }).catch(
         () => undefined,
