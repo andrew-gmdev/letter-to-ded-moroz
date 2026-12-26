@@ -159,6 +159,16 @@
   }
 }
 
+/* Часы после появления: медленный наезд камеры на циферблат до конца показа */
+@keyframes dyad-clock-push-in {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.14);
+  }
+}
+
 @keyframes dyad-snowfall {
   0% {
     transform: translate3d(0, calc(var(--screen-h, 100dvh) * -0.1), 0);
@@ -872,14 +882,13 @@
     animation: dyad-chime-glow 6s ease-out both;
   }
 
-  /* Открытка с часами продолжает жить: медленный «наезд» камеры на циферблат
-     и такой же медленный отъезд. Точка приближения — центр циферблата (49,2% × 47,6%),
-     поэтому часы остаются на месте, а кадр растёт вокруг них */
+  /* Сначала кадр открытки чуть больше и плавно уменьшается (появление),
+     а после него начинается медленный наезд камеры на циферблат.
+     Точка приближения — центр циферблата (49,2% × 47,6%): часы остаются на месте,
+     а всё вокруг них наплывает */
   .clock-zoom {
     transform-origin: 49.2% 47.6%;
-    animation:
-      dyad-kb-in 46s linear both,
-      dyad-kb-out 46s linear 46s both;
+    animation: dyad-clock-push-in 83s linear 5s both;
     will-change: transform;
   }
 
