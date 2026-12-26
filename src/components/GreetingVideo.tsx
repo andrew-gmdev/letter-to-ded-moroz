@@ -20,10 +20,16 @@ const FEATHER_STYLE: CSSProperties = {
 /** Паузы между тихими попытками запуска: телефону нужно время, чтобы разрешить ролик. */
 const RETRY_DELAYS = [150, 400, 800, 1500];
 
+/** Пустая прозрачная картинка-плакат: иначе в пустом окне ролика телефон рисует свой значок «плей». */
+const BLANK_POSTER =
+  "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+
 /** Полноэкранное видео поздравления: во всю ширину экрана, без обрезки боков. */
 export const GreetingVideo = ({ src, visible, onEnded }: GreetingVideoProps) => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [ready, setReady] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  /** Пропорции ролика: рамка сразу вертикальная, без скачка из «широкой». */
+  const [ratio, setRatio] = useState<number | null>(null);
 
   // Показ с самого начала, когда видео вышло на экран; в остальное время — пауза
   useEffect(() => {
@@ -79,9 +85,9 @@ export const GreetingVideo = ({ src, visible, onEnded }: GreetingVideoProps) => 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
 
-  // Показываем ролик только когда готов первый кадр: иначе он успевает
-  // мелькнуть «широким» прямоугольником до того, как узнает свои пропорции
-  const shown = visible && ready;
+  // Окно ролика раскрываем только когда он действительно пошёл: пока телефон
+  // примеряется к запуску, в пустом окне он рисует свой значок «плей»
+  const shown = visible && playing;
 
   return (
     <div
@@ -91,14 +97,24 @@ export const GreetingVideo = ({ src, visible, onEnded }: GreetingVideoProps) => 
     >
       {/* Видео во всю ширину экрана; высота — по его пропорциям, остальное закрывают узоры.
           Лёгкое увеличение прячет тонкие чёрные полоски по краям самого видео */}
-      <div className="relative w-full overflow-hidden" style={FEATHER_STYLE}>
+      <div
+        className="relative w-full overflow-hidden"
+        style={{ ...FEATHER_STYLE, aspectRatio: ratio ? `${ratio}` : undefined }}
+      >
         <video
           ref={videoRef}
           src={src}
+          poster={BLANK_POSTER}
           playsInline
           preload="auto"
-          className="block h-auto w-full scale-[1.03] origin-center"
-          onLoadedData={() => setReady(true)}
+          className="block h-full w-full scale-[1.03] origin-center object-cover"
+          onLoadedMetadata={(event) => {
+            const video = event.currentTarget;
+            if (video.videoWidth > 0 && video.videoHeight > 0) {
+              setRatio(video.videoWidth / video.videoHeight);
+            }
+          }}
+          onPlaying={() => setPlaying(true)}
           onEnded={onEnded}
           onError={onEnded}
         />
