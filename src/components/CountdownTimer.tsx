@@ -262,7 +262,7 @@ export const CountdownTimer = ({ countdown, enabled, onSwitch }: CountdownTimerP
 
   return (
     <section className="flex min-w-0 w-full max-w-3xl flex-1 flex-col items-center gap-3 font-counter opacity-90 sm:gap-5">
-      <div className="rise flex justify-center" style={{ animationDelay: "80ms" }}>
+      <div className="rise flex justify-center" style={{ animationDelay: "900ms" }}>
         <h2 className="text-glow origin-center scale-x-[0.82] text-[clamp(1.2rem,3.7vw,2.05rem)] font-normal uppercase leading-[1.15] tracking-[0.2em] text-gold-soft">
           Обратный отсчёт
         </h2>
@@ -307,7 +307,7 @@ export const CountdownTimer = ({ countdown, enabled, onSwitch }: CountdownTimerP
                 <span
                   key={unit.key}
                   className="rise flex justify-center"
-                  style={{ animationDelay: `${180 + index * 90}ms` }}
+                  style={{ animationDelay: `${1000 + index * 90}ms` }}
                 >
                   <span className="sr-only">
                     {value} {label}
@@ -340,7 +340,7 @@ export const CountdownTimer = ({ countdown, enabled, onSwitch }: CountdownTimerP
               <span
                 key={unit.key}
                 className="rise flex justify-center"
-                style={{ animationDelay: `${220 + index * 90}ms` }}
+                style={{ animationDelay: `${1040 + index * 90}ms` }}
               >
                 <span
                   aria-hidden="true"

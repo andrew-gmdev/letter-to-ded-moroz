@@ -296,7 +296,10 @@ const Index = () => {
             transitionTimingFunction: "ease-out",
           }}
         >
-          <div className="intro-text flex flex-col items-center gap-1 sm:gap-2">
+          <div
+            className="rise flex flex-col items-center gap-1 sm:gap-2"
+            style={{ animationDelay: "450ms" }}
+          >
             <h1
               className={cn(
                 "origin-bottom scale-y-[1.18] text-balance text-[clamp(3.1rem,10.4vw,6.4rem)] leading-[1.08] transition-colors duration-700",
@@ -337,10 +340,9 @@ const Index = () => {
           <div
             aria-hidden={clockActive}
             className={cn(
-              "intro-text flex w-full items-start justify-center gap-3 transition-opacity duration-700 ease-out motion-reduce:transition-none sm:gap-5",
+              "flex w-full items-start justify-center gap-3 transition-opacity duration-700 ease-out motion-reduce:transition-none sm:gap-5",
               clockActive ? "pointer-events-none opacity-0" : "opacity-100",
             )}
-            style={{ animationDelay: "1.3s" }}
           >
             {/* Пустое место слева — ровно под ширину кнопки питания, чтобы счётчик стоял по центру */}
             <span aria-hidden="true" className="w-5 shrink-0 sm:w-6" />
