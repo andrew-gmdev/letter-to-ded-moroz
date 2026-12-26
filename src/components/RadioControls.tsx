@@ -1,10 +1,19 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Power } from "lucide-react";
 import { useFlicker } from "@/hooks/use-flicker";
 import { cn } from "@/lib/utils";
 
 /** Сколько ждать после начала вспышек, прежде чем погасить «прогрев» лампы. */
 const WARM_TAIL_MS = 600;
+
+/** Ритм вспышек прогрева: по нему же лампа «просыпается», когда радио выключено. */
+const WARM_RHYTHM = [
+  1, 0.1, 0.9, 0.06, 1, 0.22, 0.72, 0.08, 1, 0.35, 0.15, 0.9, 0.28, 0.9, 0.42, 1, 0.55, 0.9, 0.35, 0.12,
+];
+
+/** Пауза между тихими «пробуждениями» погасшей лампы. */
+const IDLE_GAP_MIN_MS = 3200;
+const IDLE_GAP_MAX_MS = 11000;
 
 /** Задержка появления кнопки, когда она стоит рядом со счётчиком: ждём, пока проявятся все цифры. */
 const COUNTER_LAMP_DELAY_MS = 2100;
@@ -38,6 +47,7 @@ export const RadioPowerButton = ({
 
   // Лампа изредка «дрожит»: яркость на миг проседает и возвращается
   const lampRef = useFlicker<HTMLSpanElement>({ min: 0.78, max: 0.93, gapMin: 1600, gapMax: 6800 });
+  const glowRef = useRef<HTMLSpanElement | null>(null);
 
   const delayMs = withCounterOffset ? COUNTER_LAMP_DELAY_MS : 700;
 
@@ -45,6 +55,51 @@ export const RadioPowerButton = ({
     const id = window.setTimeout(() => setWarming(false), delayMs + WARM_TAIL_MS);
     return () => window.clearTimeout(id);
   }, [delayMs]);
+
+  // Радио выключено — лампа изредка «просыпается»: серия неровных быстрых вспышек
+  // вполнакала, как при прогреве, но тише и каждый раз в случайный момент
+  useEffect(() => {
+    if (enabled || warming) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let timer: number | undefined;
+    let animation: Animation | undefined;
+
+    const wake = () => {
+      const glow = glowRef.current;
+
+      if (glow && !document.hidden) {
+        const from = Math.floor(Math.random() * 3);
+        const count = 6 + Math.floor(Math.random() * 7);
+        const power = 0.42 + Math.random() * 0.16;
+
+        const frames: Keyframe[] = [{ opacity: 0 }];
+
+        WARM_RHYTHM.slice(from, from + count).forEach((value) => {
+          frames.push({ opacity: Number((value * power).toFixed(2)) });
+        });
+
+        frames.push({ opacity: 0 });
+
+        animation = glow.animate(frames, {
+          duration: 140 + frames.length * (40 + Math.random() * 34),
+          easing: "linear",
+        });
+      }
+
+      timer = window.setTimeout(
+        wake,
+        IDLE_GAP_MIN_MS + Math.random() * (IDLE_GAP_MAX_MS - IDLE_GAP_MIN_MS),
+      );
+    };
+
+    timer = window.setTimeout(wake, 800 + Math.random() * 2000);
+
+    return () => {
+      window.clearTimeout(timer);
+      animation?.cancel();
+    };
+  }, [enabled, warming]);
 
   return (
     <button
@@ -64,10 +119,9 @@ export const RadioPowerButton = ({
           "lamp-face lamp-face--power absolute inset-[3px] flex items-center justify-center rounded-[0.25rem] sm:inset-1 sm:rounded-[0.3rem]",
           enabled || warming ? "lamp-face--on" : "",
           warming && "lamp-face--warm",
-          !enabled && !warming && "lamp-face--idle",
         )}
       >
-        <span aria-hidden="true" className="lamp-glow" />
+        <span ref={glowRef} aria-hidden="true" className="lamp-glow" />
         <span aria-hidden="true" className="lamp-core" />
         <span
           aria-hidden="true"
