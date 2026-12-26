@@ -16,6 +16,7 @@ import {
   setStoredTestSeconds,
 } from "@/lib/demo-time";
 import { GREETING_VIDEO } from "@/lib/greeting-video";
+import { isGreetingSeen, markGreetingSeen } from "@/lib/greeting-seen";
 import { scheduleNewYearNotification } from "@/lib/notify-new-year";
 import { cn } from "@/lib/utils";
 
@@ -37,12 +38,14 @@ const Index = () => {
   const radio = useRadioSound();
   const [clockActive, setClockActive] = useState(false);
   const [titleVisible, setTitleVisible] = useState(true);
-  // Если Новый год уже наступил, приложение сразу показывает поздравление,
-  // а после него — радио; отсчёта до следующего года нет
+  // Если Новый год уже наступил, приложение показывает поздравление — но только
+  // при первом запуске: дальше сразу открытка с радио. Отсчёта до следующего года нет
   const [phase, setPhase] = useState<Phase>(() => {
     if (countdown.msLeft > 0) return "idle";
 
-    return GREETING_VIDEO ? "video" : "after";
+    if (GREETING_VIDEO && !isGreetingSeen(countdown.targetYear)) return "video";
+
+    return "after";
   });
   const [testOpen, setTestOpen] = useState(false);
   const [testActive, setTestActive] = useState(() => getStoredTestSeconds() !== null);
@@ -195,6 +198,13 @@ const Index = () => {
     window.addEventListener("midnight", onMidnight);
     return () => window.removeEventListener("midnight", onMidnight);
   }, []);
+
+  // Поздравление пошло — запоминаем, что оно уже показано (в тестовом режиме не запоминаем)
+  useEffect(() => {
+    if (phase !== "video" || !countdown.isLive) return;
+
+    markGreetingSeen(countdown.targetYear);
+  }, [phase, countdown.isLive, countdown.targetYear]);
 
   // Переходы между состояниями по таймерам
   useEffect(() => {

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Play } from "lucide-react";
 
 type GreetingVideoProps = {
   src: string;
@@ -18,23 +17,13 @@ const FEATHER_STYLE: CSSProperties = {
   maskImage: FEATHER_MASK,
 };
 
+/** Паузы между тихими попытками запуска: телефону нужно время, чтобы разрешить ролик. */
+const RETRY_DELAYS = [150, 400, 800, 1500];
+
 /** Полноэкранное видео поздравления: во всю ширину экрана, без обрезки боков. */
 export const GreetingVideo = ({ src, visible, onEnded }: GreetingVideoProps) => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [blocked, setBlocked] = useState(false);
-
-  const start = () => {
-    const video = videoRef.current;
-    if (!video) return;
-
-    const attempt = video.play();
-
-    if (attempt) {
-      attempt
-        .then(() => setBlocked(false))
-        .catch(() => setBlocked(true));
-    }
-  };
+  const [ready, setReady] = useState(false);
 
   // Показ с самого начала, когда видео вышло на экран; в остальное время — пауза
   useEffect(() => {
@@ -53,20 +42,51 @@ export const GreetingVideo = ({ src, visible, onEnded }: GreetingVideoProps) => 
       return;
     }
 
+    let cancelled = false;
+    let timer: number | null = null;
+
+    // Телефон может не дать ролику стартовать с первого раза — тихо пробуем ещё,
+    // а если так и не вышло, просто идём дальше без поздравления
+    const attempt = (retry: number) => {
+      if (cancelled) return;
+
+      const started = video.play();
+
+      started?.catch(() => {
+        if (cancelled) return;
+
+        if (retry >= RETRY_DELAYS.length) {
+          onEnded();
+          return;
+        }
+
+        timer = window.setTimeout(() => attempt(retry + 1), RETRY_DELAYS[retry]);
+      });
+    };
+
     try {
       if (video.currentTime > 0.05) video.currentTime = 0;
     } catch {
       // перемотать не вышло — играем как есть
     }
 
-    start();
+    attempt(0);
+
+    return () => {
+      cancelled = true;
+      if (timer !== null) window.clearTimeout(timer);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
+
+  // Показываем ролик только когда готов первый кадр: иначе он успевает
+  // мелькнуть «широким» прямоугольником до того, как узнает свои пропорции
+  const shown = visible && ready;
 
   return (
     <div
       className={`absolute inset-0 z-[60] flex items-center justify-center overflow-hidden ${
-        visible ? "visible" : "invisible"
+        shown ? "visible" : "invisible"
       }`}
     >
       {/* Видео во всю ширину экрана; высота — по его пропорциям, остальное закрывают узоры.
@@ -78,25 +98,11 @@ export const GreetingVideo = ({ src, visible, onEnded }: GreetingVideoProps) => 
           playsInline
           preload="auto"
           className="block h-auto w-full scale-[1.03] origin-center"
+          onLoadedData={() => setReady(true)}
           onEnded={onEnded}
           onError={onEnded}
         />
       </div>
-
-      {blocked && (
-        <button
-          type="button"
-          onClick={start}
-          className="absolute inset-0 flex flex-col items-center justify-center gap-5 bg-[hsl(210_35%_18%_/_0.55)] text-paper [-webkit-tap-highlight-color:transparent]"
-        >
-          <span className="flex h-20 w-20 items-center justify-center rounded-full bg-crimson shadow-[0_0_30px_hsl(355_62%_38%_/_0.6)]">
-            <Play className="h-8 w-8 translate-x-[2px] fill-current" />
-          </span>
-          <span className="font-display text-[clamp(1.5rem,5vw,2.4rem)] leading-none text-gold-soft">
-            Включить поздравление
-          </span>
-        </button>
-      )}
     </div>
   );
 };
