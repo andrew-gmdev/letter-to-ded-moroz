@@ -7,5 +7,10 @@
   },
   "android": {
     "backgroundColor": "#00000000"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_bells"
+    }
   }
 }

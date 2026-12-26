@@ -54,6 +54,9 @@ jobs:
           # Убираем стандартные картинки Capacitor, чтобы нигде не мелькал его логотип
           rm -f android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml
           rm -f android/app/src/main/res/drawable/ic_launcher_background.xml
+          # Значок для шторки уведомлений: белые колокольчики на прозрачном фоне
+          mkdir -p android/app/src/main/res/drawable
+          cp assets/notification-icon.png android/app/src/main/res/drawable/ic_stat_bells.png
 
       - name: Beige launch screen
         run: |
