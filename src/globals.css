@@ -288,6 +288,28 @@
   }
 }
 
+/* Погасшая лампа изредка напоминает о себе тихим красным отблеском:
+   короткие слабые вспышки и долгая пауза */
+@keyframes dyad-lamp-idle {
+  0%,
+  62% {
+    opacity: 0;
+  }
+  68% {
+    opacity: 0.26;
+  }
+  73% {
+    opacity: 0.08;
+  }
+  78% {
+    opacity: 0.32;
+  }
+  86%,
+  100% {
+    opacity: 0;
+  }
+}
+
 /* Свечение вокруг лампы во время прогрева — тем же рваным ритмом */
 @keyframes dyad-lamp-warm-halo {
   0% {
@@ -824,6 +846,11 @@
       dyad-lamp-warm 0.5s linear calc(var(--lamp-delay, 700ms) + 50ms) both;
   }
 
+  /* Радио выключено — лампа изредка тихо моргает, чтобы её было видно */
+  .lamp-face--idle .lamp-glow {
+    animation: dyad-lamp-idle 7.5s ease-in-out 2s infinite;
+  }
+
   /* Деления радиошкалы: высокие через 64px, короткие через 16px */
   .dial-scale {
     background-image:
@@ -974,6 +1001,7 @@
   .lamp-in,
   .screen-warm,
   .lamp-face--warm,
+  .lamp-face--idle .lamp-glow,
   .lamp-face--warm .lamp-glow,
   .lamp-face--warm .lamp-core,
   .lamp-face--warm .lamp-glass,
