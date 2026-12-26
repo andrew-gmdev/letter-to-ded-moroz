@@ -1,6 +1,6 @@
 {
-  "appId": "ru.vladivostok.newyear",
-  "appName": "До Нового года",
+  "appId": "ru.pismodedumorozu.app",
+  "appName": "Письмо Деду Морозу",
   "webDir": "dist",
   "server": {
     "androidScheme": "https"
