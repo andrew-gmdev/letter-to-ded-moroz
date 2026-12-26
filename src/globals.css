@@ -196,6 +196,28 @@
   }
 }
 
+/* Зерно бумаги при запуске: проявляется до своей обычной заметности */
+@keyframes dyad-intro-grain {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.14;
+  }
+}
+
+/* Надписи при запуске: мягко всплывают вместе с тонированием */
+@keyframes dyad-intro-text {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* Кнопка питания просто проявляется на своём месте — без сдвигов */
 @keyframes dyad-lamp-fade {
   from {
@@ -601,6 +623,19 @@
     animation: dyad-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
+  /* Появление при запуске: сначала открытка, потом плавно тонирование и надписи */
+  .intro-tone {
+    animation: dyad-fade-in 2.8s ease-out backwards;
+  }
+
+  .intro-grain {
+    animation: dyad-intro-grain 2.8s ease-out backwards;
+  }
+
+  .intro-text {
+    animation: dyad-intro-text 2.2s cubic-bezier(0.22, 1, 0.36, 1) 0.7s backwards;
+  }
+
   .fade-in-slow {
     animation: dyad-fade-in 3s ease-out both;
   }
@@ -926,6 +961,9 @@
   .kb-in,
   .kb-out,
   .rise,
+  .intro-tone,
+  .intro-grain,
+  .intro-text,
   .fade-in-slow,
   .lamp-in,
   .screen-warm,

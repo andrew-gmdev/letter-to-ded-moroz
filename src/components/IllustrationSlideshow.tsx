@@ -191,7 +191,7 @@ export const IllustrationSlideshow = memo(({ className }: IllustrationSlideshowP
   }, [phase, reduceMotion]);
 
   return (
-    <div className={cn("relative h-full w-full overflow-hidden bg-ink", className)}>
+    <div className={cn("relative h-full w-full overflow-hidden", className)}>
       {SLIDES.map((slide, i) => {
         const isActive = i === index;
 

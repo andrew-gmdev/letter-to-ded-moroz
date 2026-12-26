@@ -259,19 +259,22 @@ const Index = () => {
             : "opacity-0 duration-700";
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-ink font-display antialiased">
+    <div className="relative h-full w-full overflow-hidden font-display antialiased">
       {/* Иллюстрации как обои: на весь экран, под текстом */}
       <IllustrationSlideshow className="absolute inset-0" />
 
       {/* Затемнение сверху и снизу, чтобы текст читался поверх рисунка */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgba(18,10,8,0.66)_0%,rgba(18,10,8,0.14)_26%,rgba(18,10,8,0)_46%,rgba(18,10,8,0.22)_64%,rgba(18,10,8,0.6)_84%,rgba(18,10,8,0.86)_100%)]"
+        className="intro-tone pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgba(18,10,8,0.66)_0%,rgba(18,10,8,0.14)_26%,rgba(18,10,8,0)_46%,rgba(18,10,8,0.22)_64%,rgba(18,10,8,0.6)_84%,rgba(18,10,8,0.86)_100%)]"
       />
       {/* Медленный полупрозрачный снег */}
       <Snowfall />
 
-      <div aria-hidden="true" className="paper-grain pointer-events-none absolute inset-0 z-20" />
+      <div
+        aria-hidden="true"
+        className="paper-grain intro-grain pointer-events-none absolute inset-0 z-20"
+      />
 
       {/* Часы, отбивающие Новый год */}
       {clockMounted && (
@@ -293,7 +296,7 @@ const Index = () => {
             transitionTimingFunction: "ease-out",
           }}
         >
-          <div className="rise flex flex-col items-center gap-1 sm:gap-2">
+          <div className="intro-text flex flex-col items-center gap-1 sm:gap-2">
             <h1
               className={cn(
                 "origin-bottom scale-y-[1.18] text-balance text-[clamp(3.1rem,10.4vw,6.4rem)] leading-[1.08] transition-colors duration-700",
@@ -334,9 +337,10 @@ const Index = () => {
           <div
             aria-hidden={clockActive}
             className={cn(
-              "flex w-full items-start justify-center gap-3 transition-opacity duration-700 ease-out motion-reduce:transition-none sm:gap-5",
+              "intro-text flex w-full items-start justify-center gap-3 transition-opacity duration-700 ease-out motion-reduce:transition-none sm:gap-5",
               clockActive ? "pointer-events-none opacity-0" : "opacity-100",
             )}
+            style={{ animationDelay: "1.3s" }}
           >
             {/* Пустое место слева — ровно под ширину кнопки питания, чтобы счётчик стоял по центру */}
             <span aria-hidden="true" className="w-5 shrink-0 sm:w-6" />
