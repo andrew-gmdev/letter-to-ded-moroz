@@ -249,8 +249,11 @@ export const NewYearClock = ({ targetEpoch, msLeft, onActiveChange }: NewYearClo
           className="absolute inset-0 h-full w-full object-cover"
         />
 
+        {/* Координаты открытки — 1088×1920, а сама картинка теперь 9:20 (1088×2418),
+            поэтому сверху и снизу добавлено по 249 единиц поля: так разметка и картинка
+            кроются одинаково и стрелки остаются в центре циферблата */}
         <svg
-          viewBox="0 0 1088 1920"
+          viewBox="0 0 1088 2418"
           preserveAspectRatio="xMidYMid slice"
           role="img"
           aria-label="Новогодние часы"
@@ -276,6 +279,9 @@ export const NewYearClock = ({ targetEpoch, msLeft, onActiveChange }: NewYearClo
               <stop offset="100%" stopColor="hsl(45 100% 85%)" stopOpacity="0" />
             </radialGradient>
           </defs>
+
+          {/* Всё содержимое открытки сдвинуто вниз на высоту добавленного поля */}
+          <g transform="translate(0 249)">
 
           {/* Блики на ёлочных игрушках: пробегают и гаснут */}
           {ORNAMENT_GLINTS.map((glint, index) => (
@@ -363,6 +369,7 @@ export const NewYearClock = ({ targetEpoch, msLeft, onActiveChange }: NewYearClo
               <circle r="7" fill="#e2bd62" />
               <circle r="2.6" fill="#7a5a1c" />
             </g>
+          </g>
           </g>
         </svg>
 
