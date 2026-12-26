@@ -8,6 +8,8 @@ on:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout
@@ -227,3 +229,15 @@ jobs:
         with:
           name: letter-to-ded-moroz-APK
           path: android/app/build/outputs/apk/debug/letter-to-ded-moroz.apk
+
+      # Свежий APK сразу прикрепляется к релизу с постоянной ссылкой:
+      # на телефоне её можно открыть и установить сборку без компьютера
+      - name: Publish APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Письмо Деду Морозу — последняя сборка
+          body: "Сборка №${{ github.run_number }}"
+          make_latest: true
+          fail_on_unmatched_files: true
+          files: android/app/build/outputs/apk/debug/letter-to-ded-moroz.apk
