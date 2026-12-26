@@ -1,17 +1,21 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { Power } from "lucide-react";
 import { useFlicker } from "@/hooks/use-flicker";
 import { cn } from "@/lib/utils";
 
-/** Сколько длится прогрев лампы при запуске приложения (задержка + вспышки). */
-const WARM_MS = 1350;
+/** Сколько ждать после начала вспышек, прежде чем погасить «прогрев» лампы. */
+const WARM_TAIL_MS = 600;
+
+/** Задержка появления кнопки, когда она стоит рядом со счётчиком: ждём, пока проявятся все цифры. */
+const COUNTER_LAMP_DELAY_MS = 2100;
 
 const plate =
   "relative h-[3.5rem] w-5 shrink-0 rounded-[0.35rem] bg-paper/[0.07] backdrop-blur-md [-webkit-tap-highlight-color:transparent] focus:outline-none sm:h-[6.5rem] sm:w-6 sm:rounded-[0.4rem]";
 
-/* Верх кнопки ровно по верхней границе цифр: высота заголовка + отступ до счётчика */
-const topOffset =
-  "mt-[calc(clamp(1.38rem,4.255vw,2.3575rem)+0.75rem)] sm:mt-[calc(clamp(1.38rem,4.255vw,2.3575rem)+1.25rem)]";
+/* Центр кнопки — на одной высоте с центром цифр:
+   верх цифр (высота заголовка + отступ до счётчика) + половина строки цифр − половина высоты кнопки */
+const centerOffset =
+  "mt-[calc(clamp(1.38rem,4.255vw,2.3575rem)+0.75rem+clamp(1.0455rem,4.743vw,2.499rem)-1.75rem)] sm:mt-[calc(clamp(1.38rem,4.255vw,2.3575rem)+1.25rem+clamp(1.0455rem,4.743vw,2.499rem)-3.25rem)]";
 
 const glassHighlight =
   "lamp-glass pointer-events-none absolute inset-0 rounded-[0.25rem] transition-opacity duration-[450ms] ease-out motion-reduce:transition-none sm:rounded-[0.3rem]";
@@ -19,7 +23,7 @@ const glassHighlight =
 type RadioPowerButtonProps = {
   enabled: boolean;
   onToggle: () => void;
-  /** Ставить ли кнопку по верхней границе цифр отсчёта (для экрана без отсчёта — по центру). */
+  /** Ставить ли кнопку на высоту цифр отсчёта (для экрана без отсчёта — по центру). */
   withCounterOffset?: boolean;
 };
 
@@ -35,10 +39,12 @@ export const RadioPowerButton = ({
   // Лампа изредка «дрожит»: яркость на миг проседает и возвращается
   const lampRef = useFlicker<HTMLSpanElement>({ min: 0.78, max: 0.93, gapMin: 1600, gapMax: 6800 });
 
+  const delayMs = withCounterOffset ? COUNTER_LAMP_DELAY_MS : 700;
+
   useEffect(() => {
-    const id = window.setTimeout(() => setWarming(false), WARM_MS);
+    const id = window.setTimeout(() => setWarming(false), delayMs + WARM_TAIL_MS);
     return () => window.clearTimeout(id);
-  }, []);
+  }, [delayMs]);
 
   return (
     <button
@@ -46,7 +52,8 @@ export const RadioPowerButton = ({
       onClick={onToggle}
       aria-pressed={enabled}
       aria-label={enabled ? "Выключить радио" : "Включить радио"}
-      className={cn(plate, "lamp-in", withCounterOffset && topOffset)}
+      style={{ "--lamp-delay": `${delayMs}ms` } as CSSProperties}
+      className={cn(plate, "lamp-in", withCounterOffset && centerOffset)}
     >
       {/* Невидимое поле вокруг пластины: сама лампа маленькая, а попасть по ней пальцем легко */}
       <span aria-hidden="true" className="absolute -inset-x-1 -inset-y-2" />

@@ -626,7 +626,7 @@
   }
 
   .lamp-in {
-    animation: dyad-lamp-fade 0.4s ease-out 700ms both;
+    animation: dyad-lamp-fade 0.4s ease-out var(--lamp-delay, 700ms) both;
   }
 
   .snowflake {
@@ -800,8 +800,8 @@
      что и во включённом состоянии, и в конце гаснет */
   .lamp-face--warm {
     animation:
-      dyad-lamp-warm-halo 0.5s linear 750ms both,
-      dyad-lamp-warm 0.5s linear 750ms both;
+      dyad-lamp-warm-halo 0.5s linear calc(var(--lamp-delay, 700ms) + 50ms) both,
+      dyad-lamp-warm 0.5s linear calc(var(--lamp-delay, 700ms) + 50ms) both;
   }
 
   /* Деления радиошкалы: высокие через 64px, короткие через 16px */
