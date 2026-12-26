@@ -33,12 +33,12 @@ jobs:
       - name: Prepare Android project
         run: |
           if [ ! -d android ]; then
-            npx cap add android
+            ./node_modules/.bin/cap add android
           fi
-          npx cap sync android
+          ./node_modules/.bin/cap sync android
 
       - name: App icons
-        run: npx capacitor-assets generate --android
+        run: ./node_modules/.bin/capacitor-assets generate --android
 
       - name: Portrait orientation
         run: |
