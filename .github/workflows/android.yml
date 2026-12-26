@@ -282,7 +282,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="latest"
-          title="Письмо Деду Морозу — последняя сборка"
+          title="Письмо Деду Морозу 2027"
           notes="Сборка №${{ github.run_number }}"
           apk="android/app/build/outputs/apk/debug/letter-to-ded-moroz.apk"
 
