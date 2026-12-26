@@ -259,3 +259,8 @@ jobs:
 
           gh release upload "$tag" "$apk" --clobber
           gh release edit "$tag" --title "$title" --notes "$notes" --latest
+
+          # Автоматические архивы исходников GitHub не обновляет вместе с APK и на телефоне
+          # не нужны — убираем их из релиза (если система не даст удалить, сборка не сломается)
+          gh release delete-asset "$tag" "Source code (zip)" -y || true
+          gh release delete-asset "$tag" "Source code (tar.gz)" -y || true
