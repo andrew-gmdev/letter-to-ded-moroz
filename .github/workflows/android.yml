@@ -42,6 +42,8 @@ jobs:
           mkdir -p assets
           cp public/icon.png assets/icon-only.png
           ./node_modules/.bin/capacitor-assets generate --android
+          # Убираем стандартный адаптивный значок Capacitor, чтобы везде бралась наша иконка
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
 
       - name: Portrait orientation
         run: |
