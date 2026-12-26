@@ -82,6 +82,15 @@ const Index = () => {
     window.location.reload();
   };
 
+  // Только книжная ориентация: на всякий случай просим систему не поворачивать экран
+  useEffect(() => {
+    const orientation = screen.orientation as ScreenOrientation & {
+      lock?: (value: string) => Promise<void>;
+    };
+
+    void orientation?.lock?.("portrait").catch(() => undefined);
+  }, []);
+
   // Пока приложение открыто, экран не гаснет
   useEffect(() => {
     type WakeLock = { release: () => Promise<void> };
