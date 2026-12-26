@@ -135,7 +135,8 @@
 
   body {
     @apply bg-background text-foreground;
-    background-color: hsl(var(--ink));
+    /* Тот же бежевый тон бумаги, что на заставке запуска и на значке */
+    background-color: #efe2c6;
     color: hsl(var(--paper));
   }
 }
@@ -635,6 +636,11 @@
     animation: dyad-fade-in 3s ease-out both;
   }
 
+  /* Первая открытка после заставки с конвертом проявляется плавно, без рывка */
+  .slideshow-in {
+    animation: dyad-fade-in 1.4s ease-out both;
+  }
+
   .lamp-in {
     animation: dyad-lamp-fade 0.4s ease-out var(--lamp-delay, 700ms) both;
   }
@@ -964,6 +970,7 @@
   .intro-tone,
   .intro-grain,
   .fade-in-slow,
+  .slideshow-in,
   .lamp-in,
   .screen-warm,
   .lamp-face--warm,

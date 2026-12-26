@@ -11,7 +11,8 @@
 1. Ставит зависимости, собирает сайт (`npm run build`), готовит Android-проект Capacitor.
 2. Генерирует значки из `public/icon.png`.
 3. Прописывает в Android-проект то, что нельзя хранить в репозитории:
-   - картинку экрана запуска из `public/launch.jpg` (если файла нет — тёмный фон `#352118`);
+   - заставку запуска: бежевая бумага `#EFE2C6` и наш значок-конверт по центру
+     (на Android 12+ её рисует система, значок сам появляется с анимацией);
    - портретную ориентацию (`android:screenOrientation="portrait"`);
    - полноэкранный режим и постоянную подсветку экрана (`FLAG_KEEP_SCREEN_ON`);
    - разрешение на точные будильники (`USE_EXACT_ALARM`) — чтобы уведомление приходило
@@ -31,8 +32,8 @@ https://github.com/andrew-gmdev/letter-to-ded-moroz/releases/download/latest/let
 
 - `capacitor.config.json` — название «Письмо Деду Морозу», идентификатор `ru.pismodedumorozu.app`,
   `webDir: "dist"`, прозрачный фон WebView (чтобы за картинкой запуска не мелькал цвет).
-- `index.html` — иконка, manifest, `viewport-fit=cover`, `user-scalable=no`, картинка запуска
-  в первом кадре страницы.
+- `index.html` — иконка, manifest, `viewport-fit=cover`, `user-scalable=no`, бежевая бумага
+  в первом кадре страницы (в тон заставке).
 - `src/assets/cards/` — открытки 9:20; первая показывается сразу после экрана запуска.
 - `src/lib/notify-new-year.ts` — уведомление за 2 минуты до Нового года
   (учитывает тестовый сдвиг часов).
