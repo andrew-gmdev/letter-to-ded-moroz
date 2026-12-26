@@ -263,8 +263,8 @@ export const CountdownTimer = ({ countdown, enabled, onSwitch }: CountdownTimerP
   return (
     <section className="flex min-w-0 w-full max-w-3xl flex-1 flex-col items-center gap-3 font-counter opacity-90 sm:gap-5">
       <div className="rise flex justify-center" style={{ animationDelay: "900ms" }}>
-        <h2 className="text-glow origin-center scale-x-[0.82] text-[clamp(1.2rem,3.7vw,2.05rem)] font-normal uppercase leading-[1.15] tracking-[0.2em] text-gold-soft">
-          Обратный отсчёт
+        <h2 className="text-glow origin-center scale-x-[0.82] text-[clamp(1.1rem,3.4vw,1.9rem)] font-normal uppercase leading-[1.15] tracking-[0.14em] text-gold-soft">
+          До Нового года осталось
         </h2>
       </div>
 
