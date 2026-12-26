@@ -50,7 +50,7 @@ jobs:
       - name: Dark launch screen
         run: |
           python3 - <<'PY'
-          import re, pathlib, shutil
+          import re, pathlib, shutil, subprocess
 
           BG = "#352118"
           res = pathlib.Path("android/app/src/main/res")
@@ -83,7 +83,28 @@ jobs:
           if picture is not None:
               nodpi = res / "drawable-nodpi"
               nodpi.mkdir(parents=True, exist_ok=True)
-              shutil.copyfile(picture, nodpi / ("launch_pic" + picture.suffix.lower()))
+              target = nodpi / ("launch_pic" + picture.suffix.lower())
+              # Обрезаем под пропорции современных экранов (9:20) — тогда картинка на запуске
+              # совпадает с той же открыткой внутри приложения и не «прыгает» при передаче
+              cropped = False
+              if shutil.which("convert"):
+                  done = subprocess.run(
+                      [
+                          "convert",
+                          str(picture),
+                          "-resize",
+                          "900x2000^",
+                          "-gravity",
+                          "center",
+                          "-extent",
+                          "900x2000",
+                          str(target),
+                      ],
+                      capture_output=True,
+                  )
+                  cropped = done.returncode == 0
+              if not cropped:
+                  shutil.copyfile(picture, target)
               (res / "drawable").mkdir(parents=True, exist_ok=True)
               (res / "drawable" / "launch_screen.xml").write_text(
                   '<?xml version="1.0" encoding="utf-8"?>\n'
