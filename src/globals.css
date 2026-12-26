@@ -451,13 +451,33 @@
   0%,
   18% {
     opacity: 0;
-    transform: scale(1.07);
+    transform: scale(1.03);
   }
   46% {
     opacity: 1;
   }
   100% {
     opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Часы «живут» на экране: совсем небольшой наезд, чтобы открытка оставалась
+   в своём кадре и не выглядела укрупнённой */
+@keyframes dyad-clock-zoom-in {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes dyad-clock-zoom-out {
+  from {
+    transform: scale(1.05);
+  }
+  to {
     transform: scale(1);
   }
 }
@@ -871,11 +891,11 @@
     animation: dyad-chime-glow 6s ease-out both;
   }
 
-  /* Открытка с часами продолжает жить: медленный «наезд» и отъезд камеры */
+  /* Открытка с часами продолжает жить: еле заметный «наезд» и отъезд камеры */
   .clock-zoom {
     animation:
-      dyad-kb-in 46s linear both,
-      dyad-kb-out 46s linear 46s both;
+      dyad-clock-zoom-in 46s linear both,
+      dyad-clock-zoom-out 46s linear 46s both;
     will-change: transform;
   }
 
