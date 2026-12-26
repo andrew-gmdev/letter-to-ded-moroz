@@ -43,10 +43,17 @@ jobs:
         run: |
           mkdir -p assets
           cp public/icon.png assets/icon-only.png
-          # Значок-конверт на бежевой бумаге: он же показывается на системной заставке
+          cp public/icon.png assets/logo.png
+          # Значок-конверт на бежевой бумаге: logo.png даёт ещё и адаптивный значок,
+          # он же показывается на системной заставке
           ./node_modules/.bin/capacitor-assets generate --android \
             --iconBackgroundColor '#EFE2C6' \
-            --iconBackgroundColorDark '#EFE2C6'
+            --iconBackgroundColorDark '#EFE2C6' \
+            --splashBackgroundColor '#EFE2C6' \
+            --splashBackgroundColorDark '#EFE2C6'
+          # Убираем стандартные картинки Capacitor, чтобы нигде не мелькал его логотип
+          rm -f android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml
+          rm -f android/app/src/main/res/drawable/ic_launcher_background.xml
 
       - name: Beige launch screen
         run: |
