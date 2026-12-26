@@ -82,6 +82,18 @@ const Index = () => {
     window.location.reload();
   };
 
+  // Свернули приложение — замораживаем все анимации, вернулись — они продолжаются
+  useEffect(() => {
+    const sync = () => document.documentElement.classList.toggle("app-paused", document.hidden);
+    sync();
+    document.addEventListener("visibilitychange", sync);
+
+    return () => {
+      document.removeEventListener("visibilitychange", sync);
+      document.documentElement.classList.remove("app-paused");
+    };
+  }, []);
+
   // Уведомление в шторке за 2 минуты до Нового года
   useEffect(() => {
     void scheduleNewYearNotification();

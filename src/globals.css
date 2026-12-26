@@ -913,6 +913,14 @@
   filter: drop-shadow(0 0 2px #ff6a4a) drop-shadow(0 0 6px rgba(255, 60, 30, 0.9));
 }
 
+/* Приложение свёрнуто: все анимации замирают на месте, чтобы не тратить батарею,
+   а при возврате продолжаются с того же кадра */
+.app-paused *,
+.app-paused *::before,
+.app-paused *::after {
+  animation-play-state: paused !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .kb-in,
   .kb-out,

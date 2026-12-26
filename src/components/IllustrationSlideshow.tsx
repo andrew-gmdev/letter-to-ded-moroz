@@ -136,27 +136,50 @@ export const IllustrationSlideshow = memo(({ className }: IllustrationSlideshowP
       return () => window.clearInterval(id);
     }
 
-    const id = window.setTimeout(
-      () => {
-        if (phase === "hold") {
-          // Заранее выбираем новое стекло и ракурс: пока вуаль ещё прозрачна,
-          // подмена не видна и не даёт рывка в момент появления текстуры.
-          setFrostBacking((current) => {
-            const shift = 1 + Math.floor(Math.random() * (FROST_BACKINGS.length - 1));
-            return (current + shift) % FROST_BACKINGS.length;
-          });
-          setFrostView(randomFrostView());
-          setPhase("cover");
-        } else {
-          // Под морозным стеклом подменяем слайд и медленно проявляем новый кадр.
-          setDeck(nextDeck);
-          setPhase("hold");
-        }
-      },
-      phase === "hold" ? HOLD_MS : FADE_MS,
-    );
+    const duration = phase === "hold" ? HOLD_MS : FADE_MS;
+    let remaining = duration;
+    let startedAt = performance.now();
+    let id: number | undefined;
 
-    return () => window.clearTimeout(id);
+    const tick = () => {
+      if (phase === "hold") {
+        // Заранее выбираем новое стекло и ракурс: пока вуаль ещё прозрачна,
+        // подмена не видна и не даёт рывка в момент появления текстуры.
+        setFrostBacking((current) => {
+          const shift = 1 + Math.floor(Math.random() * (FROST_BACKINGS.length - 1));
+          return (current + shift) % FROST_BACKINGS.length;
+        });
+        setFrostView(randomFrostView());
+        setPhase("cover");
+      } else {
+        // Под морозным стеклом подменяем слайд и медленно проявляем новый кадр.
+        setDeck(nextDeck);
+        setPhase("hold");
+      }
+    };
+
+    const run = () => {
+      startedAt = performance.now();
+      id = window.setTimeout(tick, remaining);
+    };
+
+    // Свёрнутое приложение не листает открытки: остаток паузы дожидается возвращения
+    const onVisibility = () => {
+      if (document.hidden) {
+        window.clearTimeout(id);
+        remaining = Math.max(0, remaining - (performance.now() - startedAt));
+      } else {
+        run();
+      }
+    };
+
+    if (!document.hidden) run();
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      window.clearTimeout(id);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, [phase, reduceMotion]);
 
   return (
