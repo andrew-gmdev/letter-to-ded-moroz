@@ -251,12 +251,6 @@ jobs:
           ./gradlew assembleDebug
           mv app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/letter-to-ded-moroz.apk
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v5
-        with:
-          name: letter-to-ded-moroz-APK
-          path: android/app/build/outputs/apk/debug/letter-to-ded-moroz.apk
-
       # Свежий APK сразу прикрепляется к релизу с постоянной ссылкой:
       # на телефоне её можно открыть и установить сборку без компьютера
       - name: Publish APK
