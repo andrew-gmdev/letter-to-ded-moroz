@@ -36,7 +36,13 @@ const Index = () => {
   const radio = useRadioSound();
   const [clockActive, setClockActive] = useState(false);
   const [titleVisible, setTitleVisible] = useState(true);
-  const [phase, setPhase] = useState<Phase>("idle");
+  // Если Новый год уже наступил, приложение сразу показывает поздравление,
+  // а после него — радио; отсчёта до следующего года нет
+  const [phase, setPhase] = useState<Phase>(() => {
+    if (countdown.msLeft > 0) return "idle";
+
+    return GREETING_VIDEO ? "video" : "after";
+  });
   const [testOpen, setTestOpen] = useState(false);
   const [testActive, setTestActive] = useState(() => getStoredTestSeconds() !== null);
   const yearTapsRef = useRef(0);

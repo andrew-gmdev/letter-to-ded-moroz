@@ -16,13 +16,14 @@ export type Countdown = {
   msLeft: number;
 };
 
-/** Момент наступления Нового года по владивостокскому времени. */
-export const getNewYearTarget = (now: number) => {
-  const vladivostokYear = new Date(now + VLADIVOSTOK_OFFSET_MS).getUTCFullYear();
-  return Date.UTC(vladivostokYear + 1, 0, 1, 0, 0, 0) - VLADIVOSTOK_OFFSET_MS;
-};
+/** Год Нового года, к которому готовится приложение. */
+export const SEASON_YEAR = 2027;
 
-export const getCountdown = (now: number, target = getNewYearTarget(now)): Countdown => {
+/** Момент наступления Нового года по владивостокскому времени. */
+export const getNewYearTarget = () =>
+  Date.UTC(SEASON_YEAR, 0, 1, 0, 0, 0) - VLADIVOSTOK_OFFSET_MS;
+
+export const getCountdown = (now: number, target = getNewYearTarget()): Countdown => {
   const totalSeconds = Math.max(0, Math.floor((target - now) / 1000));
 
   return {
@@ -41,7 +42,7 @@ export const useCountdown = () => {
   // Цель и сдвиг часов фиксируем один раз при запуске: в полночь отсчёт не должен
   // перескакивать на следующий год, иначе часы и салют оборвутся
   const [{ offset, target }] = useState(() => {
-    const newYearTarget = getNewYearTarget(Date.now());
+    const newYearTarget = getNewYearTarget();
     const demoOffset = getDemoOffset(newYearTarget);
 
     return { offset: demoOffset, target: newYearTarget };

@@ -87,6 +87,13 @@ export const NewYearClock = ({ targetEpoch, msLeft, onActiveChange }: NewYearClo
       image.src = source;
       void image.decode?.().catch(() => undefined);
     });
+
+    // Куранты тоже готовим заранее: к началу последней минуты их длительность уже известна
+    if (!chimeRef.current) {
+      const audio = new Audio(kuranty);
+      audio.preload = "auto";
+      chimeRef.current = audio;
+    }
   }, []);
 
   // Всплываем ровно за минуту до Нового года
@@ -144,14 +151,32 @@ export const NewYearClock = ({ targetEpoch, msLeft, onActiveChange }: NewYearClo
         return;
       }
 
-      // Начало последней минуты: включаем куранты, которые как раз с неё и начинаются
+      // Начало последней минуты: включаем куранты. Если приложение открыли позже,
+      // запись ставится на нужное место, чтобы бой совпал с полуночью
       if (!chimeStarted && toMidnight <= CHIME_LEAD_MS) {
         chimeStarted = true;
 
         const audio = chimeRef.current ?? (chimeRef.current = new Audio(kuranty));
         audio.volume = CHIME_VOLUME;
-        audio.currentTime = 0;
-        void audio.play().catch(() => undefined);
+
+        const elapsedSec = Math.max(0, (CHIME_LEAD_MS - toMidnight) / 1000);
+        const fallbackDuration = CHIME_LEAD_MS / 1000;
+        const duration =
+          Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : fallbackDuration;
+        const offset = Math.min(elapsedSec, Math.max(0, duration - 0.3));
+
+        const playFromOffset = () => {
+          try {
+            audio.currentTime = offset;
+          } catch {
+            audio.currentTime = 0;
+          }
+
+          void audio.play().catch(() => undefined);
+        };
+
+        if (audio.readyState >= 1) playFromOffset();
+        else audio.addEventListener("loadedmetadata", playFromOffset, { once: true });
       }
 
       if (!fired && toMidnight <= 0) {
