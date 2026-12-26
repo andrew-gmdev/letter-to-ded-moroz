@@ -38,7 +38,10 @@ jobs:
           ./node_modules/.bin/cap sync android
 
       - name: App icons
-        run: ./node_modules/.bin/capacitor-assets generate --android
+        run: |
+          mkdir -p assets
+          cp public/icon.png assets/icon-only.png
+          ./node_modules/.bin/capacitor-assets generate --android
 
       - name: Portrait orientation
         run: |

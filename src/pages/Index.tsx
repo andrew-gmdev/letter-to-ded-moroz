@@ -16,6 +16,7 @@ import {
   setStoredTestSeconds,
 } from "@/lib/demo-time";
 import { GREETING_VIDEO } from "@/lib/greeting-video";
+import { scheduleNewYearNotification } from "@/lib/notify-new-year";
 import { cn } from "@/lib/utils";
 
 /**
@@ -80,6 +81,11 @@ const Index = () => {
     setStoredTestSeconds(null);
     window.location.reload();
   };
+
+  // Уведомление в шторке за 2 минуты до Нового года
+  useEffect(() => {
+    void scheduleNewYearNotification();
+  }, []);
 
   // Морозные узоры держим уже раскодированными, чтобы появлялись сразу рисунком, а не синим пятном
   useEffect(() => {
