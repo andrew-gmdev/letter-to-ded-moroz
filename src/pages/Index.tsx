@@ -368,7 +368,7 @@ const Index = () => {
       {clockActive && titleVisible && (
         <p
           onClick={handleYearTap}
-          className="absolute inset-x-0 bottom-[calc(6.5rem+env(safe-area-inset-bottom,0px))] z-40 select-none text-center font-display text-[clamp(3.6rem,15vw,8rem)] leading-none text-crimson [-webkit-tap-highlight-color:transparent] [text-shadow:0_0_22px_hsl(39_63%_94%_/_0.95),0_0_54px_hsl(42_85%_80%_/_0.75),0_6px_20px_hsl(20_40%_20%_/_0.3)]"
+          className="absolute inset-x-0 bottom-[calc(5.2rem+env(safe-area-inset-bottom,0px))] z-40 select-none text-center font-display text-[clamp(3.6rem,15vw,8rem)] leading-none text-crimson [-webkit-tap-highlight-color:transparent] [text-shadow:0_0_22px_hsl(39_63%_94%_/_0.95),0_0_54px_hsl(42_85%_80%_/_0.75),0_6px_20px_hsl(20_40%_20%_/_0.3)]"
           style={{ animation: "dyad-fade-in 3s ease-out both" }}
         >
         {countdown.targetYear}

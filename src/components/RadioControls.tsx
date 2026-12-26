@@ -69,20 +69,22 @@ export const RadioPowerButton = ({
       const glow = glowRef.current;
 
       if (glow && !document.hidden) {
-        const from = Math.floor(Math.random() * 3);
-        const count = 6 + Math.floor(Math.random() * 7);
-        const power = 0.42 + Math.random() * 0.16;
+        const from = Math.floor(Math.random() * 4);
+        const count = 5 + Math.floor(Math.random() * 6);
+        const power = 0.5 + Math.random() * 0.2;
 
         const frames: Keyframe[] = [{ opacity: 0 }];
 
         WARM_RHYTHM.slice(from, from + count).forEach((value) => {
-          frames.push({ opacity: Number((value * power).toFixed(2)) });
+          // Каждая вспышка в серии своей яркости: одна тусклее, другая ярче
+          const jitter = 0.55 + Math.random() * 0.65;
+          frames.push({ opacity: Number(Math.min(1, value * power * jitter).toFixed(2)) });
         });
 
         frames.push({ opacity: 0 });
 
         animation = glow.animate(frames, {
-          duration: 140 + frames.length * (40 + Math.random() * 34),
+          duration: 70 + frames.length * (12 + Math.random() * 16),
           easing: "linear",
         });
       }
