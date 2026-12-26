@@ -82,6 +82,42 @@ const Index = () => {
     window.location.reload();
   };
 
+  // Пока приложение открыто, экран не гаснет
+  useEffect(() => {
+    type WakeLock = { release: () => Promise<void> };
+    const nav = navigator as Navigator & {
+      wakeLock?: { request: (type: "screen") => Promise<WakeLock> };
+    };
+
+    let sentinel: WakeLock | null = null;
+
+    const request = async () => {
+      try {
+        if (!nav.wakeLock || document.hidden) return;
+        sentinel = await nav.wakeLock.request("screen");
+      } catch {
+        // Не получилось — не страшно
+      }
+    };
+
+    const onVisibility = () => {
+      if (document.hidden) {
+        void sentinel?.release().catch(() => undefined);
+        sentinel = null;
+      } else {
+        void request();
+      }
+    };
+
+    void request();
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      void sentinel?.release().catch(() => undefined);
+    };
+  }, []);
+
   // Свернули приложение — замораживаем все анимации, вернулись — они продолжаются
   useEffect(() => {
     const sync = () => document.documentElement.classList.toggle("app-paused", document.hidden);
